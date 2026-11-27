@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.retail_product_seed
+name: 商品种草短文案
+version: 1.0.0
+desc: 零售商品种草短文案
+scene: marketing
+scene_name: 营销获客
+industries:
+- retail
+status: draft
+source_workflow: 04_工作流/轮子/retail_product_seed
+required_slots:
+- product_name
+- feature
+- scene
+- price
+missing_slots_prompt: 还需要您提供：商品名称、核心特征、使用场景、价格。您补上这些信息我就能继续。
+slots:
+- key: product_name
+  label: 商品名称
+  type: text
+  required: true
+  prompt: 商品叫什么？
+- key: feature
+  label: 核心特征
+  type: text
+  required: true
+  prompt: 最值得说的一点是什么？
+- key: scene
+  label: 使用场景
+  type: text
+  required: true
+  prompt: 什么场景用得上？
+- key: price
+  label: 价格
+  type: text
+  required: true
+  prompt: 多少钱？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：商品种草短文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

@@ -1,0 +1,91 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_file_read
+name: dify_File_read
+version: 1.0.0
+desc: 社区导入：dify_File_read
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: File
+  type: file
+  required: true
+  prompt: 请提供File
+  options: []
+nodes:
+- id: '1733304372042'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: '1733304400929'
+  type: api
+  label: 获取文件路径
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1733304425429'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - output
+- id: '1733308511344'
+  type: api
+  label: 读取csv
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1733304372042'
+  to: '1733304400929'
+  source_handle: source
+  target_handle: target
+- from: '1733304400929'
+  to: '1733308511344'
+  source_handle: source
+  target_handle: target
+- from: '1733308511344'
+  to: '1733304425429'
+  source_handle: source
+  target_handle: target
+- from: '1733308511344'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/File_read.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_File_read.yml
+  url_kind: source
+output_provenance: 【来源：dify_File_read｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+created_at: 1795752485.0854385
+updated_at: 1795752485.1126788

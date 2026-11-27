@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.home_service_order
+name: 家政服务下单信息确认单
+version: 1.0.0
+desc: 家政服务下单信息确认
+scene: store_ops
+scene_name: 门店运营
+industries:
+- housekeeping
+status: draft
+source_workflow: 04_工作流/轮子/home_service_order
+required_slots:
+- service_type
+- area
+- special
+missing_slots_prompt: 还需要您提供：服务类型、服务区域、特别要求。您补上这些信息我就能继续。
+slots:
+- key: service_type
+  label: 服务类型
+  type: text
+  required: true
+  prompt: 做什么服务？（保洁/除螨/家电清洗）
+- key: area
+  label: 服务区域
+  type: text
+  required: true
+  prompt: 多大面积？
+- key: special
+  label: 特别要求
+  type: text
+  required: true
+  prompt: 有什么特别要求？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 家政
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：家政服务下单信息确认单｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

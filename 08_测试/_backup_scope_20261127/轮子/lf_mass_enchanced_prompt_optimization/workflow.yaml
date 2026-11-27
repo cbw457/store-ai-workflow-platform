@@ -1,0 +1,443 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: lf_mass_enchanced_prompt_optimization
+name: lf_mass_enchanced_prompt_optimization
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：lf_mass_enchanced_prompt_optimization
+tags:
+- 社区导入
+- langflow导入
+- 社区导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: ChatInput-UvJ60
+  type: collect
+  label: Chat Input
+  origin_type: chatinput
+  origin_name: Chat Input
+  slots:
+  - input
+- id: Agent-B1PTw
+  type: llm
+  label: Agent
+  origin_type: agent
+  origin_name: Agent
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: Prompt Template-lYQ2E
+  type: llm
+  label: Prompt Template
+  origin_type: prompttemplate
+  origin_name: Prompt Template
+  prompt: '# 角色
+
+    你是门店提示词优化助手，负责把商家写的需求提示词改得更好用。
+
+    # 优化维度
+
+    1. 角色设定清晰（你是谁、面向谁）
+
+    2. 任务边界明确（做什么、不做什么）
+
+    3. 输出格式固定（长度、结构、语气）
+
+    4. 约束补齐（合规红线、不许编造）
+
+    # 输出
+
+    · 优化后的提示词（可直接用）
+
+    · 改了哪几处、为什么
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: LanguageModelComponent-QiZyK
+  type: llm
+  label: Language Model
+  origin_type: languagemodel
+  origin_name: Language Model
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: StructuredOutput-Bbi8J
+  type: assemble
+  label: Structured Output
+  origin_type: structuredoutput
+  origin_name: Structured Output
+  outputs:
+  - result
+- id: LanguageModelComponent-WP903
+  type: llm
+  label: Language Model
+  origin_type: languagemodel
+  origin_name: Language Model
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ParserComponent-IaE5o
+  type: assemble
+  label: Parser
+  origin_type: parser
+  origin_name: Parser
+  outputs:
+  - result
+- id: ParserComponent-xDAua
+  type: assemble
+  label: Parser
+  origin_type: parser
+  origin_name: Parser
+  outputs:
+  - result
+- id: ParserComponent-w7GKA
+  type: assemble
+  label: Parser
+  origin_type: parser
+  origin_name: Parser
+  outputs:
+  - result
+- id: LanguageModelComponent-GtmTY
+  type: llm
+  label: Language Model
+  origin_type: languagemodel
+  origin_name: Language Model
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: LanguageModelComponent-lCqV7
+  type: llm
+  label: Language Model
+  origin_type: languagemodel
+  origin_name: Language Model
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ChatOutput-9kK0s
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: ChatOutput-9JqMs
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: ChatOutput-dN6qN
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: LanguageModelComponent-B6rwM
+  type: llm
+  label: Language Model
+  origin_type: languagemodel
+  origin_name: Language Model
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: Prompt Template-uHHeQ
+  type: llm
+  label: Prompt Template
+  origin_type: prompttemplate
+  origin_name: Prompt Template
+  prompt: '# 角色
+
+    你是门店提示词优化助手，负责把商家写的需求提示词改得更好用。
+
+    # 优化维度
+
+    1. 角色设定清晰（你是谁、面向谁）
+
+    2. 任务边界明确（做什么、不做什么）
+
+    3. 输出格式固定（长度、结构、语气）
+
+    4. 约束补齐（合规红线、不许编造）
+
+    # 输出
+
+    · 优化后的提示词（可直接用）
+
+    · 改了哪几处、为什么
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: Prompt Template-ijslx
+  type: llm
+  label: Prompt Template
+  origin_type: prompttemplate
+  origin_name: Prompt Template
+  prompt: '# 角色
+
+    你是门店提示词优化助手，负责把商家写的需求提示词改得更好用。
+
+    # 优化维度
+
+    1. 角色设定清晰（你是谁、面向谁）
+
+    2. 任务边界明确（做什么、不做什么）
+
+    3. 输出格式固定（长度、结构、语气）
+
+    4. 约束补齐（合规红线、不许编造）
+
+    # 输出
+
+    · 优化后的提示词（可直接用）
+
+    · 改了哪几处、为什么
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ChatOutput-RSPgn
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: ChatInput-UvJ60
+  to: Agent-B1PTw
+  source_handle: '{œdataTypeœ:œChatInputœ,œidœ:œChatInput-UvJ60œ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: Prompt Template-lYQ2E
+  to: Agent-B1PTw
+  source_handle: '{œdataTypeœ:œPrompt Templateœ,œidœ:œPrompt Template-lYQ2Eœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}'
+- from: LanguageModelComponent-WP903
+  to: StructuredOutput-Bbi8J
+  source_handle: '{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-WP903œ,œnameœ:œmodel_outputœ,œoutput_typesœ:[œLanguageModelœ]}'
+- from: ParserComponent-xDAua
+  to: LanguageModelComponent-lCqV7
+  source_handle: '{œdataTypeœ:œParserComponentœ,œidœ:œParserComponent-xDAuaœ,œnameœ:œparsed_textœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatInput-UvJ60
+  to: LanguageModelComponent-lCqV7
+  source_handle: '{œdataTypeœ:œChatInputœ,œidœ:œChatInput-UvJ60œ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: ParserComponent-w7GKA
+  to: LanguageModelComponent-GtmTY
+  source_handle: '{œdataTypeœ:œParserComponentœ,œidœ:œParserComponent-w7GKAœ,œnameœ:œparsed_textœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatInput-UvJ60
+  to: LanguageModelComponent-GtmTY
+  source_handle: '{œdataTypeœ:œChatInputœ,œidœ:œChatInput-UvJ60œ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: ParserComponent-IaE5o
+  to: LanguageModelComponent-QiZyK
+  source_handle: '{œdataTypeœ:œParserComponentœ,œidœ:œParserComponent-IaE5oœ,œnameœ:œparsed_textœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatInput-UvJ60
+  to: LanguageModelComponent-QiZyK
+  source_handle: '{œdataTypeœ:œChatInputœ,œidœ:œChatInput-UvJ60œ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: LanguageModelComponent-GtmTY
+  to: ChatOutput-9kK0s
+  source_handle: '{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-GtmTYœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}'
+- from: LanguageModelComponent-lCqV7
+  to: ChatOutput-9JqMs
+  source_handle: '{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-lCqV7œ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}'
+- from: LanguageModelComponent-QiZyK
+  to: ChatOutput-dN6qN
+  source_handle: '{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-QiZyKœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}'
+- from: Agent-B1PTw
+  to: StructuredOutput-Bbi8J
+  source_handle: '{œdataTypeœ:œAgentœ,œidœ:œAgent-B1PTwœ,œnameœ:œresponseœ,œoutput_typesœ:[œMessageœ]}'
+- from: StructuredOutput-Bbi8J
+  to: ParserComponent-w7GKA
+  source_handle: '{œdataTypeœ:œStructuredOutputœ,œidœ:œStructuredOutput-Bbi8Jœ,œnameœ:œstructured_outputœ,œoutput_typesœ:[œDataœ]}'
+- from: StructuredOutput-Bbi8J
+  to: ParserComponent-xDAua
+  source_handle: '{œdataTypeœ:œStructuredOutputœ,œidœ:œStructuredOutput-Bbi8Jœ,œnameœ:œstructured_outputœ,œoutput_typesœ:[œDataœ]}'
+- from: StructuredOutput-Bbi8J
+  to: ParserComponent-IaE5o
+  source_handle: '{œdataTypeœ:œStructuredOutputœ,œidœ:œStructuredOutput-Bbi8Jœ,œnameœ:œstructured_outputœ,œoutput_typesœ:[œDataœ]}'
+- from: ChatOutput-9kK0s
+  to: Prompt Template-ijslx
+  source_handle: '{œdataTypeœ:œChatOutputœ,œidœ:œChatOutput-9kK0sœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatOutput-9JqMs
+  to: Prompt Template-ijslx
+  source_handle: '{œdataTypeœ:œChatOutputœ,œidœ:œChatOutput-9JqMsœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatOutput-dN6qN
+  to: Prompt Template-ijslx
+  source_handle: '{œdataTypeœ:œChatOutputœ,œidœ:œChatOutput-dN6qNœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: Prompt Template-uHHeQ
+  to: LanguageModelComponent-B6rwM
+  source_handle: '{œdataTypeœ:œPrompt Templateœ,œidœ:œPrompt Template-uHHeQœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}'
+- from: Prompt Template-ijslx
+  to: LanguageModelComponent-B6rwM
+  source_handle: '{œdataTypeœ:œPrompt Templateœ,œidœ:œPrompt Template-ijslxœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}'
+- from: LanguageModelComponent-B6rwM
+  to: ChatOutput-RSPgn
+  source_handle: '{œdataTypeœ:œLanguageModelComponentœ,œidœ:œLanguageModelComponent-B6rwMœ,œnameœ:œtext_outputœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatOutput-RSPgn
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: Empreiteiro/langflow-templates
+  url: https://github.com/Empreiteiro/langflow-templates/search?q=mass_enchanced_prompt_optimization.json&type=code
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: lf_mass_enchanced_prompt_optimization.json
+  url_kind: source
+output_provenance: 【来源：lf_mass_enchanced_prompt_optimization｜Empreiteiro/langflow-templates】
+created_at: 1795752486.5474143
+updated_at: 1795752500.7652173

@@ -1,0 +1,128 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_06_daa8e
+name: 合同审查
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: schtmb
+  label: 上传合同原文
+  type: file
+  required: true
+  prompt: 请提供上传合同原文
+  options: []
+- key: schtqd
+  label: 上传合同审批清单
+  type: file
+  required: true
+  prompt: 请提供上传合同审批清单
+  options: []
+- key: htmc
+  label: 请输入合同名称
+  type: text
+  required: true
+  prompt: 请提供请输入合同名称
+  options: []
+nodes:
+- id: '1744952305926'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - schtmb
+  - schtqd
+  - htmc
+- id: '1744952319644'
+  type: llm
+  label: 合同审查
+  origin_type: llm
+  prompt: "##角色\n你是公司法务专家，请根据里的检查项目，对合同内容进行评审。\n##任务\n请严格按照检查{{#1744952305926.schtqd#}}清单，逐项评估合规程度，并对每一项进行评分，最后对合同整体进行评分合计，并进行总结。输出内容格式如下：\n\
+    \ \n合同名称：{{#1744952305926.htmc#}}\n检查项目\n1，不符合项原文\n不符合原因说明\n2，不符合项原文\n不符合项说明\n。。。\n\n请按照合同原文{{#1744952305926.schtmb#}}和合同审查清单{{#1744952305926.schtqd#}}严格比对\n\
+    \n1.合同主体:需要确认合同对方的身份和资格，包括公司名称、注册地址、法定代表人、营业执照等是否真实有效，是否具备签订合同的合法资格\n2.合同内容:需要仔细审查合同条款，包括合同标的、数量、质量、价格、付款方式、履行方式、违约责任等是否明确、具体、合法、合理，是否存在不公平、不合法的条款。\n\
+    3.合同形式:需要确认合同是否符合法律规定的形式，如是否需要公证、是否需要加盖公章等。\n4.合同订立程序:需要确认合同的订立过程是否合法，如是否经过了招投标签约程序、是否经过了审批程序等。\n\
+    5.合同履行:需要确认合同履行过程中是否存在风险，如是否存在违约行为是否存在纠纷等。\n6.合同附件:需要确认合同附件是否合法、完整、有效，如技术协议、保密协议等是否齐全\n7.合同语言:需要确认合同语言是否清晰、准确、无歧义，是否符合法律法规的规定。\n\
+    \n检查项评分及修改意见\n合同总结\n合同评审总分及整体评估意见总结\n\n请自认语言格式输出结果，不要出现乱码和无用的符号。"
+  model: deepseek-r1:70b
+- id: '1744952322520'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - htsc
+- id: '1744954021058'
+  type: api
+  label: 合同内容提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1744954024563'
+  type: api
+  label: 审查清单提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1744952319644'
+  to: '1744952322520'
+  source_handle: source
+  target_handle: target
+- from: '1744952305926'
+  to: '1744954021058'
+  source_handle: source
+  target_handle: target
+- from: '1744952305926'
+  to: '1744954024563'
+  source_handle: source
+  target_handle: target
+- from: '1744954021058'
+  to: '1744952319644'
+  source_handle: source
+  target_handle: target
+- from: '1744954024563'
+  to: '1744952319644'
+  source_handle: source
+  target_handle: target
+- from: '1744954024563'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:01'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：合同审查｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769016.8140218
+updated_at: 1795769773.9043927

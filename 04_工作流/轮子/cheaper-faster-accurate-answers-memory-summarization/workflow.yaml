@@ -1,0 +1,430 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cheaper-faster-accurate-answers-memory-summarization
+name: cheaper-faster-accurate-answers-memory-summarization
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：cheaper-faster-accurate-answers-with-memory-summarization-dynamic-routing
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: model_selector
+  type: llm
+  label: Model Selector
+  origin_type: '@n8n/n8n-nodes-langchain.modelSelector'
+  origin_name: Model Selector
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Model Selector（@n8n/n8n-nodes-langchain.modelSelector）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: structured_output_parser
+  type: assemble
+  label: Structured Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output Parser
+  type_version: 1.3
+  outputs:
+  - result
+- id: gemini_2_5_flash_lite
+  type: llm
+  label: Gemini 2.5 Flash Lite
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Gemini 2.5 Flash Lite
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Gemini 2.5 Flash Lite（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: gemini_2_5_flash
+  type: llm
+  label: Gemini 2.5 Flash
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Gemini 2.5 Flash
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Gemini 2.5 Flash（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: gemini_2_5_pro
+  type: llm
+  label: Gemini 2.5 Pro
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Gemini 2.5 Pro
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Gemini 2.5 Pro（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: get_chat_memory
+  type: api
+  label: Get Chat Memory
+  origin_type: n8n-nodes-base.postgres
+  origin_name: Get Chat Memory
+  type_version: 2.6
+  url: n8n://postgres
+  method: POST
+- id: markdownv2
+  type: api
+  label: MarkdownV2
+  origin_type: n8n-nodes-base.code
+  origin_name: MarkdownV2
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: send_a_text_message
+  type: api
+  label: Send a text message
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Send a text message
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: fix_mime
+  type: api
+  label: Fix mime
+  origin_type: n8n-nodes-base.code
+  origin_name: Fix mime
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: typing_62873e
+  type: api
+  label: Typing…
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Typing…
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: get_message_audio_video_message
+  type: assemble
+  label: get_message (Audio/Video message)
+  origin_type: n8n-nodes-base.set
+  origin_name: get_message (Audio/Video message)
+  type_version: 3.4
+  outputs:
+  - result
+- id: analyze_voice_message
+  type: llm
+  label: Analyze voice message
+  origin_type: '@n8n/n8n-nodes-langchain.googleGemini'
+  origin_name: Analyze voice message
+  type_version: 1
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: get_message_text
+  type: assemble
+  label: get_message (text)
+  origin_type: n8n-nodes-base.set
+  origin_name: get_message (text)
+  type_version: 3.4
+  outputs:
+  - result
+- id: input_message_router1
+  type: branch
+  label: Input Message Router1
+  origin_type: n8n-nodes-base.switch
+  origin_name: Input Message Router1
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: download_voice_message
+  type: api
+  label: Download Voice Message
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Download Voice Message
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: telegram_trigger
+  type: collect
+  label: Telegram Trigger
+  origin_type: n8n-nodes-base.telegramTrigger
+  origin_name: Telegram Trigger
+  type_version: 1.2
+  slots:
+  - input
+- id: normalize_input
+  type: assemble
+  label: Normalize input
+  origin_type: n8n-nodes-base.set
+  origin_name: Normalize input
+  type_version: 3.4
+  outputs:
+  - result
+- id: aggregate
+  type: assemble
+  label: Aggregate
+  origin_type: n8n-nodes-base.aggregate
+  origin_name: Aggregate
+  type_version: 1
+  outputs:
+  - result
+- id: google_gemini_2_5_flash_lite
+  type: llm
+  label: Google Gemini 2.5 Flash Lite
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini 2.5 Flash Lite
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini 2.5 Flash Lite（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: get_error_message
+  type: assemble
+  label: get_error_message
+  origin_type: n8n-nodes-base.set
+  origin_name: get_error_message
+  type_version: 3.4
+  outputs:
+  - result
+- id: agent
+  type: llm
+  label: Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Agent
+  type_version: 2.1
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $json.output.context }}
+
+    - {{ $(''Normalize input'').item.json.message }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: when_clicking_execute_workflow_f11f71
+  type: collect
+  label: When clicking ‘Execute workflow’
+  origin_type: n8n-nodes-base.manualTrigger
+  origin_name: When clicking ‘Execute workflow’
+  type_version: 1
+  slots:
+  - input
+- id: create_chat_memory_table
+  type: api
+  label: Create Chat Memory Table
+  origin_type: n8n-nodes-base.postgres
+  origin_name: Create Chat Memory Table
+  type_version: 2.6
+  url: n8n://postgres
+  method: POST
+- id: update_chat_memory_user_and_agent
+  type: api
+  label: Update Chat Memory (User and Agent)
+  origin_type: n8n-nodes-base.postgres
+  origin_name: Update Chat Memory (User and Agent)
+  type_version: 2.6
+  url: n8n://postgres
+  method: POST
+- id: summarize_categorize
+  type: llm
+  label: Summarize & Categorize
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: Summarize & Categorize
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''Aggregate'').item.json.message.join(''\n'') }}
+
+    - {{ $(''Normalize input'').item.json.message }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: agent
+  to: markdownv2
+  source_handle: main
+- from: agent
+  to: update_chat_memory_user_and_agent
+  source_handle: main
+- from: fix_mime
+  to: analyze_voice_message
+  source_handle: main
+- from: aggregate
+  to: summarize_categorize
+  source_handle: main
+- from: markdownv2
+  to: send_a_text_message
+  source_handle: main
+- from: gemini_2_5_pro
+  to: model_selector
+  source_handle: ai_languageModel
+- from: model_selector
+  to: agent
+  source_handle: ai_languageModel
+- from: get_chat_memory
+  to: aggregate
+  source_handle: main
+- from: normalize_input
+  to: get_chat_memory
+  source_handle: main
+- from: gemini_2_5_flash
+  to: model_selector
+  source_handle: ai_languageModel
+- from: telegram_trigger
+  to: input_message_router1
+  source_handle: main
+- from: telegram_trigger
+  to: typing_62873e
+  source_handle: main
+- from: get_error_message
+  to: normalize_input
+  source_handle: main
+- from: get_message_text
+  to: normalize_input
+  source_handle: main
+- from: analyze_voice_message
+  to: get_message_audio_video_message
+  source_handle: main
+- from: gemini_2_5_flash_lite
+  to: model_selector
+  source_handle: ai_languageModel
+- from: input_message_router1
+  to: get_message_text
+  source_handle: main
+- from: input_message_router1
+  to: download_voice_message
+  source_handle: main
+- from: input_message_router1
+  to: get_error_message
+  source_handle: main
+- from: download_voice_message
+  to: fix_mime
+  source_handle: main
+- from: summarize_categorize
+  to: agent
+  source_handle: main
+- from: structured_output_parser
+  to: summarize_categorize
+  source_handle: ai_outputParser
+- from: google_gemini_2_5_flash_lite
+  to: summarize_categorize
+  source_handle: ai_languageModel
+- from: get_message_audio_video_message
+  to: normalize_input
+  source_handle: main
+- from: when_clicking_execute_workflow_f11f71
+  to: create_chat_memory_table
+  source_handle: main
+- from: summarize_categorize
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:36:20'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：cheaper-faster-accurate-answers-memory-summarization｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772188.192256
+updated_at: 1795772198.355068

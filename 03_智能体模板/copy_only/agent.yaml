@@ -1,0 +1,93 @@
+# 只写文案（智能体卡）
+# ============================================================
+# ⛔ 这是**数据**，不是代码。加新智能体 = 复制这个文件夹改这里。
+# ⛔ 平台代码零改动。
+#
+# ⭐ 为什么单独做一个（2026-11-24 实战踩到）
+# ────────────────────────────────────────────────────────
+# 商家明说「不要海报」，但 groupon 的 pipeline 里 poster 是**必选**步骤
+# → 没有照片 → poster 环节失败 → **整个 run failed**
+# → 商家说不要海报，结果因为"没照片"失败了 → 极其荒谬
+#
+# ✅ 修法：只写文案走这条轻量链路（事实 → 文案 → 合规）
+#    产出一样能直接发，只是没有图
+#
+# ⚠️ 人工确认不可关闭：
+#   《微信外部链接内容管理规范》2.9 / 《个人账号使用规范》12.3
+#   禁止"批量或高频次发送的机器生成内容"；腾讯协议 7.3 AI 输出不免责。
+
+id: copy_only
+name: 只写文案（不配图）
+version: 1
+category: ecommerce
+desc: 从商品 + 价格出发，只产出文案变体和合规预检报告（不配图）
+
+# 需要商家提供的输入
+inputs:
+  - product
+  - price
+  - brand
+  - notes
+  - deadline
+  - pickup
+  - trust
+  - origin
+  - grade
+  - storage
+  - after_sales
+  - variant_count
+
+# 步骤编排（⛔ 没有 bg / poster / poster_text —— 三个环节整体去掉）
+pipeline:
+  - id: facts
+    title: 事实底座组装
+    capability: copywriting.build_facts
+    inputs: [product, price, brand, notes, deadline, pickup, trust,
+             origin, grade, storage, after_sales]
+    outputs: [facts]
+
+  - id: copy
+    title: 文案变体生成
+    capability: copywriting.variant_copy
+    inputs: [facts, variant_count]
+    outputs: [copy_variants, copy_best, copy_facts]
+
+  - id: compliance
+    title: 合规预检
+    capability: compliance.preflight
+    inputs: [copy_variants, facts]
+    outputs: [compliance_report]
+
+# 闸门（跟 groupon 一致：文案必须过合规）
+gates:
+  - ad_law_9
+  - ad_law_9_single
+  - ad_law_13
+  - ad_law_28
+  - wx_12_3
+  - wx_12_3_pattern
+  - wx_8_2
+  - wx_2_4_5
+  - price_fake_strike
+  - ai_label
+  - wx_2_9
+gate_severity: block
+
+# 人工确认（平台铁律，不可关闭）
+human_confirm:
+  required: true
+  reason: 微信规范禁止批量机器生成内容；腾讯协议 7.3 AI 输出不免责
+
+# 沉淀：人工确认后写回知识库
+knowledge:
+  write_back:
+    - copy_variants
+    - compliance_report
+
+# 最终产出
+outputs:
+  - copy_variants
+  - copy_best
+  - compliance_report
+  - facts
+  - copy_facts

@@ -1,0 +1,189 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_1d214
+name: 多模态图像编辑(HiDream-E1-Full)chatflow
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: prompt
+  label: 提示词
+  type: text
+  required: true
+  prompt: 请提供提示词
+  options: []
+- key: imagefile
+  label: 图片
+  type: file
+  required: true
+  prompt: 请提供图片
+  options: []
+nodes:
+- id: '1746806580624'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - prompt
+  - imagefile
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1746806711924'
+  type: api
+  label: 图片转Base64
+  origin_type: tool
+  method: POST
+  tool: base64_image_encoder
+  url: plugin://base64_image_encoder
+- id: '1746843751923'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1746850399850'
+  type: api
+  label: HiDream E1图像生成_forbase64
+  origin_type: tool
+  method: POST
+  tool: generateHiDreamE1Image
+  url: plugin://generateHiDreamE1Image
+- id: '1746850419434'
+  type: api
+  label: 代码执行 2
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1746850812091'
+  type: collect
+  label: 变量赋值
+  origin_type: assigner
+  slots:
+  - prompt
+  - imagefile
+- id: '1746852321322'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1746859204198'
+  type: api
+  label: HiDream E1图像生成_forimageurl
+  origin_type: tool
+  method: POST
+  tool: difyforgiteegenerate-HiDream-E1_post
+  url: plugin://difyforgiteegenerate-HiDream-E1_post
+- id: '1746859267150'
+  type: api
+  label: 代码执行 3
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1746859295512'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1746859321144'
+  type: collect
+  label: 变量赋值 2
+  origin_type: assigner
+  slots:
+  - prompt
+  - imagefile
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1746806711924'
+  to: '1746843751923'
+  source_handle: source
+  target_handle: target
+- from: '1746843751923'
+  to: '1746850399850'
+  source_handle: source
+  target_handle: target
+- from: '1746850399850'
+  to: '1746850419434'
+  source_handle: source
+  target_handle: target
+- from: '1746850419434'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1746850419434'
+  to: '1746850812091'
+  source_handle: source
+  target_handle: target
+- from: '1746806580624'
+  to: '1746852321322'
+  source_handle: source
+  target_handle: target
+- from: '1746852321322'
+  to: '1746806711924'
+  source_handle: 'false'
+  target_handle: target
+- from: '1746852321322'
+  to: '1746859204198'
+  source_handle: 'true'
+  target_handle: target
+- from: '1746859204198'
+  to: '1746859267150'
+  source_handle: source
+  target_handle: target
+- from: '1746859267150'
+  to: '1746859295512'
+  source_handle: source
+  target_handle: target
+- from: '1746859267150'
+  to: '1746859321144'
+  source_handle: source
+  target_handle: target
+- from: '1746859321144'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:52'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：多模态图像编辑(HiDream-E1-Full)chatflow｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769635.7090757
+updated_at: 1795769635.7428532

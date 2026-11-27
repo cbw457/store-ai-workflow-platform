@@ -1,0 +1,123 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_0a5_14130
+name: Demo-tod_agent
+version: 1.0.0
+desc: 社区导入：DSL
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1742523552659'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: '1742523567258'
+  type: llm
+  label: Agent
+  origin_type: agent
+  prompt: '# 待补全提示词
+
+    # 来源节点：Agent（agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  agent_strategy: function_calling
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742523610643'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1742523618478'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '你是一个旅行规划大师，请根据下面的信息，安排用户的行程。
+
+
+    '
+  model: o1-mini
+- id: '1742523717912'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1742523552659'
+  to: '1742523567258'
+  source_handle: source
+  target_handle: target
+- from: '1742523567258'
+  to: '1742523610643'
+  source_handle: source
+  target_handle: target
+- from: '1742523610643'
+  to: answer
+  source_handle: 'false'
+  target_handle: target
+- from: '1742523610643'
+  to: '1742523618478'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742523618478'
+  to: '1742523717912'
+  source_handle: source
+  target_handle: target
+- from: '1742523717912'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: svcvit/Awesome-Dify-Workflow
+  url: https://github.com/svcvit/Awesome-Dify-Workflow
+  imported_at: '2026-11-27 16:52:18'
+  url_kind: source
+  note: 由 svcvit/Awesome-Dify-Workflow 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：Demo-tod_agent｜svcvit/Awesome-Dify-Workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769636.1011722
+updated_at: 1795769636.1368213

@@ -1,0 +1,94 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto_festival_marketing
+name: 节日整套营销方案一键生成
+version: 1.0.0
+scene: automation
+industries:
+- all
+status: listed
+desc: 节日整套营销方案一键生成
+tags:
+- 定时
+- 节日
+- 营销
+slots:
+- key: festival
+  label: 节日
+  type: text
+  required: true
+  prompt: 哪个节日？（如 春节/中秋/双11）
+- key: store_type
+  label: 门店类型
+  type: text
+  required: true
+  prompt: 美业/餐饮/零售/其他
+- key: budget
+  label: 预算档位
+  type: text
+  required: true
+  prompt: 投入档位？（小/中/大）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - festival
+  - store_type
+  - budget
+- id: l1
+  type: llm
+  label: 方案规划
+  prompt: '为{{festival}} 生成{{store_type}}门店整套营销方案。
+
+    预算档位：{{budget}}
+
+    输出：活动主题 / 预热节奏 / 引流品 / 转化设计 / 会员权益 / 复购钩子 / 物料清单 / 效果预估。'
+- id: l2
+  type: llm
+  label: 文案套件
+  prompt: 基于方案生成可直接用的文案套件：朋友圈 3 条、社群推文 2 条、短信 1 条、海报主标 1 条。方案：{{方案}}
+- id: i1
+  type: image
+  label: 节日海报
+  slot: image_festival
+  save_to_assets: true
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 营销方案
+  - 文案套件
+  - 海报
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l1
+  to: i1
+- from: l2
+  to: a1
+- from: i1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：节日整套营销方案一键生成｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752484.308804
+updated_at: 1795752484.3289447

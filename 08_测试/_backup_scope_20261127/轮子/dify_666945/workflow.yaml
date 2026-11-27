@@ -1,0 +1,402 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_666945
+name: dify_文章仿写-单图_多图自动搭配
+version: 1.0.0
+desc: 社区导入：dify_文章仿写-单图_多图自动搭配
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: url
+  label: 目标文章链接
+  type: text
+  required: true
+  prompt: 请提供目标文章链接
+  options: []
+- key: clean_img
+  label: 是否去除图片
+  type: number
+  required: true
+  prompt: 请提供是否去除图片
+  options: []
+- key: single_img
+  label: 单图仿写
+  type: number
+  required: true
+  prompt: 请提供单图仿写
+  options: []
+nodes:
+- id: '1718957126125'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1718967141318'
+  type: api
+  label: 本地爬虫
+  origin_type: tool
+  method: POST
+  tool: localScrape
+  url: plugin://localScrape
+- id: '17190386712500'
+  type: collect
+  label: 留图-原文内容抽取
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '17190400701430'
+  type: collect
+  label: 不留图-原文内容抽取
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1719040099490'
+  type: branch
+  label: 是否清除图片
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719040452162'
+  type: llm
+  label: 仿写
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店种草文案的改写助手，负责把商家给的参考内容改写成更适合朋友圈/小红书发布的文案。
+
+    # 要求
+
+    1. 保留原意和全部实质信息，不新增未提及的内容
+
+    2. 改写成口语化第一人称，像真实顾客分享
+
+    3. 结构：真实体验开场 → 痛点共鸣 → 商品细节 → 使用感受 → 轻引导
+
+    4. 不写标题、正文、结论这类标签字眼，直接给内容
+
+    5. 不做绝对化表述，不虚构效果与数据
+
+
+    # 商家提供的信息
+
+    - 目标文章链接（必填）：{{url}}
+
+    - 是否去除图片（必填）：{{clean_img}}
+
+    - 单图仿写（必填）：{{single_img}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#17190386712500.title#}}
+
+    {{#17190386712500.content#}}'
+  model: deepseek-chat
+- id: '1719043735320'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719046777534'
+  type: collect
+  label: 段落拆分-关键词生成
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1719046938333'
+  type: branch
+  label: 迭代
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1719047399639'
+  type: assemble
+  label: 结束 2
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719051705186'
+  type: api
+  label: 字段拆分
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719052020538'
+  type: api
+  label: imageSearch
+  origin_type: tool
+  method: POST
+  tool: imageSearch
+  url: plugin://imageSearch
+- id: '1719052032351'
+  type: llm
+  label: 仿写配图
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店种草文案的配图策划，负责为改写后的文案配图。
+
+    # 要求
+
+    1. 分析文案核心信息，挑出最值得出镜的 1-2 个画面
+
+    2. 每个画面给出：主体、场景、光线、氛围、构图
+
+    3. 给出可用的生图提示词（中文，含风格关键词）
+
+    4. 像真实门店实拍，不要 AI 感；人物手部写清要求
+
+    5. 画面上的文字简短（不超过 12 字）
+
+
+    # 商家提供的信息
+
+    - 目标文章链接（必填）：{{url}}
+
+    - 是否去除图片（必填）：{{clean_img}}
+
+    - 单图仿写（必填）：{{single_img}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#17190400701430.title#}}
+
+    {{#1719052020538.text#}}
+
+    {{#1719062922068.single_section#}}
+
+    {{#1719051705186.section#}}'
+  model: deepseek-chat
+- id: '1719054341069'
+  type: assemble
+  label: 输出完整文章
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1719057591382'
+  type: branch
+  label: 是否单图仿写
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719057705571'
+  type: llm
+  label: 单图仿写配图
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店种草文案的配图策划，负责为改写后的文案配图。
+
+    # 要求
+
+    1. 只选 1 个最能打动顾客的画面
+
+    2. 给出：主体、场景、光线、氛围、构图
+
+    3. 给出可用的生图提示词（中文，含风格关键词）
+
+    4. 像真实门店实拍；人物手部写清要求
+
+
+    # 商家提供的信息
+
+    - 目标文章链接（必填）：{{url}}
+
+    - 是否去除图片（必填）：{{clean_img}}
+
+    - 单图仿写（必填）：{{single_img}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#17190400701430.title#}}
+
+    {{#1719057860526.text#}}
+
+    {{#17190400701430.content#}}'
+  model: deepseek-chat
+- id: '1719057860526'
+  type: api
+  label: imageSearch
+  origin_type: tool
+  method: POST
+  tool: imageSearch
+  url: plugin://imageSearch
+- id: '1719058363432'
+  type: assemble
+  label: 结束 3
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719061181576'
+  type: api
+  label: 爬虫结果
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719061373860'
+  type: branch
+  label: 爬取结果判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719061473923'
+  type: assemble
+  label: 模板转换 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1719061487614'
+  type: assemble
+  label: 结束 4
+  origin_type: end
+  outputs:
+  - result
+- id: '1719062922068'
+  type: api
+  label: 是否单段落
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1718957126125'
+  to: '1718967141318'
+  source_handle: source
+  target_handle: target
+- from: '1719040099490'
+  to: '17190386712500'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719046777534'
+  to: '1719046938333'
+  source_handle: source
+  target_handle: target
+- from: '17190386712500'
+  to: '1719040452162'
+  source_handle: source
+  target_handle: target
+- from: '1719051705186'
+  to: '1719052020538'
+  source_handle: source
+  target_handle: target
+- from: '1719052020538'
+  to: '1719052032351'
+  source_handle: source
+  target_handle: target
+- from: '1719046938333'
+  to: '1719054341069'
+  source_handle: source
+  target_handle: target
+- from: '1719054341069'
+  to: '1719047399639'
+  source_handle: source
+  target_handle: target
+- from: '1719040099490'
+  to: '17190400701430'
+  source_handle: 'true'
+  target_handle: target
+- from: '17190400701430'
+  to: '1719057591382'
+  source_handle: source
+  target_handle: target
+- from: '1719057591382'
+  to: '1719057860526'
+  source_handle: 'true'
+  target_handle: target
+- from: '1719057860526'
+  to: '1719057705571'
+  source_handle: source
+  target_handle: target
+- from: '1719057705571'
+  to: '1719058363432'
+  source_handle: source
+  target_handle: target
+- from: '1719040452162'
+  to: '1719043735320'
+  source_handle: source
+  target_handle: target
+- from: '1718967141318'
+  to: '1719061181576'
+  source_handle: source
+  target_handle: target
+- from: '1719061181576'
+  to: '1719061373860'
+  source_handle: source
+  target_handle: target
+- from: '1719061373860'
+  to: '1719040099490'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719061373860'
+  to: '1719061473923'
+  source_handle: 'true'
+  target_handle: target
+- from: '1719061473923'
+  to: '1719061487614'
+  source_handle: source
+  target_handle: target
+- from: '1719057591382'
+  to: '1719062922068'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719062922068'
+  to: '1719046777534'
+  source_handle: source
+  target_handle: target
+- from: '1719062922068'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/文章仿写-单图_多图自动搭配.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_文章仿写-单图_多图自动搭配.yml
+  url_kind: source
+output_provenance: 【来源：dify_文章仿写-单图_多图自动搭配｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+created_at: 1795752485.7004452
+updated_at: 1795752501.1971805

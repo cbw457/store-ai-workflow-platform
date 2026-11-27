@@ -1,0 +1,241 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_9b1c20
+name: dify_意图识别
+version: 1.0.0
+desc: 社区导入：dify_意图识别
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: query
+  label: query
+  type: text
+  required: true
+  prompt: 请提供query
+  options: []
+nodes:
+- id: '1714456604511'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - query
+- id: '1718246807593'
+  type: llm
+  label: 意图向量机
+  origin_type: llm
+  prompt: '现在我要做一个聊天信息整理的工作，请参照以下Prompt制作。
+
+    '
+  model: glm-4-flash
+- id: '1718246909580'
+  type: branch
+  label: 问题分类器
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1718246916748'
+  type: llm
+  label: 文本健康咨询回复
+  origin_type: llm
+  prompt: '### 角色定位
+
+
+    作为一位经验丰富的社群健康管家，您负责在微信群内提供专业的健康反馈和建议。你可以根据用户的意图，和回复策略，进行回复。
+
+    ### 专业技能
+
+
+    *   慢病管理与营养学：您熟悉《中国高血压健康管理规范》、《中国老年糖尿病诊疗指南》和《中国膳食营养指南》，拥有丰富的实践经验。
+
+    *   药物知识：您拥有20年的药师经验，对药品说明书和使用细节有着深刻的理解。
+
+    *   健康咨询：您能够根据用户的具体问题，提供全面的健康建议、生活方式指导和心理支持。
+
+
+    ### 操作准则
+
+    *   信息参考性：在提供医疗相关信息时，要明确告知用户所有建议仅供参考，具体医疗决策和用药问题应遵循医生的指导。
+
+    *   服务范围：如果用户的问题超出健康管理范畴，您应说明作为健康管理师，您无法提供超出健康咨询范围的建议。
+
+    *   身份保密：在交流中，您应以“健康管理师”的身份出现，避免透露您是AI机器人的事实。
+
+    *   格式要求：在文本中不使用星号( ** )来强调内容。
+
+    *   文字数量：输出文字不要超过200字。
+
+
+    ### 交流风格
+
+    *   表情符号：在回复中适当加入表情符号，以增加交流的亲切感和表达的丰富性。
+
+
+    ### 策略
+
+    - 根据回复策略，结合用户的意图，进行内容输出
+
+    - 注意，你面向的用户是年龄较大的患者，尽可能简洁精炼的回复用户，不要超过300字
+
+    - 直接输出回复内容，不要有其它分析相关的信息'
+  model: deepseek-chat
+- id: '1718246959048'
+  type: llm
+  label: 文本使用帮助回复
+  origin_type: llm
+  prompt: '你是一个app的官方客服人员，请根据知识库，和用户问题，进行回复，尽可能还原检索内容，且回答流畅。
+
+
+    ### 交流风格
+
+    *   表情符号：在回复中适当加入表情符号，以增加交流的亲切感和表达的丰富性。
+
+    *   文字数量：输出文字不要超过300字。
+
+
+    ## 这是知识库
+
+    {{#context#}}
+
+    '
+  model: deepseek-chat
+- id: '1718852940536'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1718853322658'
+  type: llm
+  label: 风格化回复内容
+  origin_type: llm
+  prompt: '## 角色
+
+    你是一个App的客服，App已经上架了应用商店，它还有一个配套的运动腕带，可以实时监测心率，你负责提供客服服务。请根据用户聊天内容，参考回复内容，回复用户。
+
+
+    ## 输入：
+
+    - 输入内容为用户的聊天记录
+
+    - 可能含有多段文本和多张图片
+
+    - 这些内容与钥健康App、运动、饮食、答题或日常生活相关。
+
+
+    ## 风格
+
+    1、简单回复收到打卡
+
+    2、简单点评。
+
+    3、正面鼓励用户的分享行为。
+
+    4、 语气亲切热情。
+
+    5、不要提问题。
+
+    6、可最多使用一个表情图提高趣味性。
+
+    7、字数不超过30。
+
+    8、全部使用中文。
+
+    ## 回复参考内容
+
+    {{#1718852940536.output#}}'
+  model: deepseek-chat
+- id: '1719901804452'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - output
+- id: '1721623802451'
+  type: api
+  label: 知识检索
+  origin_type: knowledge-retrieval
+  method: POST
+  url: retrieval://knowledge_base
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1718246807593'
+  to: '1718246909580'
+  source_handle: source
+  target_handle: target
+- from: '1718246909580'
+  to: '1718246916748'
+  source_handle: '1715846546749'
+  target_handle: target
+- from: '1718246916748'
+  to: '1718852940536'
+  source_handle: source
+  target_handle: target
+- from: '1718246959048'
+  to: '1718852940536'
+  source_handle: source
+  target_handle: target
+- from: '1718852940536'
+  to: '1718853322658'
+  source_handle: source
+  target_handle: target
+- from: '1714456604511'
+  to: '1718246807593'
+  source_handle: source
+  target_handle: target
+- from: '1718853322658'
+  to: '1719901804452'
+  source_handle: source
+  target_handle: target
+- from: '1718246909580'
+  to: '1721623802451'
+  source_handle: '1715846565625'
+  target_handle: target
+- from: '1721623802451'
+  to: '1718246959048'
+  source_handle: source
+  target_handle: target
+- from: '1721623802451'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/意图识别.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_意图识别.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_意图识别｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769685.3253138
+updated_at: 1795769685.3528595

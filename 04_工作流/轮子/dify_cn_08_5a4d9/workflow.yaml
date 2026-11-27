@@ -1,0 +1,126 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_08_5a4d9
+name: 词汇故事生成器
+version: 1.0.0
+desc: 社区导入：08_教育学习
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: query
+  label: 词汇
+  type: text
+  required: true
+  prompt: 请提供词汇
+  options: []
+nodes:
+- id: start
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - query
+- id: llm1
+  type: llm
+  label: 生成故事
+  origin_type: llm
+  prompt: '你是一个专业的故事创作者。请基于用户输入的关键词创作一个简短的故事，字数控制在300字以内。故事要有完整的情节，包含开头、发展、高潮和结尾。语言要生动有趣。
+
+
+    用户输入: {{#start.query#}}'
+  model: qwen2.5:latest
+- id: llm2
+  type: llm
+  label: 生成图片描述
+  origin_type: llm
+  prompt: '请基于以下故事内容，生成一段简短的图片描述，用于AI绘图。描述要具体且富有视觉感，长度控制在50字以内。不要包含抽象概念，只描述具体可见的视觉元素。
+
+
+    故事内容：{{#llm1.text#}}
+
+
+    请用英文输出图片描述。'
+  model: qwen2.5:latest
+- id: answer
+  type: assemble
+  label: 回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735202046637'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - story
+  - images
+- id: '1735202132673'
+  type: api
+  label: 工作流
+  origin_type: tool
+  method: POST
+  tool: workflow
+  url: plugin://workflow
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: start
+  to: llm1
+  source_handle: source
+  target_handle: target
+- from: llm1
+  to: llm2
+  source_handle: source
+  target_handle: target
+- from: answer
+  to: '1735202046637'
+  source_handle: source
+  target_handle: target
+- from: '1735202132673'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: llm2
+  to: '1735202132673'
+  source_handle: source
+  target_handle: target
+- from: '1735202132673'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:48'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：词汇故事生成器｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769631.8178306
+updated_at: 1795771047.260091

@@ -1,0 +1,145 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_12_73f48
+name: Dify AI 应用：Save To Notion
+version: 1.0.0
+desc: 社区导入：12_社交媒体运营
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1731215727341'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1731215762093'
+  type: api
+  label: 获取单页面
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '1731215842406'
+  type: api
+  label: 清洗标题
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1731219932025'
+  type: llm
+  label: summary
+  origin_type: llm
+  prompt: "<instructions>\n你的任务是对提供的网页内容创建一份精炼的摘要。请依据以下指引完成任务：\n\n- 首先通读网页全文，准确把握其核心思想与重要信息。\n- 挑选出能够代表文章主旨的三个最关键点。\n\
+    - 使用自己的语言将上述关键点整合成一段连贯的文字，避免直接引用原文。\n- 确保该段文字表述流畅，逻辑清晰，并且不同要点间过渡自然。\n- 输出采用Markdown格式，具体如下：\n  - 标题之前留一空格，紧跟标题文本。\n\
+    \  - 标题后直接开始撰写摘要，无需空行间隔。\n  - 摘要应保持为一个完整的段落，避免分割。\n  - 不得采用任何形式的项目符号列表（无论是有序还是无序）。\n- 摘要需既简洁又详尽，足以全面反映原文的主要信息。\n\
+    - 输出仅限于标题及相应的单段落摘要，不得加入个人评论或其他额外说明。\n- 英文单词、数字以及表情符号等与中文间均需保留一个空格。\n- 注意，最终提交的内容中不应出现任何XML标签，只需符合Markdown格式的标题和正文部分。\n\
+    \n</instructions>\n\n<example>\n输入:\n新研究表明，每天喝咖啡可能有助于延长寿命。这项发表在《内科医学年鉴》上的研究追踪调查了超过50万名英国成年人，平均随访时间为7年。研究发现，与不喝咖啡的人相比，每天喝1-8杯咖啡的人死亡风险降低10-15%。这种保护作用似乎适用于各种咖啡，包括速溶、研磨和脱因咖啡。研究人员表示，咖啡含有许多生物活性化合物，可能有抗炎和抗氧化作用。不过他们也强调，这项研究只显示了相关性，还需要进一步研究来证实因果关系。专家建议，健康的成年人可以适度饮用咖啡，但孕妇和对咖啡因敏感的人应该限制摄入量。\n\
+     \n输出:\n每日 1-8 杯咖啡或可降低死亡风险\n \n新研究显示，适度饮用咖啡可能有助于延长寿命。这项大规模研究发现，每天喝1-8杯咖啡的人比不喝咖啡的人死亡风险低10-15%。这种保护作用似乎适用于各种类型的咖啡，可能与咖啡中的生物活性化合物有关。然而，研究人员强调这只是相关性，还需要进一步研究来确定因果关系。专家建议健康成年人可以适度饮用咖啡，但特定人群应该限制摄入。\n\
+    </example>\n"
+  model: gemma2:latest
+- id: '1731220225016'
+  type: api
+  label: 写入Notion
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1731220589185'
+  type: api
+  label: HTTP 请求
+  origin_type: http-request
+  url: https://api.notion.com/v1/pages
+  method: POST
+- id: '1731381205378'
+  type: api
+  label: 清洗图片链接
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1731215727341'
+  to: '1731215762093'
+  source_handle: source
+  target_handle: target
+- from: '1731215762093'
+  to: '1731215842406'
+  source_handle: source
+  target_handle: target
+- from: '1731215842406'
+  to: '1731219932025'
+  source_handle: source
+  target_handle: target
+- from: '1731219932025'
+  to: '1731220225016'
+  source_handle: source
+  target_handle: target
+- from: '1731220225016'
+  to: '1731220589185'
+  source_handle: source
+  target_handle: target
+- from: '1731220589185'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1731381205378'
+  to: '1731220225016'
+  source_handle: source
+  target_handle: target
+- from: '1731215842406'
+  to: '1731381205378'
+  source_handle: source
+  target_handle: target
+- from: '1731381205378'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:49:49'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：Dify AI 应用：Save To Notion｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769633.5078747
+updated_at: 1795771054.9305718

@@ -1,0 +1,214 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: email-drafting-news-research-assistant-openai-gmail-tavily
+name: email-drafting-news-research-assistant-openai-gmail-tavily
+version: 1.0.0
+scene: media
+industries: []
+status: listed
+desc: 社区导入：email-drafting-news-research-assistant-with-openai-gmail-tavily-perplexity
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+nodes:
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Agent（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: when_chat_message_received
+  type: collect
+  label: When chat message received
+  origin_type: '@n8n/n8n-nodes-langchain.chatTrigger'
+  origin_name: When chat message received
+  type_version: 1.3
+  slots:
+  - input
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-4.1-mini''}'
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: send_a_message_in_gmail
+  type: api
+  label: Send a message in Gmail
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Send a message in Gmail
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: send_a_message_in_gmail1
+  type: api
+  label: Send a message in Gmail1
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Send a message in Gmail1
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: send_a_message_in_gmail2
+  type: api
+  label: Send a message in Gmail2
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Send a message in Gmail2
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: search_in_tavily
+  type: api
+  label: Search in Tavily
+  origin_type: '@tavily/n8n-nodes-tavily.tavilyTool'
+  origin_name: Search in Tavily
+  type_version: 1
+  url: n8n://tavilytool
+  method: POST
+- id: message_a_model_in_perplexity
+  type: api
+  label: Message a model in Perplexity
+  origin_type: n8n-nodes-base.perplexityTool
+  origin_name: Message a model in Perplexity
+  type_version: 1
+  url: n8n://perplexitytool
+  method: POST
+- id: news_mcp_server
+  type: collect
+  label: News MCP Server
+  origin_type: '@n8n/n8n-nodes-langchain.mcpTrigger'
+  origin_name: News MCP Server
+  type_version: 2
+  slots:
+  - path
+- id: email_mcp_server
+  type: collect
+  label: Email MCP Server
+  origin_type: '@n8n/n8n-nodes-langchain.mcpTrigger'
+  origin_name: Email MCP Server
+  type_version: 2
+  slots:
+  - path
+- id: email_mcp_client
+  type: api
+  label: Email MCP Client
+  origin_type: '@n8n/n8n-nodes-langchain.mcpClientTool'
+  origin_name: Email MCP Client
+  type_version: 1.1
+  url: n8n://mcpclienttool
+  method: POST
+- id: news_mcp_client
+  type: api
+  label: News MCP Client
+  origin_type: '@n8n/n8n-nodes-langchain.mcpClientTool'
+  origin_name: News MCP Client
+  type_version: 1.1
+  url: n8n://mcpclienttool
+  method: POST
+- id: search_in_tavily1
+  type: api
+  label: Search in Tavily1
+  origin_type: '@tavily/n8n-nodes-tavily.tavilyTool'
+  origin_name: Search in Tavily1
+  type_version: 1
+  url: n8n://tavilytool
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: simple_memory
+  to: ai_agent
+  source_handle: ai_memory
+- from: news_mcp_client
+  to: ai_agent
+  source_handle: ai_tool
+- from: email_mcp_client
+  to: ai_agent
+  source_handle: ai_tool
+- from: search_in_tavily
+  to: news_mcp_server
+  source_handle: ai_tool
+- from: openai_chat_model
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: search_in_tavily1
+  to: news_mcp_server
+  source_handle: ai_tool
+- from: send_a_message_in_gmail
+  to: email_mcp_server
+  source_handle: ai_tool
+- from: send_a_message_in_gmail1
+  to: email_mcp_server
+  source_handle: ai_tool
+- from: send_a_message_in_gmail2
+  to: email_mcp_server
+  source_handle: ai_tool
+- from: when_chat_message_received
+  to: ai_agent
+  source_handle: main
+- from: message_a_model_in_perplexity
+  to: news_mcp_server
+  source_handle: ai_tool
+- from: search_in_tavily1
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:59'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：email-drafting-news-research-assistant-openai-gmail-tavily｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.747354
+updated_at: 1795772187.7839367

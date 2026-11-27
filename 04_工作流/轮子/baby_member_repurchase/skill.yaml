@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.baby_member_repurchase
+name: 母婴顾客复购与周期提醒
+version: 1.0.0
+desc: 母婴顾客复购与周期提醒
+scene: store_ops
+scene_name: 门店运营
+industries:
+- baby
+status: draft
+source_workflow: 04_工作流/轮子/baby_member_repurchase
+required_slots:
+- baby_stage
+- last_buy
+- cycle
+missing_slots_prompt: 还需要您提供：宝宝阶段、上次购买、消耗周期。您补上这些信息我就能继续。
+slots:
+- key: baby_stage
+  label: 宝宝阶段
+  type: text
+  required: true
+  prompt: 宝宝多大了？
+- key: last_buy
+  label: 上次购买
+  type: text
+  required: true
+  prompt: 上次买了什么？什么时候？
+- key: cycle
+  label: 消耗周期
+  type: text
+  required: true
+  prompt: 大概多久用完？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：母婴顾客复购与周期提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

@@ -1,0 +1,86 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: pet_vaccine_remind
+name: 疫苗驱虫周期提醒
+version: 1.0.0
+scene: store_ops
+industries:
+- pet
+status: listed
+desc: 宠物疫苗驱虫周期提醒
+tags:
+- 宠物
+- 疫苗
+- 提醒
+slots:
+- key: pet_info
+  label: 宠物信息
+  type: text
+  required: true
+  prompt: 什么宠物？
+- key: last_vaccine
+  label: 上次免疫
+  type: text
+  required: true
+  prompt: 上次打疫苗是什么时候？
+- key: next_vaccine
+  label: 下次免疫
+  type: text
+  required: true
+  prompt: 下次该什么时候打？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - pet_info
+  - last_vaccine
+  - next_vaccine
+- id: l1
+  type: llm
+  label: 免疫提醒文案
+  prompt: 写宠物疫苗/驱虫周期提醒。宠物：{{pet_info}}，上次免疫：{{last_vaccine}}，下次免疫：{{next_vaccine}}。要求：讲清为什么这个时间需要打、打了有什么好处，**不替代兽医诊断**，出现异常先就医。
+- id: cr1
+  type: cron
+  label: 免疫提醒调度
+  cron: 0 9 1 * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 免疫提醒
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 宠物
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：疫苗驱虫周期提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 宠物
+created_at: 1795769683.246899
+updated_at: 1795769683.2697952

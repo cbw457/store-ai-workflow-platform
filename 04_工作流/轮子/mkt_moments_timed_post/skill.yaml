@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.mkt_moments_timed_post
+name: 朋友圈图文定时工作流
+version: 1.0.0
+desc: 朋友圈图文定时生成与排期
+scene: marketing
+scene_name: 营销获客
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/mkt_moments_timed_post
+required_slots:
+- product
+- selling_point
+- publish_time
+missing_slots_prompt: 还需要您提供：推广商品/服务、核心卖点、发布时间。您补上这些信息我就能继续。
+slots:
+- key: product
+  label: 推广商品/服务
+  type: text
+  required: true
+  prompt: 请告诉我这次要推广的商品或服务名称
+- key: selling_point
+  label: 核心卖点
+  type: text
+  required: true
+  prompt: 这个商品最打动客人的一点是什么？
+- key: publish_time
+  label: 发布时间
+  type: text
+  required: true
+  prompt: 打算几点发朋友圈？（如 19:30）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：朋友圈图文定时工作流｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

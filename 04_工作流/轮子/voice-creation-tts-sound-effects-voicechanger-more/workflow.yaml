@@ -1,0 +1,230 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: voice-creation-tts-sound-effects-voicechanger-more
+name: voice-creation-tts-sound-effects-voicechanger-more
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：voice-creation-tts-sound-effects-voicechanger-more-elevenlabs-mcp-server
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: text_to_speech
+  type: api
+  label: Text to Speech
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Text to Speech
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: text_to_speech_with_timestamps
+  type: api
+  label: Text to Speech with Timestamps
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Text to Speech with Timestamps
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: stream_text_to_speech
+  type: api
+  label: Stream Text to Speech
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Stream Text to Speech
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: stream_text_to_speech_with_timestamps
+  type: api
+  label: Stream Text to Speech with Timestamps
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Stream Text to Speech with Timestamps
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: create_transcript
+  type: api
+  label: Create Transcript
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Create Transcript
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: voice_changer
+  type: api
+  label: Voice Changer
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Voice Changer
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: create_sound_effect
+  type: api
+  label: Create Sound Effect
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Create Sound Effect
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: audio_isolation
+  type: api
+  label: Audio Isolation
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Audio Isolation
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: voice_design
+  type: api
+  label: Voice Design
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Voice Design
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: save_voice_preview
+  type: api
+  label: Save Voice Preview
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Save Voice Preview
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: list_voices
+  type: api
+  label: List Voices
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: List Voices
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: get_voice
+  type: api
+  label: Get Voice
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Get Voice
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: delete_voice
+  type: api
+  label: Delete Voice
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Delete Voice
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: edit_voice
+  type: api
+  label: Edit Voice
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Edit Voice
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: list_similar_voices
+  type: api
+  label: List Similar Voices
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: List Similar Voices
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: elevenlabs_api_mcp_server
+  type: collect
+  label: Elevenlabs API MCP Server
+  origin_type: '@n8n/n8n-nodes-langchain.mcpTrigger'
+  origin_name: Elevenlabs API MCP Server
+  type_version: 1
+  slots:
+  - input
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: get_voice
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: edit_voice
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: list_voices
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: delete_voice
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: voice_design
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: voice_changer
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: text_to_speech
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: audio_isolation
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: create_transcript
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: save_voice_preview
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: create_sound_effect
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: list_similar_voices
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: stream_text_to_speech
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: text_to_speech_with_timestamps
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: stream_text_to_speech_with_timestamps
+  to: elevenlabs_api_mcp_server
+  source_handle: ai_tool
+- from: elevenlabs_api_mcp_server
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:18'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：voice-creation-tts-sound-effects-voicechanger-more｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.4221604
+updated_at: 1795772186.461367

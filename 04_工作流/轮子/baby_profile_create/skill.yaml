@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.baby_profile_create
+name: 母婴顾客建档与需求梳理
+version: 1.0.0
+desc: 母婴顾客建档与需求梳理
+scene: store_ops
+scene_name: 门店运营
+industries:
+- baby
+status: draft
+source_workflow: 04_工作流/轮子/baby_profile_create
+required_slots:
+- baby_info
+- stage
+- needs
+missing_slots_prompt: 还需要您提供：宝宝信息、当前阶段、家长需求。您补上这些信息我就能继续。
+slots:
+- key: baby_info
+  label: 宝宝信息
+  type: text
+  required: true
+  prompt: 宝宝多大？性别？
+- key: stage
+  label: 当前阶段
+  type: text
+  required: true
+  prompt: 在哪个阶段？（孕期/新生儿/辅食期）
+- key: needs
+  label: 家长需求
+  type: text
+  required: true
+  prompt: 家长最想解决什么？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：母婴顾客建档与需求梳理｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

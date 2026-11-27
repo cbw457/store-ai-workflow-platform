@@ -1,0 +1,19 @@
+id: pack.fresh
+name: 生鲜 / 社区团购包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 产地分级、损耗率归因、批次溯源、次日预订排期、检测报告归档、坏果赔付判定
+icon: "🍎"
+requires: feat.pack_fresh
+agents: []
+provides:
+  - fresh.grade_spec
+  - fresh.loss_rate
+  - fresh.traceability
+  - fresh.preorder_pickup
+  - fresh.quality_cert
+  - fresh.bad_fruit_claim
+depends: []
+min_platform: "1.0"
+homepage: ""

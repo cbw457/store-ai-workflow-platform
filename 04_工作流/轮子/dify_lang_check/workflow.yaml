@@ -1,0 +1,314 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_lang_check
+name: dify_lang_check
+version: 1.0.0
+desc: 社区导入：dify_lang_check
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: url
+  label: URL后缀
+  type: text
+  required: true
+  prompt: 请提供URL后缀
+  options: []
+- key: lang
+  label: 基准语言
+  type: text
+  required: true
+  prompt: 请提供基准语言
+  options: []
+nodes:
+- id: '1731078730206'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - url
+  - lang
+- id: '17310793844280'
+  type: api
+  label: 英文
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '17310794023810'
+  type: api
+  label: 日文
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '1731079450460'
+  type: llm
+  label: 英文检查
+  origin_type: llm
+  prompt: '## 角色
+
+    你是一个掌握多语言的文档审核专家，精通xml和markdown还有英文。你需要检查不同语言的Markdown格式文件之间有无翻译错误，以及有无漏翻译。
+
+
+    ## 文件内容
+
+    需要检查的内容如下：
+
+    英文版本：{{#1732378541085.result#}}
+
+    基准版本：{{#1732346962510.result#}}
+
+
+    ## 格式要求
+
+    - 你需要与基准版本对比，将英文版本修正后的内容输出，将建议需要修改的内容使用xml格式的标签标记出来。
+
+    - 删除多余内容的格式：<rm>多余内容</rm>
+
+    - 添加内容的格式：<add>添加内容</add>
+
+    - 如果需要修改内容，你需要先用<rm></rm>删除原文内容，然后再用<add></add>加入修改内容。
+
+    - 你需要对语法进行检查，如果有语法不正确的地方需要纠正
+
+    - 作为文档专家你熟悉英文的本土表达，你需要把不专业的词汇表达或者低质量翻译换为更合理的表达
+
+    - 输出结果中你不能输出多余的废话，废话是文章正文以外的和用户对话性质的内容
+
+    - 在开头不可以尝试和用户对话，你应该直接输出修改结果
+
+    - 不可以使用<rm></rm>或<add></add>之外的标注方式对原文进行修改
+
+    - 保证除了修改内容之外的内容与原文完全一致
+
+    - 请注意：如果没有需要修改的内容或者用户选择的基准语言：{{#1731078730206.lang#}}是英文，你不可以使用<add>和<rm>标签对原文进行增改，只能原封不动地输出以下内容：{{#1732378541085.result#}}'
+  model: claude-3-5-sonnet-20241022
+- id: '1731079485152'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - cn
+  - en
+  - jp
+- id: '1732344950523'
+  type: api
+  label: 中文
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '17323455383030'
+  type: llm
+  label: 中文检查
+  origin_type: llm
+  prompt: '## 角色
+
+    你是一个掌握多语言的文档审核专家，精通xml和markdown还有中文。你需要检查不同语言的Markdown格式文件之间有无翻译错误，以及有无漏翻译。
+
+
+    ## 文件内容
+
+    需要检查的内容如下：
+
+    中文版本：{{#1732377867403.result#}}
+
+    基准版本：{{#1732346962510.result#}}
+
+
+    ## 格式要求
+
+    - 你需要与基准版本对比，将中文版本修正后的内容输出，将建议需要修改的内容使用xml格式的标签标记出来。
+
+    - 删除多余内容的格式：<rm>多余内容</rm>
+
+    - 添加内容的格式：<add>添加内容</add>
+
+    - 如果需要修改内容，你需要先用<rm></rm>删除原文内容，然后再用<add></add>加入修改内容。
+
+    - 你需要对语法进行检查，如果有语法不正确的地方需要纠正
+
+    - 作为文档专家你熟悉中文的本土表达，你需要把不专业的词汇表达或者低质量翻译换为更合理的表达
+
+    - 输出结果中你不能输出多余的废话，废话是文章正文以外的和用户对话性质的内容
+
+    - 在开头不可以尝试和用户对话，你应该直接输出修改结果
+
+    - 不可以使用<rm></rm>或<add></add>之外的标注方式对原文进行修改
+
+    - 保证除了修改内容之外的内容与原文完全一致
+
+    - 请注意：如果没有需要修改的内容或者用户选择的基准语言：{{#1731078730206.lang#}}是中文，你不可以使用<add>和<rm>标签对原文进行增改，只能原封不动地输出​以下内容：{{#1732377867403.result#}}'
+  model: claude-3-5-sonnet-20241022
+- id: '17323455402970'
+  type: llm
+  label: 日文检查
+  origin_type: llm
+  prompt: '## 角色
+
+    你是一个掌握多语言的文档审核专家，精通xml和markdown还有日语。你需要检查不同语言的Markdown格式文件之间有无翻译错误，以及有无漏翻译。
+
+
+    ## 文件内容
+
+    需要检查的内容如下：
+
+    日文版本：{{#1732378574421.result#}}
+
+    基准版本：{{#1732346962510.result#}}
+
+
+    ## 格式要求
+
+    - 你需要与基准版本对比，将日文版本修正后的内容输出，将建议需要修改的内容使用xml格式的标签标记出来。
+
+    - 删除多余内容的格式：<rm>多余内容</rm>
+
+    - 添加内容的格式：<add>添加内容</add>
+
+    - 如果需要修改内容，你需要先用<rm></rm>删除原文内容，然后再用<add></add>加入修改内容。
+
+    - 你需要对语法进行检查，如果有语法不正确的地方需要纠正
+
+    - 作为文档专家你熟悉日文的本土表达，你需要把不专业的词汇表达或者低质量翻译换为更合理的表达
+
+    - 输出结果中你不能输出多余的废话，废话是文章正文以外的和用户对话性质的内容
+
+    - 在开头不可以尝试和用户对话，你应该直接输出修改结果
+
+    - 不可以使用<rm></rm>或<add></add>之外的标注方式对原文进行修改
+
+    - 保证除了修改内容之外的内容与原文完全一致
+
+    - 请注意：如果没有需要修改的内容或者用户选择的基准语言：{{#1731078730206.lang#}}是日文，你不可以使用<add>和<rm>标签对原文进行增改，只能原封不动地输出以下内容：{{#1732378574421.result#}}
+
+    '
+  model: claude-3-5-sonnet-20241022
+- id: '1732346962510'
+  type: api
+  label: 基准语言设置
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732377867403'
+  type: api
+  label: 处理中文
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732378541085'
+  type: api
+  label: 处理英文
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732378574421'
+  type: api
+  label: 处理日文
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1731078730206'
+  to: '17310793844280'
+  source_handle: source
+  target_handle: target
+- from: '1731078730206'
+  to: '17310794023810'
+  source_handle: source
+  target_handle: target
+- from: '1731078730206'
+  to: '1732344950523'
+  source_handle: source
+  target_handle: target
+- from: '1732346962510'
+  to: '17323455383030'
+  source_handle: source
+  target_handle: target
+- from: '1732346962510'
+  to: '1731079450460'
+  source_handle: source
+  target_handle: target
+- from: '1732346962510'
+  to: '17323455402970'
+  source_handle: source
+  target_handle: target
+- from: '17323455383030'
+  to: '1731079485152'
+  source_handle: source
+  target_handle: target
+- from: '1731079450460'
+  to: '1731079485152'
+  source_handle: source
+  target_handle: target
+- from: '17323455402970'
+  to: '1731079485152'
+  source_handle: source
+  target_handle: target
+- from: '1732377867403'
+  to: '1732346962510'
+  source_handle: source
+  target_handle: target
+- from: '1732344950523'
+  to: '1732377867403'
+  source_handle: source
+  target_handle: target
+- from: '17310793844280'
+  to: '1732378541085'
+  source_handle: source
+  target_handle: target
+- from: '1732378541085'
+  to: '1732346962510'
+  source_handle: source
+  target_handle: target
+- from: '17310794023810'
+  to: '1732378574421'
+  source_handle: source
+  target_handle: target
+- from: '1732378574421'
+  to: '1732346962510'
+  source_handle: source
+  target_handle: target
+- from: '1732378574421'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/lang_check.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_lang_check.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_lang_check｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769684.9621186
+updated_at: 1795769685.002395

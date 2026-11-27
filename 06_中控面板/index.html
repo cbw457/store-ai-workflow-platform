@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>门店数字员工｜可控的数字员工，专为门店商家打造</title>
+<meta name="description" content="可控数字员工｜专为门店商家打造。所有业务流程、话术、方案提前配置，回复稳定可追溯，杜绝随机编造。">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/themes.css">
+<!-- ⭐ PWA（2026-11-26）：仅前端形态，无后端能力 -->
+<link rel="stylesheet" href="/static/pwa.css">
+<!-- ⭐ 统一登录样式（2026-11-26）-->
+<link rel="stylesheet" href="/static/auth.css">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#c0392b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="门店数字员工">
+<link rel="apple-touch-icon" href="/static/pwa-icon-192.png">
+</head>
+<body>
+
+<!-- ══════════ 顶栏 ══════════ -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◈</span>
+    <div>
+      <h1>门店数字员工</h1>
+      <p class="sub" id="brandSub">可控的数字员工 · 专为门店商家打造</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="chip" id="chipUser" hidden title="当前登录账号"></span>
+    <span class="chip" id="chipPlan">免费版</span>
+    <span class="chip" id="chipQuota" title="本月已用次数">本月 — 次</span>
+    <span class="chip hide-narrow" id="chipChannels">生图 —</span>
+    <button class="btn ghost sm" id="btnFeedback" data-track="feedback_button">💬 反馈</button>
+    <button class="btn ghost sm hide-narrow" id="btnReload" title="重新载入能力包">↻</button>
+  </div>
+</header>
+
+<!-- ══════════ 主导航（用户视角：按「要干什么」组织）══════════ -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="home">🏠 首页</button>
+  <button class="tab" data-tab="work">✍️ 做事</button>
+  <button class="tab" data-tab="today">📋 今天要做</button>
+  <button class="tab" data-tab="my">👥 我的生意</button>
+  <button class="tab" data-tab="shop">🧰 我的行业</button>
+  <button class="tab" data-tab="tpl">🎨 我的模板</button>
+  <button class="tab" data-tab="more">⋯ 更多</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ══════════════════════════════════════════════════════════
+       1. 首页 —— 问答式（2026-11-24 重做）
+       ⛔ 核心提示词要求：「首页交互模式：极简问答式交互，
+          用户输入需求即可触发智能体匹配机制」
+       ══════════════════════════════════════════════════════════ -->
+  <section class="view active" id="view-home">
+    <div class="home-hero">
+      <div class="hero-text">
+        <p class="hero-eyebrow">可控数字员工 ｜ 专为门店商家打造</p>
+        <h2 id="homeGreeting">你好</h2>
+        <p class="hero-sub" id="homeSub">说一句话，我把活干了。</p>
+        <p class="hero-trust">
+          所有业务流程、话术、方案<strong>提前配置</strong>，
+          回复稳定可追溯，<strong>杜绝随机编造</strong>。
+        </p>
+      </div>
+    </div>
+
+    <!-- ══ 问答框（首页主角）══ -->
+    <div class="card chat-card">
+      <h2>您想做什么？</h2>
+      <p class="hint">
+        直接说人话就行，比如「给我红富士苹果写条团购文案，29块9一箱」
+        「今天该联系哪些老客户」「群里接龙帮我算成订单」。
+      </p>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" rows="2"
+          placeholder="说出你要做的事…（回车发送，Shift+回车换行）"></textarea>
+        <button class="btn primary" id="btnChat">发送</button>
+      </div>
+      <p class="hint" id="chatHint">
+        ⭐ 我只做商家经营相关的事。没做过的功能我会直接说「还没开发」，
+        不会瞎编一个答案糊弄您。
+      </p>
+    </div>
+
+    <!-- ══ 常用入口（快捷按钮，省得打字）══ -->
+    <div class="card">
+      <h2>常用的</h2>
+      <div class="quick-grid" id="quickGrid"></div>
+    </div>
+
+    <!-- ══ 已支持服务清单（未开发兜底时也要展示）══ -->
+    <div class="card">
+      <h2>目前支持的服务 <span id="svcCount" class="dim"></span></h2>
+      <p class="hint">上面这些是我现在能做的。其他需求我会记下来报给开发者。</p>
+      <div id="svcList" class="svc-groups"></div>
+    </div>
+
+    <!-- 今日速览（数据驱动，不是空话） -->
+    <div class="card" id="homeTodayCard">
+      <h2>今天的情况</h2>
+      <div class="home-stats" id="homeStats">
+        <div class="hs"><span class="hs-n">—</span><span class="hs-l">还没跑过</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>最近做的</h2>
+        <div id="homeRecent" class="recent-list">
+          <p class="hint">还没有记录。做完一件事就会出现在这里。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>你的价目表</h2>
+        <div id="homePriceList" class="recent-list">
+          <p class="hint">还没填。填了之后，群里接龙就能自动算出金额。</p>
+        </div>
+        <button class="btn ghost sm" data-goto="work" data-mode="daily">去设置 →</button>
+      </div>
+    </div>
+
+    <!-- ⭐ 导出使用记录（商家主动发给我们，我们才知道怎么改） -->
+    <div class="card export-card">
+      <h2>把使用记录发给我们</h2>
+      <p class="hint">
+        记录里只有「你点了什么、有没有出错、说了什么」，
+        <strong>不含</strong>商品价格、客户信息、照片。
+      </p>
+      <p class="hint" id="exportSaved"></p>
+      <button class="btn ghost" id="btnExportUsage">导出到桌面</button>
+      <p class="hint" style="margin-top:8px">
+        导出后把桌面上那个 <code>使用记录_*.json</code> 文件发给我们就行。
+      </p>
+    </div>
+  <!-- ══════════════════════════════════════════════════════════
+       2. 做事 —— 原来的「开始创作」，改成两个模式
+       ══════════════════════════════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════════════════════
+       品牌说明区（2026-11-25 P2① 首页品牌文案）
+       承载《优化完整版》第四部分的核心承诺
+       ══════════════════════════════════════════════════════════ -->
+    <div class="card brand-card">
+      <p class="brand-slogan">可控数字员工 ｜ 专为门店商家打造</p>
+      <p class="brand-desc">
+        不用训练复杂指令，直接调用门店服务技能；
+        支持模板定制，可升级独立私有化部署，帮门店把重复业务标准化跑起来。
+      </p>
+      <ul class="brand-points">
+        <li><span class="bp-ico">✓</span><span><strong>稳定可追溯</strong> —— 每条回复都带来源标记</span></li>
+        <li><span class="bp-ico">✓</span><span><strong>杜绝编造</strong> —— 业务结论只读预设模板与知识库</span></li>
+        <li><span class="bp-ico">✓</span><span><strong>合规兜底</strong> —— 生成时自动过法规闸门</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-work">
+    <div class="card mode-pick">
+      <h2>今天要做什么？</h2>
+      <div class="mode-btns">
+        <button class="mode-btn active" data-mode="content">
+          <span class="mode-ico">📣</span>
+          <span class="mode-txt"><strong>发内容</strong>
+            <em>出文案 + 海报 + 查违规</em></span>
+        </button>
+        <button class="mode-btn" data-mode="daily">
+          <span class="mode-ico">📋</span>
+          <span class="mode-txt"><strong>跑今天的经营</strong>
+            <em>接龙/表格 → 今天该做什么</em></span>
+        </button>
+      </div>
+      <p class="hint" id="modeHint">
+        「发内容」：拍张照、填个价格，出文案和海报，适合发群。<br>
+        「跑今天的经营」：把今天的订单、客户、库存丢进来，
+        平台算出该联系谁、该补什么货、今天该做什么。
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <!-- 输入 -->
+      <div class="card" id="contentFields">
+        <h2>① 商家输入</h2>
+        <p class="hint">照片 + 产品 + 价格 —— 就这三样，其余平台自动补</p>
+
+        <label class="field">
+          <span>商品照片 <em>（必填 · 必须是真实照片）</em></span>
+          <input type="file" id="inPhotos" accept="image/*" multiple>
+          <div class="thumbs" id="photoThumbs"></div>
+        </label>
+
+        <label class="field">
+          <span>产品名 <em>（必填）</em></span>
+          <input type="text" id="inProduct" placeholder="例：红富士苹果">
+        </label>
+
+        <div class="row">
+          <label class="field">
+            <span>价格 <em>（必填）</em></span>
+            <input type="text" id="inPrice" placeholder="例：29.9">
+          </label>
+          <label class="field">
+            <span>单位</span>
+            <input type="text" id="inUnit" placeholder="例：元/箱">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>品牌</span>
+            <input type="text" id="inBrand" placeholder="例：佳佳鲜">
+          </label>
+          <label class="field">
+            <span>截单时间</span>
+            <input type="text" id="inDeadline" placeholder="例：今晚 9 点">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">
+            <span>信任承诺</span>
+            <input type="text" id="inTrust" placeholder="例：坏果包赔">
+          </label>
+          <label class="field">
+            <span>取货方式</span>
+            <input type="text" id="inPickup" placeholder="例：小区自提点">
+          </label>
+        </div>
+
+        <details class="more-fields">
+          <summary>更多（产地 / 分级 / 储存 / 售后 / 文案条数 / 背景风格）</summary>
+          <div class="row">
+            <label class="field"><span>产地</span>
+              <input type="text" id="inOrigin" placeholder="例：山东烟台栖霞"></label>
+            <label class="field"><span>分级</span>
+              <input type="text" id="inGrade" placeholder="例：特级"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>储存</span>
+              <input type="text" id="inStorage" placeholder="例：冷链 0-4℃"></label>
+            <label class="field"><span>售后</span>
+              <input type="text" id="inAfterSales" placeholder="例：24小时内可退"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>文案变体数</span>
+              <select id="inVariants">
+                <option value="1">1 个</option>
+                <option value="2">2 个</option>
+                <option value="3" selected>3 个</option>
+                <option value="5">5 个</option>
+              </select></label>
+            <label class="field"><span>背景风格</span>
+              <select id="inBgStyle">
+                <option value="clean_table">简洁餐桌</option>
+                <option value="warm_kitchen">温暖厨房</option>
+                <option value="fresh_market">新鲜市场</option>
+              </select></label>
+          </div>
+        </details>
+
+        <button class="btn primary lg" id="btnRun">生成文案 + 海报 + 合规报告</button>
+        <div class="runlog" id="runLog"></div>
+      </div>
+
+      <!-- 输出 -->
+      <div class="card">
+        <h2>② 产出</h2>
+        <div id="result" class="result-box">
+          <div class="placeholder">
+            左边填好，点上面按钮，这里出结果。<br>
+            <span class="dim">照片 → 文案变体 → 海报 → 合规报告 → 一键复制</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 每日经营数据 -->
+    <div class="card hidden" id="dailyFields">
+      <h2>今天的经营数据 <em style="font-style:normal;font-weight:400;color:var(--muted);font-size:13px">（有多少填多少，缺的就跳过）</em></h2>
+
+      <!-- 一键导入 -->
+      <div class="import-box">
+        <h3>① 先导入你已有的数据 <em style="font-style:normal;font-weight:400;font-size:12px;color:var(--muted)">（选一种，都不用改格式）</em></h3>
+        <div class="import-tabs">
+          <button class="imp-tab active" data-imp="group">💬 微信群接龙</button>
+          <button class="imp-tab" data-imp="table">📋 收银表格 / CSV</button>
+        </div>
+        <div id="impGroup" class="imp-pane">
+          <label class="field">
+            <span>把群里的接龙内容<strong>整段复制</strong>粘进来</span>
+            <textarea id="inGroupText" rows="6" placeholder="张三 苹果2箱 牛奶1箱&#10;李四 苹果1箱&#10;王五 香蕉3斤&#10;（「+1」「要2只鸡」这种口语也认得）"></textarea>
+          </label>
+          <button class="btn primary sm" id="btnParseGroup">解析成订单</button>
+          <div id="groupResult" class="imp-result"></div>
+        </div>
+        <div id="impTable" class="imp-pane hidden">
+          <label class="field">
+            <span>从收银软件导出的表格（CSV / 从 Excel 复制粘贴也行）</span>
+            <textarea id="inTableText" rows="6" placeholder="客户名,商品,数量,单价,支付方式,是否付款&#10;张姐,红富士苹果,2,29.9,微信,是"></textarea>
+          </label>
+          <button class="btn primary sm" id="btnParseTable">识别表格</button>
+          <div id="tableResult" class="imp-result"></div>
+        </div>
+        <p class="hint">⭐ 全部在你自己的电脑上解析，不上传、不花钱。</p>
+
+        <details class="price-list-box" id="priceListBox">
+          <summary>💰 商品价目表 <em>（填一次，以后自动算金额）</em></summary>
+          <div class="price-list-rows" id="priceListRows"></div>
+          <div class="price-list-add">
+            <input type="text" id="inPlName" placeholder="商品名，如 红富士苹果">
+            <input type="text" id="inPlPrice" placeholder="单价">
+            <input type="text" id="inPlUnit" placeholder="单位，如 箱">
+            <button class="btn ghost sm" id="btnAddProduct">加入</button>
+          </div>
+          <div class="price-list-saved" id="priceListSaved"></div>
+        </details>
+      </div>
+
+      <h3>② 或者手动填</h3>
+      <div class="grid-2">
+        <label class="field">
+          <span>客户列表 <em>（可选）</em></span>
+          <textarea id="inDailyCustomers" rows="4" placeholder='[{"name":"张姐","amount":1200,"orders":6,"days_since":5}]'></textarea>
+        </label>
+        <label class="field">
+          <span>今天的订单 <em>（可选）</em></span>
+          <textarea id="inDailyOrders" rows="4" placeholder='[{"no":"A1","product":"苹果","amount":59.8,"paid":true}]'></textarea>
+        </label>
+        <label class="field">
+          <span>库存 <em>（可选）</em></span>
+          <textarea id="inDailyStock" rows="3" placeholder='[{"name":"苹果","qty":20,"safety":5}]'></textarea>
+        </label>
+        <label class="field">
+          <span>客诉 <em>（可选）</em></span>
+          <textarea id="inDailyComplaints" rows="3" placeholder='[{"customer":"李哥","text":"苹果不新鲜"}]'></textarea>
+        </label>
+        <label class="field">
+          <span>获客渠道 <em>（可选）</em></span>
+          <textarea id="inDailyChannels" rows="3" placeholder='[{"name":"地推传单","spend":500,"orders":2,"revenue":80}]'></textarea>
+        </label>
+        <label class="field">
+          <span>应收（别人欠你的）<em>（可选）</em></span>
+          <textarea id="inDailyReceivables" rows="3" placeholder='[{"who":"张姐","amount":59.8,"days":35}]'></textarea>
+        </label>
+      </div>
+      <button class="btn primary lg" id="btnRunDaily">算今天的经营</button>
+      <div class="runlog" id="runLogDaily"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       3. 今天要做 —— 日报/待办的独立页（想看就能看）
+       ══════════════════════════════════════════════════════════ -->
+  <!-- ⭐ 做事清单（2026-11-25）：按待启动/执行中/已完成/异常分组 -->
+  <section class="view" id="view-today">
+    <div class="card">
+      <div class="card-head">
+        <h2>做事清单</h2>
+        <button class="btn ghost sm" id="btnTaskRefresh">刷新</button>
+      </div>
+      <p class="hint">
+        我在这儿跑过的每件事都在这，按状态分好组。
+        点一条能看详情。
+      </p>
+      <!-- 分组概览 -->
+      <div class="task-tabs" id="taskTabs"></div>
+    </div>
+
+    <!-- 当前分组的任务 -->
+    <div class="card">
+      <div class="card-head">
+        <h3 id="taskGroupTitle">全部</h3>
+        <span class="hint" id="taskGroupCount"></span>
+      </div>
+      <div id="taskList" class="task-list">
+        <div class="placeholder">正在读你的清单…</div>
+      </div>
+    </div>
+
+    <!-- 经营建议（原有「今天该做什么」）-->
+    <div class="card">
+      <h2>今天该做什么</h2>
+      <p class="hint">这是根据你导入的数据算出来的。数据没导入过的话，这里是空的。</p>
+      <div id="todayBox" class="result-box">
+        <div class="placeholder">先去「做事 → 跑今天的经营」，这里就会出清单。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       4. 我的生意 —— 客户/知识/记录
+       ══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-my">
+    <div class="grid-2">
+      <div class="card">
+        <h2>我的客户</h2>
+        <div id="custList" class="recent-list">
+          <p class="hint">导入接龙或表格后，客户会自动建档。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>我用过什么</h2>
+        <div id="artList" class="recent-list">
+          <p class="hint">生成过的文案和海报会留在这里。</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>沉淀下来的知识</h2>
+      <p class="hint">你确认过的内容会沉淀，下次生成会按你的偏好来。</p>
+      <div id="kbList" class="recent-list"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       5. 我的行业 —— 行业包
+       ══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-shop">
+    <!-- ⭐ 行业包集市（2026-11-25） -->
+    <div class="card">
+      <div class="card-head">
+        <h2>我的行业</h2>
+        <span class="chip" id="packPlanChip">—</span>
+      </div>
+      <p class="hint">
+        基础套餐 <strong>29 元/月</strong>。行业包单独加购，每个包
+        <strong>10 元/月</strong>，各自还有 <strong>7 天试用</strong>。
+      </p>
+      <p class="hint" id="packPriceHint"></p>
+      <div id="packList" class="pack-grid"></div>
+    </div>
+  </section>
+
+  <!-- ⭐ 行业包详情（独立预览页） -->
+  <section class="view" id="view-packdetail">
+    <div class="card">
+      <button class="btn ghost sm" data-goto="shop">← 返回行业包列表</button>
+      <div id="pdHead" class="pd-head">
+        <p class="hint">读取中…</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>这个包能帮你做什么</h2>
+      <div id="pdCaps" class="pd-caps">
+        <p class="hint">读取中…</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>配套模板</h2>
+      <div id="pdTpl" class="pd-tpl">
+        <p class="hint">读取中…</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>开通方式</h2>
+      <div id="pdBuy" class="pd-buy"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       6. 更多 —— 技术性东西收在这里
+       ══════════════════════════════════════════════════════════ -->
+  <!-- ══════════════════════════════════════════════════════════
+       7. 我的模板 —— 受限编辑器（2026-11-25 P0/P1）
+       ⛔ 底线：**只有表单填空 + 下拉 + 模板选择**
+          没有自由 prompt 输入框 —— 封闭平台的底线
+       ══════════════════════════════════════════════════════════ -->
+  <section class="view" id="view-tpl">
+    <div class="card">
+      <div class="card-head">
+        <h2>我的模板</h2>
+        <span class="chip" id="tplCount">—</span>
+      </div>
+      <p class="hint">
+        挑一个平台模板骨架，把你的话填进去就行。
+        <strong>这里只能填字段，不能写指令</strong> —— 这样你的模板永远合规、永远跑得通。
+      </p>
+      <div id="tplGate" class="notice hidden"></div>
+
+      <div id="tplEmpty" class="hint hidden">还没有模板。点下面「新建模板」开始。</div>
+
+      <div id="tplList" class="tpl-list"></div>
+
+      <div class="tpl-actions">
+        <button class="btn btn-primary" id="tplNewBtn">＋ 新建模板</button>
+      </div>
+    </div>
+
+    <!-- 编辑表单（由 JS 按预置模板的字段定义动态生成）-->
+    <div class="card hidden" id="tplEditor">
+      <div class="card-head">
+        <h2 id="tplEditorTitle">新建模板</h2>
+        <button class="btn btn-ghost" id="tplCancelBtn">取消</button>
+      </div>
+      <div class="hint" id="tplPresetDesc"></div>
+      <div id="tplForm" class="tpl-form"></div>
+      <div class="tpl-actions">
+        <button class="btn btn-primary" id="tplSaveBtn">保存模板</button>
+        <button class="btn btn-ghost" id="tplPreviewBtn">预览效果</button>
+      </div>
+      <pre id="tplPreview" class="tpl-preview hidden"></pre>
+    </div>
+  </section>
+
+  <section class="view" id="view-more">
+    <div class="sub-tabs" id="moreTabs">
+      <button class="sub-tab active" data-more="billing">💳 订阅与额度</button>
+      <button class="sub-tab" data-more="agents">🤖 智能体</button>
+      <button class="sub-tab" data-more="caps">🧩 能力目录</button>
+      <button class="sub-tab" data-more="kb">📚 知识库</button>
+      <button class="sub-tab" data-more="runs">📋 运行记录</button>
+      <button class="sub-tab" data-more="gates">🛡️ 合规闸门</button>
+      <button class="sub-tab" data-more="plugins">🧩 插件</button>
+      <button class="sub-tab" data-more="ops">📣 运营</button>
+      <button class="sub-tab" data-more="data">🗄️ 我的数据</button>
+      <button class="sub-tab" data-more="base">🧰 底座</button>
+      <button class="sub-tab" data-more="version">🔄 版本</button>
+      <button class="sub-tab" data-more="theme">🎨 界面风格</button>
+      <button class="sub-tab" data-more="settings">⚙️ 设置</button>
+    </div>
+
+    <!-- 订阅与额度 -->
+    <!-- ⛔⛔⛔ **移动端专属入口**（2026-11-25 A1）
+         移动端底部 Tab 只放 4 个主入口（首页/做事/行业/更多）
+         → 其余 3 个页面（今天要做 / 我的生意 / 我的模板）
+         → **放进「更多」里**（功能全集不变，只是入口位置不同）
+         → PC 端这几项由 CSS 隐藏（.mobile-only）-->
+    <div class="mobile-only" id="moreMobileEntries">
+      <div class="card">
+        <h2>快捷入口</h2>
+        <div class="mobile-entries">
+          <button class="btn btn-ghost" data-goto="today">📋 今天要做</button>
+          <button class="btn btn-ghost" data-goto="my">👥 我的生意</button>
+          <button class="btn btn-ghost" data-goto="tpl">🎨 我的模板</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="more-pane active" id="more-billing">
+      <div class="card" id="planCard">
+        <div class="plan-head">
+          <div>
+            <h2 id="planName">—</h2>
+            <p class="hint" id="planSummary">加载中…</p>
+          </div>
+          <div class="plan-right"><span class="chip" id="planDays"></span></div>
+        </div>
+        <div id="quotaBox" class="quota-grid"></div>
+        <div id="planNote" class="notice hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>可用档位</h2>
+        <p class="hint">免费版永远可用，不付费也能出文案、出海报、查合规、沉淀反馈。</p>
+        <div id="planList" class="plan-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>激活授权</h2>
+        <p class="hint">收到授权码后粘贴到这里，粘贴即生效（离线验签，不需要联网）。</p>
+        <label class="field">
+          <span>授权码</span>
+          <textarea id="inLicense" rows="4" placeholder="SGAI-LICENSE-v1&#10;（粘贴平台方发来的授权码）"></textarea>
+        </label>
+        <button class="btn primary" id="btnActivate">激活授权</button>
+        <div id="licenseMsg" class="notice hidden"></div>
+      </div>
+
+      <div class="card" id="apiCard">
+        <h2>开放 API</h2>
+        <p class="hint">把平台接进你自己的系统（收银台 / ERP / 小程序 / 公众号）。</p>
+        <div id="apiLocked" class="notice warn">
+          开放 API 属于<strong>专业版</strong>。升级后可用。
+        </div>
+        <div id="apiOpen" class="hidden">
+          <div class="row">
+            <label class="field">
+              <span>用途名称</span>
+              <input type="text" id="inKeyName" placeholder="例：收银台">
+            </label>
+            <button class="btn primary" id="btnNewKey">生成密钥</button>
+          </div>
+          <div id="keyList" class="key-list"></div>
+          <h3>接入说明</h3>
+          <pre class="code">curl -X POST http://127.0.0.1:8945/api/agents/groupon/run \
+  -H "Authorization: Bearer ***" \
+  -H "Content-Type: application/json" \
+  -d '{"agent_id":"groupon","inputs":{"product":"红富士苹果","price":"29.9"}}'</pre>
+          <p class="hint">完整接口清单：<a href="/api/openapi/spec" target="_blank">OpenAPI 规范</a> ·
+            单 Key 20 次/分钟，每日总额度见上方</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 智能体 -->
+    <div class="more-pane" id="more-agents">
+      <div class="card">
+        <h2>智能体</h2>
+        <p class="hint">平台内置的能力组合。可以照着做自己的。</p>
+        <div id="agentList" class="agent-grid"></div>
+      </div>
+    </div>
+
+    <!-- 能力目录 -->
+    <div class="more-pane" id="more-caps">
+      <div class="card">
+        <h2>能力目录</h2>
+        <p class="hint">按经营环节分组 —— 每组都是这个环节能用的工具。</p>
+        <div id="capList" class="cap-list"></div>
+      </div>
+    </div>
+
+    <!-- 知识库 -->
+    <div class="more-pane" id="more-kb">
+      <div class="card">
+        <h2>知识库</h2>
+        <p class="hint">
+          把你店里的固定信息记在这（品牌、地址、承诺、常用话术）。
+          下次生成会自动带上 —— <strong>不用每次重复填</strong>。
+        </p>
+        <div class="grid-2">
+          <label class="field">
+            <span>分类</span>
+            <select id="kbCat">
+              <option value="brand">品牌信息</option>
+              <option value="promise">承诺/信任</option>
+              <option value="location">地址/取货</option>
+              <option value="faq">常见问题</option>
+              <option value="other">其它</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>名称</span>
+            <input type="text" id="kbKey" placeholder="例：品牌名">
+          </label>
+        </div>
+        <label class="field">
+          <span>内容</span>
+          <input type="text" id="kbValue" placeholder="例：佳佳鲜，山东烟台栖霞直发">
+        </label>
+        <button class="btn primary" id="btnKbSave">记下来</button>
+        <div class="kb-list" id="kbList2"></div>
+        <h3>反馈偏好</h3>
+        <p class="hint">你点过「好 / 不好」的内容会积累在这里 —— 下次生成会往你喜欢的方向靠。</p>
+        <div class="kb-list" id="scoreList"></div>
+      </div>
+    </div>
+
+    <!-- 运行记录 -->
+    <div class="more-pane" id="more-runs">
+      <div class="card">
+        <h2>运行记录</h2>
+        <div id="runList"></div>
+      </div>
+    </div>
+
+    <!-- 合规闸门 -->
+    <div class="more-pane" id="more-gates">
+      <div class="card">
+        <h2>合规闸门</h2>
+        <p class="hint">每次生成内容前自动过一遍。拦截结果在产出里标出。</p>
+        <div id="gateList"></div>
+      </div>
+    </div>
+
+    <!-- 插件 -->
+    <div class="more-pane" id="more-plugins">
+      <div class="card">
+        <h2>插件</h2>
+        <p class="hint">
+          插件是「行业功能包」的载体。加一个新包 = 放一个文件夹进去，不用重装。
+        </p>
+        <div id="pluginList" class="plugin-list"></div>
+        <div id="pluginLocal" class="notice"></div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <!-- ══════════════════════════════════════════════════════════
+         运营面板（P1）：技能热度 + 需求回告 + 内部飞书推送
+         ⛔ 需求回告只推**平台内部飞书群**，绝不直接推商家
+         ══════════════════════════════════════════════════════════ -->
+    <div class="more-pane" id="more-ops">
+      <div class="card">
+        <div class="card-head">
+          <h2>技能热度</h2>
+          <select id="heatDays" class="mini-select">
+            <option value="7">近 7 天</option>
+            <option value="30" selected>近 30 天</option>
+            <option value="90">近 90 天</option>
+          </select>
+        </div>
+        <p class="hint">按**服务**看热度（不只智能体）—— 多个服务可能跑同一个智能体。</p>
+        <div id="heatBox" class="heat-box"><p class="hint">加载中…</p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>僵尸技能</h2>
+          <span class="chip" id="deadCount">—</span>
+        </div>
+        <p class="hint">定义了但从没被调用过 —— 要么推广，要么下线省维护成本。</p>
+        <div id="deadBox" class="dead-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>需求回告清单</h2>
+          <span class="chip" id="notifyCount">—</span>
+        </div>
+        <p class="hint">
+          这些需求当初提的时候还没有对应服务，现在有了 —— 可以回告商家。
+          <br>⛔ 回告内容只推到<strong>平台内部飞书群</strong>，不直接推给商家。
+        </p>
+        <div id="notifyBox" class="notify-box"></div>
+        <div class="tpl-actions">
+          <button class="btn btn-primary" id="btnPushFeishu">📤 推到内部飞书群</button>
+          <span class="hint" id="pushMsg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         我的数据（P2②）：导出 / 注销 / 迁移
+         ⛔ 注销需平台方确认码（不在界面暴露）
+         ══════════════════════════════════════════════════════════ -->
+    <div class="more-pane" id="more-data">
+      <div class="card">
+        <div class="card-head">
+          <h2>导出我的数据</h2>
+        </div>
+        <p class="hint">
+          把属于你的全部数据导出成一个压缩包（知识库、运行记录、成品、会话、模板…）。
+          <br>导出包带校验和，<strong>可以验证有没有被改过</strong>。
+        </p>
+        <div class="tpl-actions">
+          <button class="btn btn-primary" id="btnExportData">导出我的数据</button>
+          <span class="hint" id="exportDataMsg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>迁移到另一个账号</h2>
+        </div>
+        <p class="hint">
+          把当前账号的数据迁到另一个账号（改名）。
+          <br>⛔ 迁移<strong>不会删除</strong>原账号的数据，随时可回退。
+        </p>
+        <div class="tpl-row">
+          <label>目标账号</label>
+          <input type="text" id="inMigrateTarget" placeholder="例如 shop_002">
+        </div>
+        <div class="tpl-actions">
+          <button class="btn btn-ghost" id="btnMigrate">开始迁移</button>
+          <span class="hint" id="migrateMsg"></span>
+        </div>
+      </div>
+
+      <div class="card danger-card">
+        <div class="card-head">
+          <h2>注销账号</h2>
+        </div>
+        <p class="hint">
+          <strong>第一步（随时可做）</strong>：停用账号 —— 服务立即停止，数据全部保留。
+        </p>
+        <div class="tpl-actions">
+          <button class="btn btn-ghost danger" id="btnDeactivate">停用账号</button>
+          <span class="hint" id="deactivateMsg"></span>
+        </div>
+        <p class="hint" style="margin-top:12px">
+          <strong>第二步（不可逆）</strong>：彻底删除全部数据。
+          删除前系统会自动备份一份。需要平台方提供确认码才能执行。
+        </p>
+        <div class="tpl-row">
+          <label>确认码</label>
+          <input type="text" id="inPurgeToken" placeholder="向平台方索取">
+        </div>
+        <div class="tpl-actions">
+          <button class="btn btn-ghost danger" id="btnPurgePreview">查看将被删除的内容</button>
+          <button class="btn btn-ghost danger" id="btnPurge">彻底删除</button>
+          <span class="hint" id="purgeMsg"></span>
+        </div>
+        <pre id="purgeDetail" class="tpl-preview hidden"></pre>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         平台底座（A3）：额度看板 / 商家资料 / 素材库 / 快捷指令 / 会话 / 帮助
+         ⛔ 同一套页面 → PC 与移动端功能全集一致
+         ══════════════════════════════════════════════════════════ -->
+    <!-- ══════════════════════════════════════════════════════════
+         界面风格（主题皮肤）
+         ⛔ 订阅对应行业包后解锁；切换只改视觉，不改布局
+         ══════════════════════════════════════════════════════════ -->
+    <div class="more-pane" id="more-theme">
+      <div class="card">
+        <div class="card-head">
+          <h2>界面风格</h2>
+          <span class="chip" id="themeCurrentChip">—</span>
+        </div>
+        <p class="hint">
+          换风格只改颜色和氛围，<strong>功能和位置都不变</strong>。
+          <br>行业风格需要订阅对应行业包才能使用。
+        </p>
+        <div id="themeList" class="theme-grid">
+          <p class="hint">读取中…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="more-pane" id="more-base">
+      <!-- 额度看板 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>我的额度</h2>
+          <span class="chip" id="quotaPlanChip">—</span>
+        </div>
+        <div id="quotaBoard" class="quota-grid">
+          <p class="hint">正在读你的额度…</p>
+        </div>
+        <div id="quotaWarn" class="notice warn hidden"></div>
+      </div>
+
+      <!-- 商家资料 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>门店资料</h2>
+          <button class="btn ghost sm" id="btnHelpProfile">怎么填？</button>
+        </div>
+        <p class="hint">店名和联系方式会用在生成的文案里，填了更准。</p>
+        <div class="tpl-row"><label>店名</label>
+          <input type="text" id="pfShop" maxlength="60" placeholder="老王水果店"></div>
+        <div class="tpl-row"><label>联系电话</label>
+          <input type="text" id="pfPhone" maxlength="30" placeholder="138…"></div>
+        <div class="tpl-row"><label>微信号</label>
+          <input type="text" id="pfWechat" maxlength="50" placeholder="选填"></div>
+        <div class="tpl-row"><label>门店地址</label>
+          <input type="text" id="pfAddr" maxlength="120" placeholder="选填"></div>
+        <div class="tpl-row"><label>经营类目</label>
+          <input type="text" id="pfCat" maxlength="30" placeholder="如：生鲜 / 餐饮"></div>
+        <div class="tpl-row"><label>营业时间</label>
+          <input type="text" id="pfHours" maxlength="60" placeholder="如：9:00-21:00"></div>
+        <div class="tpl-row"><label>备注</label>
+          <input type="text" id="pfNote" maxlength="200" placeholder="选填"></div>
+        <div class="tpl-actions">
+          <button class="btn btn-primary sm" id="btnSaveProfile">保存资料</button>
+          <span class="hint" id="profileMsg"></span>
+        </div>
+      </div>
+
+      <!-- 快捷指令 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>快捷指令</h2>
+          <button class="btn ghost sm" id="btnAddQuick">＋ 收藏一条</button>
+        </div>
+        <p class="hint">把常说的话存起来，点一下就发。常用的可以置顶。</p>
+        <div id="quickList" class="recent-list">
+          <p class="hint">还没有收藏。</p>
+        </div>
+      </div>
+
+      <!-- 素材库 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>素材库</h2>
+          <button class="btn ghost sm" id="btnAddAsset">＋ 存一条</button>
+        </div>
+        <p class="hint">图片、文案、文档都可以存。只有你自己能看到。</p>
+        <div id="assetList" class="recent-list">
+          <p class="hint">素材库还是空的。</p>
+        </div>
+      </div>
+
+      <!-- 会话管理 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>历史对话</h2>
+          <button class="btn ghost sm danger" id="btnClearSessions">清空</button>
+        </div>
+        <p class="hint">只列你自己的对话。删掉不影响已生成的东西。</p>
+        <div id="sessionList" class="recent-list">
+          <p class="hint">还没有对话记录。</p>
+        </div>
+      </div>
+
+      <!-- 帮助中心 -->
+      <div class="card">
+        <div class="card-head">
+          <h2>需要帮助</h2>
+        </div>
+        <div id="helpBox" class="help-box">
+          <p class="hint">加载中…</p>
+        </div>
+        <div class="tpl-actions">
+          <select id="helpScene" class="mini-select">
+            <option value="">选个场景</option>
+            <option value="first_run">第一次用</option>
+            <option value="chat">怎么问</option>
+            <option value="quota">额度不够</option>
+            <option value="billing">套餐怎么选</option>
+            <option value="packs">行业包</option>
+            <option value="template">改模板</option>
+            <option value="assets">素材库</option>
+            <option value="quick">快捷指令</option>
+            <option value="profile">门店资料</option>
+            <option value="data">数据导出</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         版本与同步（B ③）
+         ⛔ 默认仅提示；一键更新前自动备份，可回滚
+         ══════════════════════════════════════════════════════════ -->
+    <div class="more-pane" id="more-version">
+      <div class="card">
+        <div class="card-head">
+          <h2>版本与更新</h2>
+          <span class="chip" id="verPolicyChip">—</span>
+        </div>
+        <p class="hint">
+          平台核心、行业包、模板池、帮助中心各自独立版本。
+          <br>默认<strong>只提示</strong>有新版，不会自动更新。
+        </p>
+        <div class="tpl-row">
+          <label>同步方式</label>
+          <select id="selSyncPolicy" class="mini-select">
+            <option value="notify">仅提示</option>
+            <option value="notify_download">提示并可下载</option>
+            <option value="manual">可一键更新</option>
+          </select>
+        </div>
+        <div id="verUpdateBox" class="ver-updates"></div>
+        <div class="tpl-actions">
+          <button class="btn ghost sm" id="btnRefreshVer">刷新</button>
+          <span class="hint" id="verMsg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>各组件版本</h2>
+        </div>
+        <div id="verUnitList" class="recent-list">
+          <p class="hint">读取中…</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>更新记录</h2>
+        </div>
+        <div id="verHistory" class="recent-list">
+          <p class="hint">还没有更新记录。</p>
+        </div>
+      </div>
+
+      <!-- ⭐ 业务库快照（2026-11-25） -->
+      <div class="card">
+        <div class="card-head">
+          <h2>业务数据快照</h2>
+          <button class="btn ghost sm" id="btnSnapRefresh">刷新</button>
+        </div>
+        <p class="hint">
+          每次更新前，平台会先把你的商家资料、素材、订阅、会话等业务数据
+          存一份快照。万一更新出问题，可以从这里恢复。
+          <strong>恢复会覆盖当前数据，需要你明确确认。</strong>
+        </p>
+        <div id="snapList" class="snap-list">
+          <p class="hint">正在读快照…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="more-pane" id="more-settings">
+      <div class="grid-2">
+        <div class="card">
+          <h2>生图通道</h2>
+          <p class="hint">Key 存在你自己的机器上（商家自备）—— 平台不替你垫钱、不存你的密钥。</p>
+          <div id="channelList"></div>
+          <label class="field">
+            <span>ARK_API_KEY <em>（火山引擎方舟 · 0.12–0.13 元/张）</em></span>
+            <input type="password" id="keyArk" placeholder="sk-...">
+          </label>
+          <label class="field">
+            <span>ARK_ACCESS_KEY <em>（即梦通道用）</em></span>
+            <input type="password" id="keyAk" placeholder="可选">
+          </label>
+          <label class="field">
+            <span>ARK_SECRET_KEY <em>（即梦通道用）</em></span>
+            <input type="password" id="keySk" placeholder="可选">
+          </label>
+          <button class="btn primary" id="btnSaveKeys">保存 Key</button>
+          <div class="runlog" id="keyLog"></div>
+        </div>
+        <!-- ⭐ PWA：检查更新入口（2026-11-26） -->
+        <div class="card">
+          <h2>工作台版本</h2>
+          <p class="hint">
+            平台更新不会打断你正在做的事。发现新版本后，
+            点「检查更新」再点「重启工作台」即可生效。
+          </p>
+          <div class="pwa-version-row">
+            <div>
+              <div class="pwa-version-label">当前版本</div>
+              <div class="pwa-version-val" id="pwaBuild">读取中…</div>
+            </div>
+            <button class="btn ghost sm" id="btnPwaCheck">检查更新</button>
+          </div>
+          <div class="runlog" id="pwaVersionLog"></div>
+          <p class="hint" style="margin-top:10px">
+            ⛔ 本工作台是**前端形态**（PWA）：界面能装到桌面，
+            但业务功能需要服务器在线。PC 关机或服务器断开时，
+            业务操作不可用。
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>平台铁律</h2>
+          <div class="laws">
+            <div class="law"><b>不自动群发</b><span>《微信外部链接内容管理规范》2.9 / 《个人账号使用规范》12.3 禁止「批量或高频次发送的机器生成内容」→ 产物只复制到剪贴板，商家自己点发送。</span></div>
+            <div class="law"><b>不去 AI 水印</b><span>《人工智能生成合成内容标识办法》第十条禁止恶意删除、篡改、隐匿标识 → 商品主体用真照片，AI 只做背景。</span></div>
+            <div class="law"><b>不碰定价</b><span>定价是商家的决策权 → 平台只核实费率/门槛，给依据不给结论。</span></div>
+            <div class="law"><b>不编划线原价</b><span>总局56号令第十六条：无真实成交依据的划线价 = 价格欺诈（罚 5 万–50 万）→ 锚定感来自真实稀缺与信任锚点。</span></div>
+            <div class="law"><b>人工确认不可关</b><span>腾讯协议 7.3：AI 输出不保证准确，用户自行担责 → 每次产出都要老板过一眼。</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 反馈弹窗 -->
+<div class="modal-mask" id="feedbackMask" hidden>
+  <div class="modal">
+    <h3>说两句</h3>
+    <p class="hint">哪里不好用、哪里看不懂、想要什么功能 —— 写下来，改进会按这个来。</p>
+    <div class="fb-quick">
+      <button class="fb-chip" data-fb="用起来太麻烦">用起来太麻烦</button>
+      <button class="fb-chip" data-fb="看不懂这个软件在干嘛">看不懂</button>
+      <button class="fb-chip" data-fb="缺了我需要的功能">缺功能</button>
+      <button class="fb-chip" data-fb="结果不准">结果不准</button>
+      <button class="fb-chip" data-fb="很好用">很好用 👍</button>
+    </div>
+    <textarea id="fbText" rows="4" placeholder="随便写，几个字也行"></textarea>
+    <div class="modal-actions">
+      <button class="btn ghost" id="fbCancel">算了</button>
+      <button class="btn primary" id="fbSubmit">发出去</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<!-- ⭐ 设备身份引导（2026-11-26）必须在 app.js **之前** ——
+     app.js 加载瞬间就把 tenant 固化成常量 -->
+<script src="/static/identity.js"></script>
+<!-- ⭐ 统一登录（2026-11-26 PC/移动 PWA 共用一套鉴权）
+     ⛔ 必须在 identity.js 之后、app.js 之前 ——
+     它要写回**服务端权威 tenant**，app.js 加载瞬间就固化这个值 -->
+<script src="/static/auth.js"></script>
+<script src="/static/app.js"></script>
+<!-- ⭐ PWA 引导模块（独立文件，不改动 app.js 逻辑） -->
+<script src="/static/pwa.js"></script>
+</body>
+</html>

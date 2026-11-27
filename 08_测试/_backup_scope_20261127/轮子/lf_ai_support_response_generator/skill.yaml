@@ -1,0 +1,36 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.lf_ai_support_response_generator
+name: lf_ai_support_response_generator
+version: 1.0.0
+desc: 社区导入：lf_ai_support_response_generator
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: listed
+source_workflow: 04_工作流/轮子/lf_ai_support_response_generator
+required_slots:
+- input
+missing_slots_prompt: 还需要您提供：输入内容。您补上这些信息我就能继续。
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: Empreiteiro/langflow-templates
+  url: https://github.com/Empreiteiro/langflow-templates/search?q=ai_support_response_generator.json&type=code
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: lf_ai_support_response_generator.json
+  url_kind: source
+output_provenance: 【来源：lf_ai_support_response_generator｜Empreiteiro/langflow-templates】
+cron: ''
+nodes: 7

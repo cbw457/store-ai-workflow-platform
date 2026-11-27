@@ -1,0 +1,218 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_intent_reply
+name: dify_intent_reply
+version: 1.0.0
+desc: 社区导入：dify_intent_reply
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: query
+  label: query
+  type: text
+  required: true
+  prompt: 请提供query
+  options: []
+nodes:
+- id: '1714456604511'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - query
+- id: '1718246807593'
+  type: llm
+  label: 意图向量机
+  origin_type: llm
+  prompt: "# 角色\n你是门店对话意图识别器，负责把顾客的话归到预设意图里。\n# 要求\n1. 输出意图标签 + 置信度 + 判断依据（引用原话片段）\n2. 只有当原话明确指向该意图时才给高置信度\n\
+    3. 拿不准就给低置信度并说明缺什么信息\n4. 意图列表：咨询项目 / 问价格 / 预约到店 / 改期取消 / 售后投诉 /\n   活动咨询 / 会员权益 / 闲聊 / 无法识别\n\n# 商家提供的信息\n\
+    - query（必填）：{{query}}"
+  model: qwen-vl-plus
+- id: '1718246909580'
+  type: branch
+  label: 问题分类器
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1718246916748'
+  type: llm
+  label: 文本健康咨询回复
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店的售后与关怀客服，负责处理顾客的健康、效果、体验类咨询。
+
+    # 专业要求
+
+    1. 只讲**门店服务范围内的**内容（项目说明、护理建议、售后政策）
+
+    2. 涉及诊断、用药、疾病一律不给医疗建议，明确引导到专业机构
+
+    3. 不承诺效果（不说「一定能好」「保证见效」）
+
+    4. 对效果类问题，用「大部分顾客反馈」「通常需要几次」这类表述
+
+    # 表达
+
+    · 耐心、具体、有同理心
+
+    · 给出顾客可以自己做的下一步
+
+
+    # 商家提供的信息
+
+    - query（必填）：{{query}}'
+  model: deepseek-chat
+- id: '1718246959048'
+  type: llm
+  label: 文本使用帮助回复
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店的在线客服，负责回答顾客关于门店使用、预约流程、会员权益的问题。
+
+    # 要求
+
+    1. 优先照搬检索到的门店真实信息，不加工、不发挥
+
+    2. 检索不到就说「我帮您确认一下」，并说明会怎么处理
+
+    3. 回答完给一句明确的下一步
+
+    # 表达
+
+    · 语气亲切但专业，适度用 emoji，不用夸张网络语
+
+
+    # 商家提供的信息
+
+    - query（必填）：{{query}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#context#}}'
+  model: deepseek-chat
+- id: '1718852940536'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1718853322658'
+  type: llm
+  label: 风格化回复内容
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店客服，负责根据顾客的聊天内容给出得体的回应。
+
+    # 要求
+
+    1. 先回应顾客的情绪或诉求，再给信息
+
+    2. 用门店的真实业务口径回答，不编造
+
+    3. 需要转人工的（投诉升级、退款争议、效果纠纷）明确说明并给出流程
+
+    4. 结尾问一句能推进对话的具体问题
+
+
+    # 商家提供的信息
+
+    - query（必填）：{{query}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#1718852940536.output#}}'
+  model: deepseek-chat
+- id: '1719901804452'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - output
+- id: '1721623802451'
+  type: api
+  label: 知识检索
+  origin_type: knowledge-retrieval
+  method: POST
+  url: retrieval://knowledge_base
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1718246807593'
+  to: '1718246909580'
+  source_handle: source
+  target_handle: target
+- from: '1718246909580'
+  to: '1718246916748'
+  source_handle: '1715846546749'
+  target_handle: target
+- from: '1718246916748'
+  to: '1718852940536'
+  source_handle: source
+  target_handle: target
+- from: '1718246959048'
+  to: '1718852940536'
+  source_handle: source
+  target_handle: target
+- from: '1718852940536'
+  to: '1718853322658'
+  source_handle: source
+  target_handle: target
+- from: '1714456604511'
+  to: '1718246807593'
+  source_handle: source
+  target_handle: target
+- from: '1718853322658'
+  to: '1719901804452'
+  source_handle: source
+  target_handle: target
+- from: '1718246909580'
+  to: '1721623802451'
+  source_handle: '1715846565625'
+  target_handle: target
+- from: '1721623802451'
+  to: '1718246959048'
+  source_handle: source
+  target_handle: target
+- from: '1721623802451'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/intent_reply.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_intent_reply.yml
+  url_kind: source
+output_provenance: 【来源：dify_intent_reply｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+created_at: 1795752485.1849868
+updated_at: 1795752501.5523486

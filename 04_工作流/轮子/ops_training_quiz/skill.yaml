@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.ops_training_quiz
+name: 员工培训&考核提问清单生成
+version: 1.0.0
+desc: 门店培训大纲与考核提问清单
+scene: store_ops
+scene_name: 门店运营
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/ops_training_quiz
+required_slots:
+- topic
+- role
+- points
+missing_slots_prompt: 还需要您提供：培训主题、岗位、培训要点。您补上这些信息我就能继续。
+slots:
+- key: topic
+  label: 培训主题
+  type: text
+  required: true
+  prompt: 这次培训讲什么？
+- key: role
+  label: 岗位
+  type: text
+  required: true
+  prompt: 面向什么岗位？（如 美容师/服务员）
+- key: points
+  label: 培训要点
+  type: text
+  required: true
+  prompt: 必须讲到的几个点？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_artifact
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：员工培训&考核提问清单生成｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+cron: ''
+nodes: 5

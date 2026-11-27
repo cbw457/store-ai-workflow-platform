@@ -1,0 +1,17 @@
+id: pack.catering
+name: 餐饮 / 堂食外卖包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 翻台预测排班、菜品毛利ABC分级、留样与效期台账、反食品浪费提醒
+icon: "🍜"
+requires: feat.pack_catering
+agents: []
+provides:
+  - catering.table_turnover
+  - catering.dish_margin
+  - catering.food_sample
+  - catering.anti_waste
+depends: []
+min_platform: "1.0"
+homepage: ""

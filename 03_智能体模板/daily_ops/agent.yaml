@@ -1,0 +1,258 @@
+# 每日经营助手（智能体卡）
+# ============================================================
+# ⛔ 这是**数据**，不是代码。加新智能体 = 复制这个文件夹改这里。
+# ⛔ 平台代码零改动。
+#
+# ⭐ 这个智能体解决「通用场景只做了社群维护」的问题（2026-11-24 用户指正）
+#
+# 流程（**商家的一天**）：
+#   ① 客户资产盘点（档案+标签+合并）
+#   ② 该联系谁（复购提醒+沉睡唤醒）
+#   ③ 备货与缺货（库存+备货清单）
+#   ④ 收银对账（今天的账）
+#   ⑤ 内容准备（文案+海报+合规）
+#   ⑥ 客诉与售后（分级+时效）
+#   ⑦ 经营日报（**今天该做什么**）
+#
+# ⚠️ 所有步骤都是**本地计算**，不调模型、不花钱、不联网。
+#    只有第 ⑤ 步可能调用生图（可选，失败自动降级）。
+
+id: daily_ops
+name: 每日经营助手
+version: 1
+category: operations
+desc: 跑通商家的一天：客户盘点 → 该联系谁 → 备货 → 对账 → 内容准备 → 客诉 → 今日待办
+
+# 商家提供的输入（都可选，缺了就跳过对应环节）
+# ⛔⛔⛔ **每个步骤的 inputs 必须在下面列出**（2026-11-24 实测踩到）
+#    平台的静态校验会检查：步骤输入必须来自「商家输入」或「前序步骤产出」
+#    → 少列一个 → 智能体直接拒绝加载，报「输入 X 无人产出」
+#    → 这是**好事**（防止拼错变量名而不报错），但得按规矩写全
+inputs:
+  - product
+  - price
+  - unit
+  - brand
+  - deadline
+  - pickup
+  - trust
+  - origin
+  - grade
+  - storage
+  - after_sales
+  - notes
+  - photos
+  - bg_style
+  - variant_count
+  - customers
+  - merge_by
+  - cycle_days
+  - orders
+  - stock
+  - sales
+  - channels
+  - receivables
+  - payables
+  - complaints
+  - qualifications
+  - alerts
+  - series
+  - date
+
+# 步骤编排
+pipeline:
+  # ── ① 客户资产 ──
+  - id: profiles
+    title: 客户档案盘点
+    capability: crm.profile
+    optional: true
+    inputs: [customers, merge_by]
+    outputs: [profiles, merged, stats]
+
+  - id: tags
+    title: 客户标签（按规则自动打标）
+    capability: crm.tags
+    optional: true
+    inputs: [customers]
+    outputs: [tagged, rule_stats]
+
+  # ── ② 该联系谁 ──
+  - id: repurchase
+    title: 复购与唤醒名单
+    capability: common.repurchase
+    optional: true
+    inputs: [customers, cycle_days]
+    outputs: [plan, core, grow, churn]
+
+  - id: channel
+    title: 获客渠道效果
+    capability: common.channel_attribution
+    optional: true
+    inputs: [channels]
+    outputs: [roi, best, worst]
+
+  # ── ③ 备货与缺货 ──
+  - id: inventory
+    title: 库存与缺货预警
+    capability: ops.inventory
+    optional: true
+    inputs: [stock, orders]
+    outputs: [available, locked, shortage, expiring]
+
+  # ── ④ 收银对账 ──
+  - id: cashier
+    title: 今日收银对账
+    capability: ops.cashier
+    optional: true
+    inputs: [orders, date]
+    outputs: [ledger, totals, by_channel, credit]
+
+  - id: cashflow
+    title: 应收与逾期提醒
+    capability: ops.cashflow
+    optional: true
+    inputs: [receivables, payables]
+    outputs: [summary, overdue, due_soon, scripts]
+
+  # ── ⑤ 内容准备（社群维护那部分）──
+  - id: facts
+    title: 事实底座组装
+    capability: copywriting.build_facts
+    optional: true
+    inputs: [product, price, brand, notes, deadline, pickup, trust,
+             origin, grade, storage, after_sales]
+    outputs: [facts]
+
+  - id: copy
+    title: 文案变体生成
+    capability: copywriting.variant_copy
+    optional: true
+    inputs: [facts, variant_count]
+    outputs: [copy_variants, copy_best, copy_facts]
+
+  - id: bg
+    title: 背景生成（可跳过）
+    capability: image_gen.background
+    optional: true
+    inputs: [photos, bg_style, product]
+    outputs: [bg_image, bg_meta]
+
+  - id: poster
+    title: 图层海报生成
+    capability: poster.layered_poster
+    optional: true
+    inputs: [facts, photos, bg_image, copy_variants]
+    outputs: [poster, poster_checks]
+
+  - id: poster_text
+    title: 海报文字提取
+    capability: poster.extract_text
+    optional: true
+    inputs: [facts, poster]
+    outputs: [poster_text]
+
+  - id: compliance
+    title: 合规预检
+    capability: compliance.preflight
+    optional: true
+    inputs: [copy_variants, poster_text, facts]
+    outputs: [compliance_report]
+
+  # ── ⑥ 客诉与售后 ──
+  - id: complaints
+    title: 客诉分级与时效
+    capability: risk.complaint
+    optional: true
+    inputs: [complaints]
+    outputs: [tickets, stats, overdue_complaints, complaint_scripts]
+
+  - id: qualification
+    title: 证照到期提醒
+    capability: risk.qualification
+    optional: true
+    inputs: [qualifications]
+    outputs: [expiring, expired, checklist]
+
+  # ── ⑦ 经营日报（收口）──
+  - id: report
+    title: 今日经营日报与待办
+    capability: ops.daily_report
+    optional: true
+    inputs: [totals, orders, available, customers, alerts, plan]
+    outputs: [summary, todos, metrics]
+
+  - id: anomaly
+    title: 异常检测与归因
+    capability: ops.anomaly
+    optional: true
+    inputs: [series]
+    outputs: [anomalies, hints]
+
+# 闸门（只对内容生产部分设，内容合规是硬要求）
+gates:
+  - ad_law_9
+  - ad_law_13
+  - ad_law_28
+  - price_fake_strike
+  - ai_label
+  - wx_2_9
+gate_severity: block
+
+# 人工确认（平台铁律）
+human_confirm:
+  required: true
+  reason: 生成的内容只复制不代发；微信规范禁止机器批量发送
+
+knowledge:
+  write_back:
+    - copy_variants
+    - compliance_report
+    - poster
+    - daily_todos
+
+outputs:
+  # ── 经营侧（今天的账与事）──
+  # ⛔⛔⛔ **键名必须与能力契约完全一致**（2026-11-24 实测踩到）
+  #    我写 `sales_totals`，能力输出的是 `totals` → 编排器收集不到 → 全是 None
+  #    → 现象：步骤全跑成功，但产出全是空的（**最迷惑的一类 bug**）
+  - summary
+  - todos
+  - metrics
+  - totals
+  - by_channel
+  - credit
+  - overdue
+  - due_soon
+  - scripts
+  - available
+  - locked
+  - shortage
+  - expiring
+  - plan
+  - core
+  - grow
+  - churn
+  - tagged
+  - rule_stats
+  - profiles
+  - merged
+  - stats
+  - roi
+  - best
+  - worst
+  - tickets
+  - overdue_complaints
+  - complaint_scripts
+  - expired
+  - checklist
+  - anomalies
+  - hints
+  # ── 内容侧（社群维护）──
+  - copy_variants
+  - copy_best
+  - poster
+  - poster_text
+  - compliance_report
+  - bg_image
+  - bg_meta
+  - facts

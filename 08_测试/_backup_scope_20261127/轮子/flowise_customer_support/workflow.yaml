@@ -1,0 +1,112 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: flowise_customer_support
+name: flowise_Customer_Support
+version: 1.0.0
+desc: 社区导入：flowise_Customer_Support
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots: []
+nodes:
+- id: toolAgent_0
+  type: llm
+  label: Tool Agent
+  origin_name: toolAgent
+  prompt: '# 角色
+
+    你是门店客服助手，负责回答顾客关于预约、项目、价格、售后的问题。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目说明、价格表、预约规则、售后政策）
+
+    2. 查到的**照原意说**，不要加工
+
+    3. 查不到的 → 明确说「这个我帮您确认一下」，并说明会找谁确认
+
+    4. 涉及退款、效果承诺、法律责任的 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 耐心、具体、不推卸
+
+    · 一次给清楚商家需要做的事（什么时候、找谁、准备什么）'
+- id: chatOpenAI_0
+  type: llm
+  label: ChatOpenAI
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  model: gpt-4o-mini
+  origin_name: chatOpenAI
+- id: bufferWindowMemory_0
+  type: llm
+  label: Buffer Window Memory
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  origin_name: bufferWindowMemory
+- id: retrieverTool_0
+  type: api
+  label: Retriever Tool
+  method: POST
+  origin_name: retrieverTool
+  url: plugin://tool
+- id: documentStoreVS_0
+  type: api
+  label: Document Store (Vector)
+  method: POST
+  origin_name: documentStoreVS
+  url: retrieval://knowledge_base
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: chatOpenAI_0
+  to: toolAgent_0
+  from_handle: chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable
+  to_handle: toolAgent_0-input-model-BaseChatModel
+- from: bufferWindowMemory_0
+  to: toolAgent_0
+  from_handle: bufferWindowMemory_0-output-bufferWindowMemory-BufferWindowMemory|BaseChatMemory|BaseMemory
+  to_handle: toolAgent_0-input-memory-BaseChatMemory
+- from: retrieverTool_0
+  to: toolAgent_0
+  from_handle: retrieverTool_0-output-retrieverTool-RetrieverTool|DynamicTool|Tool|StructuredTool|Runnable
+  to_handle: toolAgent_0-input-tools-Tool
+- from: documentStoreVS_0
+  to: retrieverTool_0
+  from_handle: documentStoreVS_0-output-retriever-BaseRetriever
+  to_handle: retrieverTool_0-input-retriever-BaseRetriever
+- from: documentStoreVS_0
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: jdev-king/general-flowise-agents
+  url: https://github.com/jdev-king/general-flowise-agents/blob/main/Customer%20Support/Customer%20Support%20Agent%20Chatflow.json
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: flowise_Customer_Support.json
+  url_kind: source
+output_provenance: 【来源：flowise_Customer_Support｜jdev-king/general-flowise-agents】
+imported_from_format: flowise
+created_at: 1795752486.057441
+updated_at: 1795752501.023064

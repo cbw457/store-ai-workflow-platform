@@ -1,0 +1,116 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cs_visit_sop
+name: 客户回访SOP（新客/项目后/流失召回）
+version: 1.0.0
+scene: aftersale
+industries:
+- all
+status: listed
+desc: 三阶段客户回访标准话术
+tags:
+- 回访
+- SOP
+- 召回
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: stage
+  label: 回访阶段
+  type: text
+  required: true
+  prompt: 属于新客回访、项目后回访还是流失召回？
+- key: last_service
+  label: 上次服务
+  type: text
+  required: true
+  prompt: 上次做了什么项目/买了什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - customer_name
+  - stage
+  - last_service
+- id: br1
+  type: branch
+  label: 阶段分支
+  branches:
+  - name: 新客
+    condition: '{{stage}} == 新客回访'
+    value: l1
+    id: l1
+  - name: 项目后
+    condition: '{{stage}} == 项目后回访'
+    value: l2
+    id: l2
+  - name: 召回
+    condition: '{{stage}} == 流失召回'
+    value: l3
+    id: l3
+    is_default: true
+- id: l1
+  type: llm
+  label: 新客回访
+  prompt: 写新客首次回访话术。客户：{{customer_name}}，上次：{{last_service}}。要求：确认体验、收集反馈、自然带出复购理由。
+- id: l2
+  type: llm
+  label: 项目后回访
+  prompt: 写项目后回访话术。客户：{{customer_name}}，项目：{{last_service}}。要求：关心恢复/效果、提醒注意事项、邀约下次。
+- id: l3
+  type: llm
+  label: 流失召回
+  prompt: 写流失客户召回话术。客户：{{customer_name}}，历史：{{last_service}}。要求：不提旧伤疤，给一个回来的理由，语气真诚不纠缠。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 回访话术
+edges:
+- from: c1
+  to: br1
+- from: br1
+  to: l1
+  source_handle: l1
+- from: br1
+  to: l2
+  source_handle: l2
+- from: br1
+  to: l3
+  source_handle: l3
+- from: l1
+  to: a1
+- from: l2
+  to: a1
+- from: l3
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：客户回访SOP（新客/项目后/流失召回）｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769682.2051227
+updated_at: 1795769682.2267716

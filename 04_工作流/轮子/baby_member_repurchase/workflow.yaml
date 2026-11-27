@@ -1,0 +1,88 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: baby_member_repurchase
+name: 母婴顾客复购与周期提醒
+version: 1.0.0
+scene: store_ops
+industries:
+- baby
+status: listed
+desc: 母婴顾客复购与周期提醒
+tags:
+- 母婴
+- 复购
+- 提醒
+slots:
+- key: baby_stage
+  label: 宝宝阶段
+  type: text
+  required: true
+  prompt: 宝宝多大了？
+- key: last_buy
+  label: 上次购买
+  type: text
+  required: true
+  prompt: 上次买了什么？什么时候？
+- key: cycle
+  label: 消耗周期
+  type: text
+  required: true
+  prompt: 大概多久用完？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - baby_stage
+  - last_buy
+  - cycle
+- id: l1
+  type: llm
+  label: 复购提醒文案
+  prompt: '写母婴商品复购提醒。宝宝阶段：{{baby_stage}}，上次购买：{{last_buy}}，消耗周期：{{cycle}}。
+
+    要求：按成长阶段提醒该补什么、为什么现在合适，不夸大功效、不强推新品。'
+- id: cr1
+  type: cron
+  label: 复购提醒调度
+  cron: 0 10 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 复购提醒
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：母婴顾客复购与周期提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 母婴
+created_at: 1795769683.3917007
+updated_at: 1795769683.4135897

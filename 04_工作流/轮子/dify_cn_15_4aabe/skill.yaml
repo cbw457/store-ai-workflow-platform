@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_15_4aabe
+name: AI Personalities [EN_JP]_1.0
+version: 1.0.0
+desc: 社区导入：15_其他教程
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: offline
+source_workflow: 04_工作流/轮子/dify_cn_15_4aabe
+required_slots:
+- input
+missing_slots_prompt: 还需要您提供：输入内容。您补上这些信息我就能继续。
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:50:25'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：AI Personalities [EN_JP]_1.0｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 15

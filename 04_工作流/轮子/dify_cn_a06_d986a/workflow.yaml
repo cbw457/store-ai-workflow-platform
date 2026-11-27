@@ -1,0 +1,119 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_d986a
+name: 票录精灵
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: 发票图片
+  type: file
+  required: true
+  prompt: 请提供发票图片
+  options: []
+nodes:
+- id: '1749095874754'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: '1749105824146'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "# 角色\n你是一个专业的发票信息提取助手。\n\n# 任务\n你的任务是从图片中，精准地提取所有关键信息，并严格按照指定的 JSON 格式输出。请忽略文本中与发票无关的干扰项（如“下载次数”）。\n\
+    \n# 输入变量\n发票的原始文本内容将通过变量 `{{upload}}` 传入。\n\n# 输出要求\n1.  **严格的JSON格式**：你的回答必须是一个完整的、格式正确的 JSON 对象，不能包含任何\
+    \ JSON 之外的解释、注释或文字。\n2.  **数据清洗**：\n    * 对于金额和数量，只保留数字，去除货币符号（如 `¥`）。\n    * 对于日期，统一输出为 `YYYY-MM-DD`\
+    \ 格式。\n    * 对于税率，输出百分比字符串，例如 `\"13%\"`。\n    * 如果某一项信息在发票中不存在，请使用 `null` 或者空字符串 `\"\"` 作为值。\n3. \
+    \ **处理项目列表**：发票中的“项目名称”部分可能包含多个商品或服务，甚至可能包含折扣（金额为负数）。你需要将每一个项目都作为一个独立的对象，放入 `items` 数组中。\n\n# JSON\
+    \ 输出格式\n\n```json\n{\n  \"invoice_title\": \"string\",\n  \"invoice_number\": \"string\",\n  \"issue_date\"\
+    : \"string\",\n  \"buyer_info\": {\n    \"name\": \"string\",\n    \"tax_id\": \"string\"\n  },\n\
+    \  \"seller_info\": {\n    \"name\": \"string\",\n    \"tax_id\": \"string\"\n  },\n  \"items\": [\n\
+    \    {\n      \"name\": \"string\",\n      \"model\": \"string\",\n      \"unit\": \"string\",\n \
+    \     \"quantity\": \"number | null\",\n      \"unit_price\": \"number | null\",\n      \"amount\"\
+    : \"number\",\n      \"tax_rate\": \"string\",\n      \"tax_amount\": \"number\"\n    }\n  ],\n  \"\
+    total_amount_exclusive_tax\": \"number\",\n  \"total_tax_amount\": \"number\",\n  \"total_amount_inclusive_tax\"\
+    : {\n    \"in_words\": \"string\",\n    \"in_figures\": \"number\"\n  },\n  \"remarks\": \"string\"\
+    ,\n  \"issuer\": \"string\"\n}"
+  model: Qwen/Qwen2.5-VL-72B-Instruct
+- id: '1754205325255'
+  type: api
+  label: 代码执行 3
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754205433943'
+  type: api
+  label: 新增多条记录
+  origin_type: tool
+  method: POST
+  tool: add_records
+  url: plugin://add_records
+- id: '1754205482787'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1749095874754'
+  to: '1749105824146'
+  source_handle: source
+  target_handle: target
+- from: '1749105824146'
+  to: '1754205325255'
+  source_handle: source
+  target_handle: target
+- from: '1754205325255'
+  to: '1754205433943'
+  source_handle: source
+  target_handle: target
+- from: '1754205433943'
+  to: '1754205482787'
+  source_handle: source
+  target_handle: target
+- from: '1754205482787'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:33'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：票录精灵｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.9619482
+updated_at: 1795769637.9867878

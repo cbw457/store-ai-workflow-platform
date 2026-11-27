@@ -1,0 +1,85 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: pet_pickup_review
+name: 宠物服务满意度回访与差评处理
+version: 1.0.0
+scene: aftersale
+industries:
+- pet
+status: listed
+desc: 宠物服务满意度回访与差评补救
+tags:
+- 宠物
+- 回访
+- 差评
+slots:
+- key: service
+  label: 服务项目
+  type: text
+  required: true
+  prompt: 做了什么项目？
+- key: feedback
+  label: 主人反馈
+  type: text
+  required: true
+  prompt: 主人说了什么？
+- key: issue
+  label: 问题点
+  type: text
+  required: true
+  prompt: 有什么不满的地方？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - service
+  - feedback
+  - issue
+- id: l1
+  type: llm
+  label: 回访话术
+  prompt: 写宠物服务后的满意度回访话术。服务：{{service}}，主人反馈：{{feedback}}，问题点：{{issue}}。要求：先关心宠物状态再问满意度，有不满要先接住情绪、给出具体补救方案。
+- id: l2
+  type: llm
+  label: 补救方案
+  prompt: 根据问题点给出 2-3 个具体可执行的补救方案，含成本与时效，供店内选择。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 回访话术
+  - 补救方案
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 宠物
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：宠物服务满意度回访与差评处理｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 宠物
+created_at: 1795769683.2768464
+updated_at: 1795769683.3005025

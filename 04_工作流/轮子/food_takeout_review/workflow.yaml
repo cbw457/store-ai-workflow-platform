@@ -1,0 +1,85 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: food_takeout_review
+name: 外卖差评回复、店铺公告
+version: 1.0.0
+scene: aftersale
+industries:
+- catering
+status: listed
+desc: 外卖差评回复与店铺公告
+tags:
+- 餐饮
+- 差评
+- 公告
+slots:
+- key: review_content
+  label: 差评内容
+  type: text
+  required: true
+  prompt: 把外卖评价原文发给我
+- key: issue_type
+  label: 问题类型
+  type: text
+  required: true
+  prompt: 口味/分量/包装/配送/服务？
+- key: store_name
+  label: 门店名称
+  type: text
+  required: true
+  prompt: 门店叫什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - review_content
+  - issue_type
+  - store_name
+- id: l1
+  type: llm
+  label: 外卖差评回复
+  prompt: 写一条外卖平台差评回复。评价：{{review_content}}，类型：{{issue_type}}，门店：{{store_name}}。要求：针对外卖场景（不能电话沟通），给出可执行的补救动作。
+- id: l2
+  type: llm
+  label: 店铺公告
+  prompt: 基于差评类型写一条店铺公告。类型：{{issue_type}}，门店：{{store_name}}。要求：主动致歉 + 具体改进 + 给补偿方案，100 字内。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 差评回复
+  - 店铺公告
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 餐饮
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：外卖差评回复、店铺公告｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 餐饮
+created_at: 1795769682.6935391
+updated_at: 1795769682.7186053

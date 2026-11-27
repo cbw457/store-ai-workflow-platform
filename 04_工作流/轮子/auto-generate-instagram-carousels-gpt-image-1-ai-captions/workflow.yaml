@@ -1,0 +1,333 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto-generate-instagram-carousels-gpt-image-1-ai-captions
+name: auto-generate-instagram-carousels-gpt-image-1-ai-captions
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：auto-generate-instagram-carousels-with-gpt-image-1-ai-captions-from-google-sheet
+tags:
+- 社区导入
+- n8n导入
+slots: []
+nodes:
+- id: basic_llm_chain
+  type: llm
+  label: Basic LLM Chain
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: Basic LLM Chain
+  type_version: 1.7
+  prompt: '# 待补全提示词
+
+    # 来源节点：Basic LLM Chain（@n8n/n8n-nodes-langchain.chainLlm）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: item_list_output_parser
+  type: api
+  label: Item List Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserItemList'
+  origin_name: Item List Output Parser
+  type_version: 1
+  url: n8n://outputparseritemlist
+  method: POST
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: loop_over_items
+  type: branch
+  label: Loop Over Items
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Loop Over Items
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: openai_-_generate_image
+  type: api
+  label: 'OpenAI - Generate Image '
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 'OpenAI - Generate Image '
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: separate_image_outputs
+  type: branch
+  label: 'Separate Image Outputs '
+  origin_type: n8n-nodes-base.splitOut
+  origin_name: 'Separate Image Outputs '
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: convert_to_file
+  type: api
+  label: 'Convert to File '
+  origin_type: n8n-nodes-base.convertToFile
+  origin_name: 'Convert to File '
+  type_version: 1.1
+  url: n8n://converttofile
+  method: POST
+- id: wait
+  type: branch
+  label: Wait
+  origin_type: n8n-nodes-base.wait
+  origin_name: Wait
+  type_version: 1.1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: cloudinary
+  type: api
+  label: Cloudinary
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Cloudinary
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: url
+  type: assemble
+  label: URL
+  origin_type: n8n-nodes-base.set
+  origin_name: URL
+  type_version: 3.4
+  outputs:
+  - result
+- id: if
+  type: branch
+  label: If
+  origin_type: n8n-nodes-base.if
+  origin_name: If
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: schedule_trigger
+  type: cron
+  label: Schedule Trigger
+  origin_type: n8n-nodes-base.scheduleTrigger
+  origin_name: Schedule Trigger
+  type_version: 1.2
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: completed
+  type: api
+  label: Completed
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Completed
+  type_version: 4.6
+  url: n8n://googlesheets
+  method: POST
+- id: next_pending
+  type: api
+  label: Next Pending
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Next Pending
+  type_version: 4.6
+  url: n8n://googlesheets
+  method: POST
+- id: get_pending
+  type: api
+  label: Get Pending
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Get Pending
+  type_version: 4.6
+  url: n8n://googlesheets
+  method: POST
+- id: ig_images_id
+  type: api
+  label: IG images ID
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: IG images ID
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: ig_media_carousel
+  type: api
+  label: IG Media Carousel
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: IG Media Carousel
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: ig_post_media
+  type: api
+  label: IG post Media
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: IG post Media
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: images_id_array
+  type: api
+  label: Images ID Array
+  origin_type: n8n-nodes-base.code
+  origin_name: Images ID Array
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: ig-user-id
+  type: api
+  label: ig-user-id
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: ig-user-id
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: ig_user_id
+  type: assemble
+  label: IG User ID
+  origin_type: n8n-nodes-base.set
+  origin_name: IG User ID
+  type_version: 3.4
+  outputs:
+  - result
+- id: facebook_pages
+  type: api
+  label: Facebook Pages
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Facebook Pages
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: wait1
+  type: branch
+  label: Wait1
+  origin_type: n8n-nodes-base.wait
+  origin_name: Wait1
+  type_version: 1.1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: generate_description_for_instagram
+  type: llm
+  label: Generate Description for Instagram
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Generate Description for Instagram
+  type_version: 1.4
+  prompt: '# 待补全提示词
+
+    # 来源节点：Generate Description for Instagram（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: if
+  to: generate_description_for_instagram
+  source_handle: main
+- from: url
+  to: wait
+  source_handle: main
+- from: wait
+  to: loop_over_items
+  source_handle: main
+- from: wait1
+  to: ig_post_media
+  source_handle: main
+- from: completed
+  to: next_pending
+  source_handle: main
+- from: cloudinary
+  to: url
+  source_handle: main
+- from: ig-user-id
+  to: ig_user_id
+  source_handle: main
+- from: get_pending
+  to: if
+  source_handle: main
+- from: ig_images_id
+  to: images_id_array
+  source_handle: main
+- from: ig_post_media
+  to: completed
+  source_handle: main
+- from: facebook_pages
+  to: ig-user-id
+  source_handle: main
+- from: basic_llm_chain
+  to: loop_over_items
+  source_handle: main
+- from: images_id_array
+  to: ig_media_carousel
+  source_handle: main
+- from: loop_over_items
+  to: ig_images_id
+  source_handle: main
+- from: loop_over_items
+  to: openai_-_generate_image
+  source_handle: main
+- from: convert_to_file
+  to: cloudinary
+  source_handle: main
+- from: schedule_trigger
+  to: get_pending
+  source_handle: main
+- from: ig_media_carousel
+  to: wait1
+  source_handle: main
+- from: openai_chat_model
+  to: basic_llm_chain
+  source_handle: ai_languageModel
+- from: item_list_output_parser
+  to: basic_llm_chain
+  source_handle: ai_outputParser
+- from: separate_image_outputs
+  to: convert_to_file
+  source_handle: main
+- from: openai_-_generate_image
+  to: separate_image_outputs
+  source_handle: main
+- from: generate_description_for_instagram
+  to: basic_llm_chain
+  source_handle: main
+- from: generate_description_for_instagram
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:32'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：auto-generate-instagram-carousels-gpt-image-1-ai-captions｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.7878063
+updated_at: 1795772186.8299146

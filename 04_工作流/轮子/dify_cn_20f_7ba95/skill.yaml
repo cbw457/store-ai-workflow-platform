@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_20f_7ba95
+name: 63-dify案例分享-独家揭秘：N8N+Dify 打造新闻定时推送流
+version: 1.0.0
+desc: 社区导入：dsl
+scene: automation
+scene_name: 定时自动化
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_20f_7ba95
+required_slots:
+- type
+missing_slots_prompt: 还需要您提供：热点新闻类型。您补上这些信息我就能继续。
+slots:
+- key: type
+  label: 热点新闻类型
+  type: select
+  required: true
+  prompt: 请提供热点新闻类型
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:59'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：63-dify案例分享-独家揭秘：N8N+Dify 打造新闻定时推送流｜wwwzhouhui/dify-for-dsl】
+cron: ''
+nodes: 26

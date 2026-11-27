@@ -1,0 +1,91 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: food_combo_recommend
+name: 套餐搭配推荐话术
+version: 1.0.0
+scene: marketing
+industries:
+- catering
+status: listed
+desc: 按人数预算搭配套餐与推荐话术
+tags:
+- 餐饮
+- 套餐
+- 推荐
+slots:
+- key: people_count
+  label: 用餐人数
+  type: text
+  required: true
+  prompt: 几个人吃？
+- key: preference
+  label: 口味偏好
+  type: text
+  required: true
+  prompt: 有什么偏好或忌口？
+- key: budget
+  label: 人均预算
+  type: text
+  required: true
+  prompt: 人均想花多少？
+- key: main_dishes
+  label: 招牌菜
+  type: text
+  required: true
+  prompt: 店里有哪些招牌菜？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - people_count
+  - preference
+  - budget
+  - main_dishes
+- id: l1
+  type: llm
+  label: 套餐搭配
+  prompt: 为{{people_count}} 人用餐搭配套餐。偏好：{{preference}}，人均预算：{{budget}}，招牌菜：{{main_dishes}}。输出：荤素搭配、数量建议、性价比说明。
+- id: l2
+  type: llm
+  label: 推荐话术
+  prompt: 把套餐搭配写成向顾客推荐的当面话术，口语化，能直接照着说。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 套餐方案
+  - 推荐话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 餐饮
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：套餐搭配推荐话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 餐饮
+created_at: 1795769682.728112
+updated_at: 1795769682.7526517

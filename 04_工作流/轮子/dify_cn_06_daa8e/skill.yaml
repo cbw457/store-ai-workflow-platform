@@ -1,0 +1,51 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_06_daa8e
+name: 合同审查
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_06_daa8e
+required_slots:
+- schtmb
+- schtqd
+- htmc
+missing_slots_prompt: 还需要您提供：上传合同原文、上传合同审批清单、请输入合同名称。您补上这些信息我就能继续。
+slots:
+- key: schtmb
+  label: 上传合同原文
+  type: file
+  required: true
+  prompt: 请提供上传合同原文
+- key: schtqd
+  label: 上传合同审批清单
+  type: file
+  required: true
+  prompt: 请提供上传合同审批清单
+- key: htmc
+  label: 请输入合同名称
+  type: text
+  required: true
+  prompt: 请提供请输入合同名称
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:01'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：合同审查｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 7

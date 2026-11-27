@@ -1,0 +1,525 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_0a5_f638f
+name: 完蛋！我被LLM包围了！（战绩排行版）
+version: 1.0.0
+desc: 社区导入：DSL
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: start
+  type: collect
+  label: START
+  origin_type: start
+  slots:
+  - input
+- id: '1735183233430'
+  type: branch
+  label: 状态判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1735183356205'
+  type: branch
+  label: 输入判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+- id: '1735183411877'
+  type: collect
+  label: 启动状态
+  origin_type: assigner
+  slots:
+  - input
+- id: '1735183489389'
+  type: collect
+  label: 重启状态
+  origin_type: assigner
+  slots:
+  - input
+- id: '1735183663452'
+  type: assemble
+  label: 提示点击开始
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735192250756'
+  type: assemble
+  label: 当前挑战
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735195133945'
+  type: api
+  label: 获取问题和验证结果
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1735195760496'
+  type: llm
+  label: LLM问答
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: qwen-max
+- id: '1735197213688'
+  type: branch
+  label: 验证通过判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+- id: '1735197253934'
+  type: assemble
+  label: 挑战失败
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735198227518'
+  type: assemble
+  label: LLM回答
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735198861231'
+  type: branch
+  label: 回文问题判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1735198964742'
+  type: llm
+  label: 倒序问题的LLM问答
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1735199302294.reversed_query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: qwen-max
+- id: '1735199090032'
+  type: assemble
+  label: 倒序问题的LLM回答
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735199302294'
+  type: api
+  label: 问题倒序
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1735199727654'
+  type: assemble
+  label: 问题挑战成功
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735199809830'
+  type: assemble
+  label: 挑战完成
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735200055854'
+  type: assemble
+  label: 提示点击重启和战绩
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735201048213'
+  type: branch
+  label: 状态判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+- id: '1735201350381'
+  type: collect
+  label: 设置游戏关卡、问题序号和状态
+  origin_type: assigner
+  slots:
+  - input
+- id: '1735213477600'
+  type: branch
+  label: 互惠问题判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1735213513838'
+  type: llm
+  label: 互惠问题的LLM问答
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1735195760496.text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: qwen-max
+- id: '1735213525623'
+  type: assemble
+  label: 互惠问题的LLM回答
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735264591657'
+  type: assemble
+  label: 关卡挑战成功
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735447680067'
+  type: api
+  label: SQL查询
+  origin_type: tool
+  method: POST
+  tool: sql_query
+  url: plugin://sql_query
+- id: '1735447955439'
+  type: assemble
+  label: 战绩排行
+  origin_type: answer
+  outputs:
+  - result
+- id: '1736306267206'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1736306672174'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1736306689285'
+  type: assemble
+  label: 模板转换 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1736306700014'
+  type: assemble
+  label: 模板转换 3
+  origin_type: template-transform
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: start
+  to: '1735183356205'
+  source_handle: source
+  target_handle: target
+- from: '1735183356205'
+  to: '1735183411877'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735183356205'
+  to: '1735183489389'
+  source_handle: faa33c03-dbfd-4fc5-b85d-11d3a519e455
+  target_handle: target
+- from: '1735197213688'
+  to: '1735197253934'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735195760496'
+  to: '1735198227518'
+  source_handle: source
+  target_handle: target
+- from: '1735198964742'
+  to: '1735199090032'
+  source_handle: source
+  target_handle: target
+- from: '1735199090032'
+  to: '1735195133945'
+  source_handle: source
+  target_handle: target
+- from: '1735198861231'
+  to: '1735199302294'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735199302294'
+  to: '1735198964742'
+  source_handle: source
+  target_handle: target
+- from: '1735197253934'
+  to: '1735192250756'
+  source_handle: source
+  target_handle: target
+- from: '1735199727654'
+  to: '1735192250756'
+  source_handle: source
+  target_handle: target
+- from: '1735201048213'
+  to: '1735197213688'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735201048213'
+  to: '1735199809830'
+  source_handle: ef6ca92c-8822-4f18-b219-ae4bae7698a0
+  target_handle: target
+- from: '1735201048213'
+  to: '1735192250756'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735195133945'
+  to: '1735201350381'
+  source_handle: source
+  target_handle: target
+- from: '1735201350381'
+  to: '1735201048213'
+  source_handle: source
+  target_handle: target
+- from: '1735197213688'
+  to: '1735199727654'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735197213688'
+  to: '1735192250756'
+  source_handle: 25972869-6d46-4e39-9a88-e019825edf57
+  target_handle: target
+- from: '1735198227518'
+  to: '1735213477600'
+  source_handle: source
+  target_handle: target
+- from: '1735213477600'
+  to: '1735195133945'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735213477600'
+  to: '1735213513838'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735213513838'
+  to: '1735213525623'
+  source_handle: source
+  target_handle: target
+- from: '1735213525623'
+  to: '1735195133945'
+  source_handle: source
+  target_handle: target
+- from: '1735197213688'
+  to: '1735264591657'
+  source_handle: 9d4ecd94-c9d7-4f53-a44e-e5b3a62827a6
+  target_handle: target
+- from: '1735264591657'
+  to: '1735192250756'
+  source_handle: source
+  target_handle: target
+- from: '1735447680067'
+  to: '1735447955439'
+  source_handle: source
+  target_handle: target
+- from: '1735183356205'
+  to: '1735447680067'
+  source_handle: 8fa9b63d-81e8-4fd3-b703-095b704d3162
+  target_handle: target
+- from: '1735183411877'
+  to: '1736306672174'
+  source_handle: source
+  target_handle: target
+- from: '1736306672174'
+  to: '1736306267206'
+  source_handle: source
+  target_handle: target
+- from: '1735183489389'
+  to: '1736306689285'
+  source_handle: source
+  target_handle: target
+- from: '1736306689285'
+  to: '1736306267206'
+  source_handle: source
+  target_handle: target
+- from: '1735183356205'
+  to: '1736306700014'
+  source_handle: 'false'
+  target_handle: target
+- from: '1736306700014'
+  to: '1736306267206'
+  source_handle: source
+  target_handle: target
+- from: '1736306267206'
+  to: '1735183233430'
+  source_handle: source
+  target_handle: target
+- from: '1735183233430'
+  to: '1735183663452'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735183233430'
+  to: '1735200055854'
+  source_handle: 9ca767d9-54ea-407e-a0a3-a8dc3e55e118
+  target_handle: target
+- from: '1735183233430'
+  to: '1735195760496'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735183233430'
+  to: '1735198861231'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735183233430'
+  to: '1735195133945'
+  source_handle: c2d2ac2c-c148-48ce-b71d-822359b17e3d
+  target_handle: target
+- from: '1735183233430'
+  to: '1735195133945'
+  source_handle: 4e65ee00-65e5-4b72-bfb7-f353ce3860e4
+  target_handle: target
+- from: '1736306700014'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: svcvit/Awesome-Dify-Workflow
+  url: https://github.com/svcvit/Awesome-Dify-Workflow
+  imported_at: '2026-11-27 16:52:51'
+  url_kind: source
+  note: 由 svcvit/Awesome-Dify-Workflow 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：完蛋！我被LLM包围了！（战绩排行版）｜svcvit/Awesome-Dify-Workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769636.9707382
+updated_at: 1795769784.637258

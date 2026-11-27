@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.food_combo_recommend
+name: 套餐搭配推荐话术
+version: 1.0.0
+desc: 按人数预算搭配套餐与推荐话术
+scene: marketing
+scene_name: 营销获客
+industries:
+- catering
+status: draft
+source_workflow: 04_工作流/轮子/food_combo_recommend
+required_slots:
+- people_count
+- preference
+- budget
+- main_dishes
+missing_slots_prompt: 还需要您提供：用餐人数、口味偏好、人均预算、招牌菜。您补上这些信息我就能继续。
+slots:
+- key: people_count
+  label: 用餐人数
+  type: text
+  required: true
+  prompt: 几个人吃？
+- key: preference
+  label: 口味偏好
+  type: text
+  required: true
+  prompt: 有什么偏好或忌口？
+- key: budget
+  label: 人均预算
+  type: text
+  required: true
+  prompt: 人均想花多少？
+- key: main_dishes
+  label: 招牌菜
+  type: text
+  required: true
+  prompt: 店里有哪些招牌菜？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：套餐搭配推荐话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

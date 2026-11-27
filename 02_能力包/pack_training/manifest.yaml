@@ -1,0 +1,17 @@
+id: pack.training
+name: 教育 / 培训包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 试听转化漏斗、课时核销与退费核算、教师课酬、出勤预警
+icon: "📚"
+requires: feat.pack_training
+agents: []
+provides:
+  - training.funnel
+  - training.course_deduction
+  - training.teacher_pay
+  - training.attendance
+depends: []
+min_platform: "1.0"
+homepage: ""

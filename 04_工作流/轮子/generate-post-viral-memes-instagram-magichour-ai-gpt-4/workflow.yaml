@@ -1,0 +1,197 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: generate-post-viral-memes-instagram-magichour-ai-gpt-4
+name: generate-post-viral-memes-instagram-magichour-ai-gpt-4
+version: 1.0.0
+scene: media
+industries: []
+status: listed
+desc: 社区导入：generate-and-post-viral-memes-to-instagram-with-magichour-ai-and-gpt-4
+tags:
+- 社区导入
+- n8n导入
+slots: []
+nodes:
+- id: wait_for_generation_ad419d
+  type: branch
+  label: ⏳ Wait for Generation
+  origin_type: n8n-nodes-base.wait
+  origin_name: ⏳ Wait for Generation
+  type_version: 1.1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: schedule_trigger_03e0dd
+  type: cron
+  label: 📅 Schedule Trigger
+  origin_type: n8n-nodes-base.scheduleTrigger
+  origin_name: 📅 Schedule Trigger
+  type_version: 1.2
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: get_generated_image_46b61d
+  type: api
+  label: 🖼️ Get Generated Image
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 🖼️ Get Generated Image
+  type_version: 4.2
+  url: =https://api.magichour.ai/v1/image-projects/{{ $('🎨 Generate Meme').item.json.id }}
+  method: POST
+- id: generate_meme_516f0b
+  type: api
+  label: 🎨 Generate Meme
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 🎨 Generate Meme
+  type_version: 4.2
+  url: https://api.magichour.ai/v1/ai-meme-generator
+  method: POST
+- id: check_image_ready_47b840
+  type: branch
+  label: ✅ Check Image Ready
+  origin_type: n8n-nodes-base.if
+  origin_name: ✅ Check Image Ready
+  type_version: 2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: generate_ai_caption_102b05
+  type: llm
+  label: 📝 Generate AI Caption
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: 📝 Generate AI Caption
+  type_version: 1.8
+  prompt: '# 角色
+
+    你是门店社媒内容创作助手，负责完成商家交代的这件事。
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: post_to_instagram_902469
+  type: api
+  label: 📱 Post to Instagram
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 📱 Post to Instagram
+  type_version: 4.2
+  url: https://getlate.dev/api/v1/posts
+  method: POST
+- id: get_late_profiles_b9d38f
+  type: api
+  label: 👤 Get Late Profiles
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 👤 Get Late Profiles
+  type_version: 4.2
+  url: https://getlate.dev/api/v1/profiles
+  method: POST
+- id: get_connected_accounts_ab5c7f
+  type: api
+  label: 🔗 Get Connected Accounts
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 🔗 Get Connected Accounts
+  type_version: 4.2
+  url: https://getlate.dev/api/v1/accounts
+  method: POST
+- id: handle_generation_error_0e04cb
+  type: assemble
+  label: ❌ Handle Generation Error
+  origin_type: n8n-nodes-base.stopAndError
+  origin_name: ❌ Handle Generation Error
+  type_version: 1
+  outputs:
+  - result
+- id: log_success_19d704
+  type: api
+  label: 📊 Log Success
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: 📊 Log Success
+  type_version: 4.2
+  url: https://httpbin.org/post
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: generate_meme_516f0b
+  to: wait_for_generation_ad419d
+  source_handle: main
+- from: check_image_ready_47b840
+  to: generate_ai_caption_102b05
+  source_handle: main
+- from: check_image_ready_47b840
+  to: get_late_profiles_b9d38f
+  source_handle: main
+- from: check_image_ready_47b840
+  to: handle_generation_error_0e04cb
+  source_handle: main
+- from: schedule_trigger_03e0dd
+  to: generate_meme_516f0b
+  source_handle: main
+- from: get_late_profiles_b9d38f
+  to: get_connected_accounts_ab5c7f
+  source_handle: main
+- from: post_to_instagram_902469
+  to: log_success_19d704
+  source_handle: main
+- from: wait_for_generation_ad419d
+  to: get_generated_image_46b61d
+  source_handle: main
+- from: generate_ai_caption_102b05
+  to: post_to_instagram_902469
+  source_handle: main
+- from: get_connected_accounts_ab5c7f
+  to: post_to_instagram_902469
+  source_handle: main
+- from: get_generated_image_46b61d
+  to: check_image_ready_47b840
+  source_handle: main
+- from: log_success_19d704
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:38'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：generate-post-viral-memes-instagram-magichour-ai-gpt-4｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.987536
+updated_at: 1795772199.0056944

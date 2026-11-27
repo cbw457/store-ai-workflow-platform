@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto_repair_order_intake
+name: 进厂维修工单登记话术
+version: 1.0.0
+scene: store_ops
+industries:
+- auto_repair
+status: listed
+desc: 汽修进厂工单登记与车主确认
+tags:
+- 汽修
+- 工单
+- 进厂
+slots:
+- key: vehicle
+  label: 车辆信息
+  type: text
+  required: true
+  prompt: 什么车？品牌型号年份？
+- key: symptom
+  label: 故障现象
+  type: text
+  required: true
+  prompt: 车主描述了什么问题？
+- key: mileage
+  label: 行驶里程
+  type: text
+  required: true
+  prompt: 多少公里？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - vehicle
+  - symptom
+  - mileage
+- id: l1
+  type: llm
+  label: 工单登记
+  prompt: '整理一份汽修进厂工单。车辆：{{vehicle}}，故障：{{symptom}}，里程：{{mileage}}。
+
+    输出：故障描述（客观复述）、初步检查方向（不下结论）、需车主确认项、预计交付时间说明方式。**不擅自报价，不承诺一定能修好**。'
+- id: l2
+  type: llm
+  label: 车主确认话术
+  prompt: 把待确认项写成一段给车主的口播话术，口语、便于电话里逐条确认。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 工单内容
+  - 确认话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 汽修
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：进厂维修工单登记话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 汽修
+created_at: 1795769683.073643
+updated_at: 1795769683.1001923

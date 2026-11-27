@@ -1,0 +1,104 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cs_store_faq
+name: 门店FAQ自动应答链路
+version: 1.0.0
+scene: aftersale
+industries:
+- all
+status: listed
+desc: 门店FAQ检索与自动应答
+tags:
+- FAQ
+- 自动应答
+slots:
+- key: question
+  label: 顾客问题
+  type: text
+  required: true
+  prompt: 顾客问了什么？
+- key: faq_items
+  label: 门店FAQ
+  type: text
+  required: true
+  prompt: 门店常见问题与答案（可多条）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - question
+  - faq_items
+- id: l1
+  type: llm
+  label: 问题归类
+  prompt: '判断顾客问题属于哪个类别，并从FAQ 中找出最相关的条目。
+
+    问题：{{question}}
+
+    FAQ：{{faq_items}}
+
+    输出：类别 + 命中的FAQ 条目 + 置信度（高/中/低）。'
+- id: br1
+  type: branch
+  label: 命中分支
+  branches:
+  - name: 命中
+    condition: 置信度 == 高
+    value: l2
+  - name: 未命中
+    condition: 其他
+    value: l3
+- id: l2
+  type: llm
+  label: 命中应答
+  prompt: '基于命中的FAQ 条目生成顾客应答。
+
+    问题：{{question}}
+
+    FAQ命中：{{命中条目}}
+
+    要求：直接给答案，口吻符合门店身份，简洁。'
+- id: l3
+  type: llm
+  label: 未命中应答
+  prompt: 顾客问题在FAQ 中没有答案。问题：{{question}}。生成一句礼貌的「这个我帮您确认一下」应答，并给出需要转人工确认的信息清单。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 应答
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: br1
+- from: br1
+  to: l2
+- from: br1
+  to: l3
+- from: l2
+  to: a1
+- from: l3
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：门店FAQ自动应答链路｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.2613537
+updated_at: 1795752483.2835848

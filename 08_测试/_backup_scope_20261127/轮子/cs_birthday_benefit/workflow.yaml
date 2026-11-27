@@ -1,0 +1,88 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cs_birthday_benefit
+name: 会员生日祝福+福利定时推送
+version: 1.0.0
+scene: aftersale
+industries:
+- all
+status: listed
+desc: 会员生日祝福与福利推送
+tags:
+- 会员
+- 生日
+- 定时
+slots:
+- key: customer_name
+  label: 会员姓名
+  type: text
+  required: true
+  prompt: 会员叫什么？
+- key: vip_level
+  label: 会员等级
+  type: text
+  required: true
+  prompt: 什么等级？（普通/银卡/金卡/黑卡）
+- key: benefit
+  label: 生日福利
+  type: text
+  required: true
+  prompt: 送什么福利？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - customer_name
+  - vip_level
+  - benefit
+- id: l1
+  type: llm
+  label: 生日祝福
+  prompt: 写一条会员生日祝福。会员：{{customer_name}}，等级：{{vip_level}}，福利：{{benefit}}。要求：按等级体现专属感，真诚不油腻。
+- id: l2
+  type: llm
+  label: 福利说明
+  prompt: 把生日福利说明写成一段可单独发送的话。福利：{{benefit}}。要求：讲清怎么用、有效期、需不需要预约。
+- id: cr1
+  type: cron
+  label: 生日定时推送
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 祝福
+  - 福利说明
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：会员生日祝福+福利定时推送｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.330758
+updated_at: 1795752483.3526425

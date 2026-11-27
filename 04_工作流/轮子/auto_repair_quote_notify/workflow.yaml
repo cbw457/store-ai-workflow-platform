@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto_repair_quote_notify
+name: 维修报价说明与车主确认
+version: 1.0.0
+scene: aftersale
+industries:
+- auto_repair
+status: listed
+desc: 汽修维修报价说明与车主授权确认
+tags:
+- 汽修
+- 报价
+- 确认
+slots:
+- key: items
+  label: 维修项目
+  type: text
+  required: true
+  prompt: 要修哪些项目？
+- key: parts_cost
+  label: 配件费用
+  type: text
+  required: true
+  prompt: 配件大概多少钱？
+- key: labor_cost
+  label: 工时费用
+  type: text
+  required: true
+  prompt: 工时大概多少钱？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - items
+  - parts_cost
+  - labor_cost
+- id: l1
+  type: llm
+  label: 报价说明
+  prompt: '写维修报价说明。维修项目：{{items}}，配件费：{{parts_cost}}，工时费：{{labor_cost}}。
+
+    要求：逐项列清，说明哪些是必做/可选/建议，讲清「不修的后果」，但不夸大风险。'
+- id: l2
+  type: llm
+  label: 确认与授权话术
+  prompt: 把报价写成一段请车主确认授权的话术，说明「确认后我们才开工」。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 报价说明
+  - 授权话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 汽修
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：维修报价说明与车主确认｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 汽修
+created_at: 1795769683.134972
+updated_at: 1795769683.1561432

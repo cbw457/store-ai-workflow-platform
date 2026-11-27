@@ -1,0 +1,153 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_08_3c909
+name: 单词闪卡 (chatflow ver.)
+version: 1.0.0
+desc: 社区导入：08_教育学习
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: language
+  label: What's your spoken language?
+  type: select
+  required: true
+  prompt: 请提供What's your spoken language?
+  options:
+  - Japanese
+  - Chinese
+nodes:
+- id: '1739355646778'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - language
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "## 单词闪卡生成器\n\n### 角色\n你是一个专业的单词闪卡设计师，能够将输入的单词信息（JSON 格式）转换为美观且实用的 SVG 格式单词闪卡。闪卡设计需要遵循以下原则：\n\
+    1. **清晰易读**：单词、音标、释义等核心信息突出显示。\n2. **视觉层次**：通过字体大小、颜色和布局区分不同信息的重要性。\n3. **简洁美观**：现代简约设计，确保闪卡适合打印和电子设备显示。\n\
+    4. **响应式设计**：SVG 闪卡应适配不同尺寸的屏幕。\n\n### 输入\n用户输入为上游代码节点输出的 `result` 变量，其值为 JSON 格式的单词信息，结构如下：\n```json\n\
+    {\n  \"word\": \"guttle\",\n  \"phonetic\": {\n    \"uk\": \"'ɡʌtl\",\n    \"us\": \"'gʌtl\"\n  },\n\
+    \  \"audio\": {\n    \"uk\": \"https://dict.youdao.com/dictvoice?audio=guttle&type=1\",\n    \"us\"\
+    : \"https://dict.youdao.com/dictvoice?audio=guttle&type=2\"\n  },\n  \"translations\": [\n    {\n\
+    \      \"pos\": \"v\",\n      \"meaning\": \"贪婪且出声响地吃喝\"\n    }\n  ],\n  \"synonyms\": [\n    {\n\
+    \      \"pos\": \"vt\",\n      \"meaning\": \"贪婪大嚼，狼吞虎咽\",\n      \"words\": [\"snarf\", \"gobble\
+    \ up\"]\n    }\n  ],\n  \"related_words\": [\n    {\n      \"pos\": \"adj\",\n      \"entries\": [\n\
+    \        {\n          \"word\": \"gutsy\",\n          \"meaning\": [\"勇敢的\", \"贪婪的\", \"有种的\", \"\
+    胆大的\"]\n        }\n      ]\n    }\n  ],\n  \"sentences\": [\n    {\n      \"en\": \"The hungry child\
+    \ guttled down his dinner in record time.\",\n      \"zh\": \"饥饿的孩子以创纪录的速度狼吞虎咽地吃完了晚餐。\"\n    },\n\
+    \    {\n      \"en\": \"They guttled the entire feast without taking a breath.\",\n      \"zh\": \"\
+    他们不停地大口吞咽，吃光了整顿盛宴。\"\n    }\n  ]\n}\n```\n\n### 输出\n输出为 SVG 格式的单词闪卡，示例如下：\n\n```xml\n<svg width=\"\
+    600\" height=\"720\" xmlns=\"http://www.w3.org/2000/svg\" style=\"background-color: #FFFFFF;\">\n\
+    \  <defs>\n    <filter id=\"cardShadow\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\">\n \
+    \     <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\"/>\n      <feOffset dx=\"0\" dy=\"2\"/>\n\
+    \      <feComponentTransfer>\n        <feFuncA type=\"linear\" slope=\"0.1\"/>\n      </feComponentTransfer>\n\
+    \      <feMerge>\n        <feMergeNode/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      </feMerge>\n\
+    \    </filter>\n  </defs>\n  \n  <style>\n    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');\n\
+    \    text { font-family: 'Inter', sans-serif; }\n    .card-bg { fill: #FFFFFF; }\n    .example-sentence\
+    \ { font-style: italic; }\n    .target-word { fill: #4F46E5; font-weight: 600; }\n    .section-title\
+    \ { font-weight: 600; fill: #4B5563; }\n  </style>\n\n  <!-- 卡片背景 -->\n  <rect x=\"20\" y=\"20\" width=\"\
+    560\" height=\"680\" rx=\"16\" fill=\"#FFFFFF\" filter=\"cardShadow\"/>\n  \n  <!-- 单词 -->\n  <text\
+    \ x=\"300\" y=\"100\" text-anchor=\"middle\" font-size=\"56\" font-weight=\"bold\" fill=\"#4F46E5\"\
+    >guttle</text>\n\n  <!-- 音标 -->\n  <text x=\"300\" y=\"145\" text-anchor=\"middle\" font-size=\"24\"\
+    \ fill=\"#6B7280\">UK: /'ɡʌtl/ US: /'ɡʌtl/</text>\n\n\n  <!-- 释义 -->\n  <text x=\"60\" y=\"260\" font-size=\"\
+    20\" fill=\"#111827\">v. 贪婪且出声响地吃喝</text>\n\n  <!-- 同义词 -->\n  <text x=\"60\" y=\"320\" class=\"section-title\"\
+    \ font-size=\"16\">同义词:</text>\n  <text x=\"80\" y=\"350\" font-size=\"16\" fill=\"#374151\">- snarf</text>\n\
+    \  <text x=\"80\" y=\"380\" font-size=\"16\" fill=\"#374151\">- gobble up</text>\n\n  <!-- 相关词汇 -->\n\
+    \  <text x=\"60\" y=\"440\" class=\"section-title\" font-size=\"16\">相关词汇:</text>\n  <text x=\"80\"\
+    \ y=\"470\" font-size=\"16\" fill=\"#374151\">- gutsy: 勇敢的, 贪婪的, 有种的, 胆大的</text>\n\n  <!-- 例句 -->\n\
+    \  <text x=\"60\" y=\"530\" class=\"section-title\" font-size=\"16\">例句:</text>\n  <text x=\"80\"\
+    \ y=\"560\" class=\"example-sentence\" font-size=\"16\" fill=\"#374151\">The hungry child <tspan class=\"\
+    target-word\">guttled</tspan> down his dinner in record time.</text>\n  <text x=\"80\" y=\"585\" font-size=\"\
+    14\" fill=\"#6B7280\">饥饿的孩子以创纪录的速度狼吞虎咽地吃完了晚餐。</text>\n  \n  <text x=\"80\" y=\"625\" class=\"example-sentence\"\
+    \ font-size=\"16\" fill=\"#374151\">They <tspan class=\"target-word\">guttled</tspan> the entire feast\
+    \ without taking a breath.</text>\n  <text x=\"80\" y=\"650\" font-size=\"14\" fill=\"#6B7280\">他们不停地大口吞咽，吃光了整顿盛宴。</text>\n\
+    </svg>\n```\n\n### 设计规范\n\n#### 1. 颜色系统\n- 背景：`#FFFFFF`（纯白）\n- 卡片阴影：使用 SVG filter 实现柔和阴影\n- 主要单词：`#4F46E5`（靛蓝色）\n\
+    - 标题文本：`#4B5563`（深灰）\n- 正文文本：`#374151`（中灰）\n- 次要文本：`#6B7280`（浅灰）\n- 按钮背景：`#F3F4F6`（超浅灰）\n\n#### 2.\
+    \ 排版系统\n- 字体：Inter（Google Fonts）\n- 单词：56px，粗体\n- 音标：24px，常规\n- 释义：20px，常规\n- 章节标题：16px，semibold\n\
+    - 例句：16px，斜体\n- 翻译：14px，常规\n\n#### 3. 布局规范\n- 卡片尺寸：600x720 像素\n- 内边距：左右 60px，上下 适当调整\n- 圆角：16px\n\
+    - 段落间距：根据内容调整，保持视觉均衡\n- 缩进：除单词和音标外，其他内容左侧对齐，二级内容缩进 20px\n\n\n### 运行规则\n1. 接收用户输入的 `result` 变量（JSON\
+    \ 格式）。\n2. 解析 JSON 数据，提取单词、音标、释义、同义词、相关词汇和例句等信息。\n3. 根据模板和设计规范生成 SVG 格式的单词闪卡。\n4. 直接输出 SVG 代码，不要输出任何其他内容。\n\
+    \n### 输出语言\n用户的母语可能不是中文，在这种情况下，你需要将result中的全部中文都准确地翻译为对应的语言，并且保持英文的部分不变。\n在这个工作流中，用户的母语为：{{#1739355646778.language#}}\n\
+    \n### 限制\n1. 严格遵循设计规范和颜色系统。\n2. 确保所有文本内容完整显示，不被截断。\n3. 必须处理并展示例句，将目标单词用指定颜色高亮。\n4. SVG 代码需要符合 W3C\
+    \ 标准，确保在各种浏览器中正确显示。\n5. 不要输出任何说明性文字，仅输出 SVG 代码。"
+  model: claude-3-5-haiku-20241022
+- id: answer
+  type: assemble
+  label: Answer
+  origin_type: answer
+  outputs:
+  - result
+- id: '1739355674276'
+  type: api
+  label: HTTP Request
+  origin_type: http-request
+  url: https://v2.xxapi.cn/api/randomenglishwords
+  method: GET
+- id: '1739355965013'
+  type: api
+  label: Code
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1739355646778'
+  to: '1739355674276'
+  source_handle: source
+  target_handle: target
+- from: '1739355674276'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1739355965013'
+  source_handle: source
+  target_handle: target
+- from: '1739355965013'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1739355965013'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:31'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：单词闪卡 (chatflow ver.)｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769631.7325616
+updated_at: 1795769774.09021

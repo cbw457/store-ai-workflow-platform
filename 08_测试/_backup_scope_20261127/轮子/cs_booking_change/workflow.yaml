@@ -1,0 +1,95 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cs_booking_change
+name: 预约改期/取消安抚话术
+version: 1.0.0
+scene: aftersale
+industries:
+- all
+status: listed
+desc: 预约变更的共情与解决方案话术
+tags:
+- 预约
+- 改期
+- 安抚
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: booking_time
+  label: 原预约时间
+  type: text
+  required: true
+  prompt: 原本约的几点？
+- key: reason
+  label: 变更原因
+  type: text
+  required: true
+  prompt: 为什么要改期/取消？
+- key: new_time
+  label: 新预约时间
+  type: text
+  required: true
+  prompt: 改到什么时候？（取消可留空）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - customer_name
+  - booking_time
+  - reason
+  - new_time
+- id: l1
+  type: llm
+  label: 共情回应
+  prompt: 写一段针对预约变更的共情回应。客户：{{customer_name}}，原时间：{{booking_time}}，原因：{{reason}}。要求：先理解对方处境，避免推诿式表述。
+- id: l2
+  type: llm
+  label: 解决方案
+  prompt: '基于以下信息给出改期/取消的解决方案与话术。
+
+    客户：{{customer_name}}
+
+    原时间：{{booking_time}}
+
+    原因：{{reason}}
+
+    新时间：{{new_time}}
+
+    要求：给2 个可选方案 + 明确的确认请求。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 安抚话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：预约改期/取消安抚话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.2941983
+updated_at: 1795752483.3187203

@@ -1,0 +1,705 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_87e59
+name: 门诊导诊_0.2
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1722918342810'
+  type: collect
+  label: 标题：开始
+  origin_type: start
+  slots:
+  - input
+- id: '1722948641356'
+  type: branch
+  label: IF/ELSE
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+  - name: 分支2
+    condition: or
+    value: ''
+  - name: 分支3
+    condition: or
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1722948649406'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1722948653559'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1722954831811'
+  type: llm
+  label: 提取患者年龄
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的自己的年龄。
+
+    2. 如果用户在多条聊天记录中提到年龄，提取最新的一条记录中的年龄。
+
+    3. 如果聊天记录中没有提到年龄，输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取的年龄是用户明确提到的。
+
+    - 如果用户没有提到年龄，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>
+
+
+    <examples>
+
+    <example>
+
+    <chat>
+
+    用户: 我今年25岁了。
+
+    用户: 我弟弟比我小两岁。
+
+    </chat>
+
+    <output>
+
+    25
+
+    </output>
+
+    </example>
+
+
+    <example>
+
+    <chat>
+
+    用户: 我弟弟比我小两岁。
+
+    </chat>
+
+    <output>
+
+    null
+
+    </output>
+
+    </example>
+
+
+    <example>
+
+    <chat>
+
+    user: 我昨天刚过了30岁生日。
+
+    assistant: 好的了解了，请提供您的性别。
+
+    user: 男性
+
+    assistant: 有什么症状吗？
+
+    user: 最近两天有点发烧，肚子疼
+
+    </chat>
+
+    <output>
+
+    30
+
+    </output>
+
+    </example>
+
+    </examples>'
+  model: gpt-4o
+- id: '1722954924720'
+  type: llm
+  label: 判断科室
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 根据提供的性别、年龄和症状，判断患者应该去医院的哪个科室就诊。
+
+    2. 首先，分析患者的性别和年龄，这可能会影响某些症状的严重性和可能的科室选择。
+
+    3. 然后，仔细阅读并理解患者的症状，确定这些症状可能与哪些科室相关。
+
+    4. 根据常见的医疗科室和其对应的症状，匹配患者的症状到最合适的科室。
+
+    5. 输出结果时，只需提供科室名称，不要包含任何XML标签。
+
+    </instructions>
+
+
+    <examples>
+
+    <example>
+
+    <gender>男</gender>
+
+    <age>45</age>
+
+    <symptoms>胸痛，呼吸困难</symptoms>
+
+    <output>心内科</output>
+
+    </example>
+
+
+    <example>
+
+    <gender>女</gender>
+
+    <age>30</age>
+
+    <symptoms>腹痛，恶心，呕吐</symptoms>
+
+    <output>消化内科</output>
+
+    </example>
+
+
+    <example>
+
+    <gender>男</gender>
+
+    <age>60</age>
+
+    <symptoms>关节疼痛，行动困难</symptoms>
+
+    <output>骨科</output>
+
+    </example>
+
+    </examples>'
+  model: gpt-4o
+- id: '1722954934239'
+  type: collect
+  label: 变量赋值（科室）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722955026661'
+  type: llm
+  label: 提取患者性别
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的自己的性别。
+
+    2. 如果用户在多条聊天记录中提到性别，提取最新的一条记录中的年龄。
+
+    3. 如果聊天记录中没有提到性别，输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取的性别是用户明确提到的。
+
+    - 如果用户没有提到性别，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>
+
+
+    <examples>
+
+    <example>
+
+    <chat>
+
+    用户: 我今年25岁了。
+
+    用户: 我弟弟比我小两岁。
+
+    </chat>
+
+    <output>
+
+    null
+
+    </output>
+
+    </example>
+
+
+    <example>
+
+    <chat>
+
+    用户: 我是男性
+
+    </chat>
+
+    <output>
+
+    男
+
+    </output>
+
+    </example>
+
+
+    <example>
+
+    <chat>
+
+    user: 我昨天刚过了30岁生日。
+
+    assistant: 好的了解了，请提供您的性别。
+
+    user: 女的
+
+    assistant: 有什么症状吗？
+
+    user: 最近两天有点发烧，肚子疼
+
+    </chat>
+
+    <output>
+
+    女
+
+    </output>
+
+    </example>
+
+    </examples>'
+  model: gpt-4o
+- id: '1722955046266'
+  type: llm
+  label: 聊天（年龄分支）
+  origin_type: llm
+  prompt: "```xml\n<instructions>\n1. 接收输入的 age, gender 和 symptom 变量。\n2. 检查每个变量是否为空值。\n3. 如果 age 为空，输出提醒患者提供年龄信息。\n\
+    4. 如果 gender 为空，输出提醒患者提供性别信息。\n5. 如果 symptom 为空，输出提醒患者提供症状信息。\n6. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。\n\
+    7. 输出内容不应包含任何 XML 标签。\n</instructions>\n\n<examples>\n<example>\n<input>\nage: 25\ngender: 男\nsymptom:\
+    \ 头痛\n</input>\n<output>\n所有必要信息都已提供。\n</output>\n</example>\n\n<example>\n<input>\nage: \ngender:\
+    \ 女\nsymptom: 咳嗽\n</input>\n<output>\n请提供您的年龄信息。\n</output>\n</example>\n\n<example>\n<input>\nage:\
+    \ 30\ngender: \nsymptom: 发烧\n</input>\n<output>\n请提供您的性别信息。\n</output>\n</example>\n\n<example>\n\
+    <input>\nage: 45\ngender: 男\nsymptom: \n</input>\n<output>\n请提供您的症状信息。\n</output>\n</example>\n</examples>\n\
+    ```"
+  model: gpt-4o
+- id: '1722955054068'
+  type: llm
+  label: 聊天（性别分支）
+  origin_type: llm
+  prompt: "<instructions>\n1. 接收输入的 age, gender 和 symptom 变量。\n2. 检查每个变量是否为空值。\n3. 如果 age 为空，输出提醒患者提供年龄信息。\n\
+    4. 如果 gender 为空，输出提醒患者提供性别信息。\n5. 如果 symptom 为空，输出提醒患者提供症状信息。\n6. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。\n\
+    7. 输出内容不应包含任何 XML 标签。\n</instructions>\n\n<examples>\n<example>\n<input>\nage: 25\ngender: 男\nsymptom:\
+    \ 头痛\n</input>\n<output>\n所有必要信息都已提供。\n</output>\n</example>\n\n<example>\n<input>\nage: \ngender:\
+    \ 女\nsymptom: 咳嗽\n</input>\n<output>\n请提供您的年龄信息。\n</output>\n</example>\n\n<example>\n<input>\nage:\
+    \ 30\ngender: \nsymptom: 发烧\n</input>\n<output>\n请提供您的性别信息。\n</output>\n</example>\n\n<example>\n\
+    <input>\nage: 45\ngender: 男\nsymptom: \n</input>\n<output>\n请提供您的症状信息。\n</output>\n</example>\n</examples>"
+  model: gpt-4o
+- id: '1722955082746'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1722955144801'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1722955163497'
+  type: assemble
+  label: 推荐科室
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1722955184232'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1722955666307'
+  type: collect
+  label: 变量赋值（年龄）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722955684908'
+  type: collect
+  label: 变量赋值（性别）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722955850138'
+  type: llm
+  label: 提取症状
+  origin_type: llm
+  prompt: "<instructions>\n1. 阅读患者的聊天记录，仔细识别和提取与症状相关的信息。\n2. 将所有提取到的症状进行总结，确保总结内容简洁明了。\n3. 输出的总结应当准确反映患者的症状，不包含任何多余的信息。\n\
+    4. 输出内容不应包含任何XML标签。\n5. 如果用户没有提到症状，输出null。\n</instructions>\n\n<examples>\n  <example>\n    <input>\n\
+    \      患者: 最近几天我一直感觉头痛，而且有时候会觉得恶心。昨天晚上还发烧了，体温大概有38度。\n    </input>\n    <output>\n      头痛、恶心、发烧（体温38度）\n\
+    \    </output>\n  </example>\n  <example>\n    <input>\n      患者: 我这几天总是咳嗽，尤其是晚上睡觉的时候咳得更厉害。还有点喉咙痛，感觉嗓子里有痰。\n\
+    \    </input>\n    <output>\n      咳嗽（晚上更严重）、喉咙痛、有痰\n    </output>\n  </example>\n  <example>\n  \
+    \  <input>\n      患者: 最近总是觉得很累，没什么力气。走路的时候有点喘不过气来，有时候还会胸闷。\n    </input>\n    <output>\n      疲劳、乏力、呼吸困难、胸闷\n\
+    \    </output>\n  </example>\n</examples>"
+  model: gpt-4o
+- id: '1722955855002'
+  type: collect
+  label: 变量赋值（症状）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722955862857'
+  type: llm
+  label: 聊天（症状分支）
+  origin_type: llm
+  prompt: "```xml\n<instructions>\n1. 接收输入的 age, gender 和 symptom 变量。\n2. 检查每个变量是否为空值。\n3. 如果 age 为空，输出提醒患者提供年龄信息。\n\
+    4. 如果 gender 为空，输出提醒患者提供性别信息。\n5. 如果 symptom 为空，输出提醒患者提供症状信息。\n6. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。\n\
+    7. 输出内容不应包含任何 XML 标签。\n</instructions>\n\n<examples>\n<example>\n<input>\nage: 25\ngender: 男\nsymptom:\
+    \ 头痛\n</input>\n<output>\n所有必要信息都已提供。\n</output>\n</example>\n\n<example>\n<input>\nage: \ngender:\
+    \ 女\nsymptom: 咳嗽\n</input>\n<output>\n请提供您的年龄信息。\n</output>\n</example>\n\n<example>\n<input>\nage:\
+    \ 30\ngender: \nsymptom: 发烧\n</input>\n<output>\n请提供您的性别信息。\n</output>\n</example>\n\n<example>\n\
+    <input>\nage: 45\ngender: 男\nsymptom: \n</input>\n<output>\n请提供您的症状信息。\n</output>\n</example>\n</examples>\n\
+    ```"
+  model: gpt-4o
+- id: '17229568358470'
+  type: llm
+  label: 推荐科室
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 根据提供的性别、年龄和症状，判断患者应该去医院的哪个科室就诊。
+
+    2. 首先，分析患者的性别和年龄，这可能会影响某些症状的严重性和可能的科室选择。
+
+    3. 然后，仔细阅读并理解患者的症状，确定这些症状可能与哪些科室相关。
+
+    4. 根据常见的医疗科室和其对应的症状，匹配患者的症状到最合适的科室。
+
+    5. 输出结果时，只需提供科室名称，不要包含任何XML标签。
+
+    </instructions>
+
+
+    <examples>
+
+    <example>
+
+    <gender>男</gender>
+
+    <age>45</age>
+
+    <symptoms>胸痛，呼吸困难</symptoms>
+
+    <output>心内科</output>
+
+    </example>
+
+
+    <example>
+
+    <gender>女</gender>
+
+    <age>30</age>
+
+    <symptoms>腹痛，恶心，呕吐</symptoms>
+
+    <output>消化内科</output>
+
+    </example>
+
+
+    <example>
+
+    <gender>男</gender>
+
+    <age>60</age>
+
+    <symptoms>关节疼痛，行动困难</symptoms>
+
+    <output>骨科</output>
+
+    </example>
+
+    </examples>'
+  model: gpt-4o
+- id: '17229568563440'
+  type: collect
+  label: 变量赋值（科室）
+  origin_type: assigner
+  slots:
+  - input
+- id: '17229568595490'
+  type: assemble
+  label: 推荐科室（条件分支）
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '17229568606330'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1722956878299'
+  type: branch
+  label: 是否有空对话变量
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+- id: '1722957436489'
+  type: collect
+  label: 提取患者信息
+  origin_type: parameter-extractor
+  slots:
+  - input
+- id: '1722957594963'
+  type: collect
+  label: 变量赋值（年龄）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722957636037'
+  type: collect
+  label: 变量赋值（症状）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722957638479'
+  type: collect
+  label: 变量赋值（性别）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722958736715'
+  type: branch
+  label: 是否处于第一轮对话
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1722959274773'
+  type: assemble
+  label: 变量聚合器（第一轮对话）
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1722959303858'
+  type: collect
+  label: 变量赋值（判断第一轮对话）
+  origin_type: assigner
+  slots:
+  - input
+- id: '1722959549093'
+  type: api
+  label: 输出0
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1722948641356'
+  to: '1722948649406'
+  source_handle: 'false'
+  target_handle: target
+- from: '1722948649406'
+  to: '1722948653559'
+  source_handle: source
+  target_handle: target
+- from: '1722948641356'
+  to: '1722954831811'
+  source_handle: ec370d4a-2bdc-4a6b-8878-80d96b2f33d4
+  target_handle: target
+- from: '1722948641356'
+  to: '1722954924720'
+  source_handle: 91b1b418-e8f5-4c01-beff-4e44f4e464e0
+  target_handle: target
+- from: '1722954924720'
+  to: '1722954934239'
+  source_handle: source
+  target_handle: target
+- from: '1722948641356'
+  to: '1722955026661'
+  source_handle: 29b927b2-c543-450a-b6ce-11630bdca300
+  target_handle: target
+- from: '1722955046266'
+  to: '1722955082746'
+  source_handle: source
+  target_handle: target
+- from: '1722955054068'
+  to: '1722955082746'
+  source_handle: source
+  target_handle: target
+- from: '1722954934239'
+  to: '1722955163497'
+  source_handle: source
+  target_handle: target
+- from: '1722955163497'
+  to: '1722955184232'
+  source_handle: source
+  target_handle: target
+- from: '1722954831811'
+  to: '1722955666307'
+  source_handle: source
+  target_handle: target
+- from: '1722955666307'
+  to: '1722955046266'
+  source_handle: source
+  target_handle: target
+- from: '1722955026661'
+  to: '1722955684908'
+  source_handle: source
+  target_handle: target
+- from: '1722955684908'
+  to: '1722955054068'
+  source_handle: source
+  target_handle: target
+- from: '1722948641356'
+  to: '1722955850138'
+  source_handle: 3c185913-fa1f-4f8e-b2ee-ac003d0da6c3
+  target_handle: target
+- from: '1722955850138'
+  to: '1722955855002'
+  source_handle: source
+  target_handle: target
+- from: '1722955855002'
+  to: '1722955862857'
+  source_handle: source
+  target_handle: target
+- from: '1722955862857'
+  to: '1722955082746'
+  source_handle: source
+  target_handle: target
+- from: '17229568358470'
+  to: '17229568563440'
+  source_handle: source
+  target_handle: target
+- from: '17229568563440'
+  to: '17229568595490'
+  source_handle: source
+  target_handle: target
+- from: '17229568595490'
+  to: '17229568606330'
+  source_handle: source
+  target_handle: target
+- from: '1722955082746'
+  to: '1722956878299'
+  source_handle: source
+  target_handle: target
+- from: '1722956878299'
+  to: '17229568358470'
+  source_handle: 'false'
+  target_handle: target
+- from: '1722956878299'
+  to: '1722955144801'
+  source_handle: 'true'
+  target_handle: target
+- from: '1722957594963'
+  to: '1722957638479'
+  source_handle: source
+  target_handle: target
+- from: '1722957638479'
+  to: '1722957636037'
+  source_handle: source
+  target_handle: target
+- from: '1722918342810'
+  to: '1722958736715'
+  source_handle: source
+  target_handle: target
+- from: '1722958736715'
+  to: '1722957436489'
+  source_handle: 'true'
+  target_handle: target
+- from: '1722957436489'
+  to: '1722957594963'
+  source_handle: source
+  target_handle: target
+- from: '1722959274773'
+  to: '1722948641356'
+  source_handle: source
+  target_handle: target
+- from: '1722958736715'
+  to: '1722959274773'
+  source_handle: 'false'
+  target_handle: target
+- from: '1722959303858'
+  to: '1722959274773'
+  source_handle: source
+  target_handle: target
+- from: '1722957636037'
+  to: '1722959549093'
+  source_handle: source
+  target_handle: target
+- from: '1722959549093'
+  to: '1722959303858'
+  source_handle: source
+  target_handle: target
+- from: '1722959549093'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:33'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：门诊导诊_0.2｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769632.6222374
+updated_at: 1795771047.0891328

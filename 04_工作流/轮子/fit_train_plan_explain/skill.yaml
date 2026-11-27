@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.fit_train_plan_explain
+name: 训练计划制定与动作要领
+version: 1.0.0
+desc: 健身训练计划制定与动作要领
+scene: store_ops
+scene_name: 门店运营
+industries:
+- fitness
+status: draft
+source_workflow: 04_工作流/轮子/fit_train_plan_explain
+required_slots:
+- goal
+- condition
+- equip
+missing_slots_prompt: 还需要您提供：训练目标、身体状况、可用器械。您补上这些信息我就能继续。
+slots:
+- key: goal
+  label: 训练目标
+  type: text
+  required: true
+  prompt: 想练什么？
+- key: condition
+  label: 身体状况
+  type: text
+  required: true
+  prompt: 有没有旧伤/基础疾病？
+- key: equip
+  label: 可用器械
+  type: text
+  required: true
+  prompt: 店里有什么器械？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_research_agent
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 健身
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：训练计划制定与动作要领｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

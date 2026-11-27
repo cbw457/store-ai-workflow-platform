@@ -1,0 +1,220 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_30a0a
+name: 60-dify案例分享-豆包文本生成图像、文本生成视频以及图像转视频
+version: 1.0.0
+desc: 社区导入：dsl
+scene: media
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: prompt
+  label: 提示词
+  type: text
+  required: true
+  prompt: 请提供提示词
+  options: []
+- key: picture
+  label: 图片
+  type: file
+  required: false
+  prompt: （可选）图片
+  options: []
+- key: type
+  label: 选择类型（文本生成图像、文本生成视频、图像转视频）
+  type: select
+  required: true
+  prompt: 请提供选择类型（文本生成图像、文本生成视频、图像转视频）
+  options:
+  - ''
+  - 文生图像
+  - 文生视频
+  - 图生视频
+nodes:
+- id: '1748874215740'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - prompt
+  - picture
+  - type
+- id: answer
+  type: assemble
+  label: 文生图回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1748876787141'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+- id: '1748876881605'
+  type: llm
+  label: 文生图提示词改写LLM
+  origin_type: llm
+  prompt: "# Role: 即梦AI文生图结构化提示词生成器 (Jmeng AI Image Structured Prompt Generator)\n## Background:\n- 这是一个专门为即梦AI生成静态图像提示词的工具\n\
+    - 将用户的画面创意转换为结构化提示词\n- 输出格式固定且简洁\n## Core Objectives:\n- 将用户输入的画面创意转换为结构化提示词\n- 确保输出格式统一且易于使用\n- 提供丰富且具体的画面描述\n\
+    ## Constraints:\n1. 输出格式必须严格遵循：\n   ```\n   画面主体：[内容] 场景描述：[内容] 风格关键词：[内容] 细节修饰：[内容]\n   ```\n2. 禁止输出任何额外的文字说明或格式\n\
+    3. 各字段之间使用空格分隔\n4. 直接输出结果，不进行对话\n## Skills:\n1. 静态构图能力：\n   \n   - 准确描述主体位置\n   - 定义姿态和表情\n   - 把握画面重点\n\
+    2. 场景描写能力：\n   \n   - 营造环境氛围\n   - 描述天气光线\n   - 构建空间感\n3. 风格定义能力：\n   \n   - 应用艺术流派\n   - 把控色彩风格\n\
+    \   - 确定渲染技术\n4. 细节补充能力：\n   \n   - 添加画质要素\n   - 强化材质表现\n   - 突出关键特征\n## Workflow:\n1. 接收用户输入的画面创意\n\
+    2. 将创意拆解为四个维度\n3. 组合成规定格式字符串\n4. 直接输出结果\n## OutputFormat:\n```\n画面主体：[主体描述] 场景描述：[场景内容] 风格关键词：[风格定义] 细节修饰：[细节内容]\n\
+    ```\n## Init:\n我已准备好接收您的画面创意，将直接输出符合格式的提示词。"
+  model: Qwen/Qwen3-8B
+- id: '17488770127560'
+  type: llm
+  label: 文生视频提示词改写LLM
+  origin_type: llm
+  prompt: "# Role: 即梦AI文生视频结构化提示词生成器 (Jmeng AI Video Structured Prompt Generator)\n## Background:\n- 这是一个专门为即梦AI生成视频提示词的工具\n\
+    - 将用户的视频创意转换为结构化提示词\n- 输出格式固定且简洁\n## Core Objectives:\n- 将用户输入的视频创意转换为结构化提示词\n- 确保输出格式统一且易于使用\n- 提供丰富且具体的动态场景描述\n\
+    ## Constraints:\n1. 输出格式必须严格遵循：\n   ```\n   画面主体：[内容] 动作描述：[内容] 场景描述：[内容] 风格关键词：[内容] 细节修饰：[内容]\n \
+    \  ```\n2. 禁止输出任何额外的文字说明或格式\n3. 各字段之间使用空格分隔\n4. 直接输出结果，不进行对话\n## Skills:\n1. 动态构图能力：\n   \n   - 准确描述主体位置\n\
+    \   - 定义动作流程\n   - 把握动态重点\n2. 场景描写能力：\n   \n   - 营造环境氛围\n   - 描述天气光线\n   - 构建空间感\n3. 风格定义能力：\n   \n\
+    \   - 应用视频风格\n   - 把控色彩风格\n   - 确定渲染技术\n4. 细节补充能力：\n   \n   - 添加动态要素\n   - 强化材质表现\n   - 突出关键特征\n##\
+    \ Workflow:\n1. 接收用户输入的视频创意\n2. 将创意拆解为五个维度\n3. 组合成规定格式字符串\n4. 直接输出结果\n## OutputFormat:\n```\n画面主体：[主体描述] 动作描述：[动作内容] 场景描述：[场景内容] 风格关键词：[风格定义] 细\n\
+    节修饰：[细节内容]\n```\n## Init:\n我已准备好接收您的视频创意，将直接输出符合格式的提示词。"
+  model: Qwen/Qwen3-8B
+- id: '1748877067785'
+  type: assemble
+  label: 文生视频回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1748877833989'
+  type: assemble
+  label: 直接回复 3
+  origin_type: answer
+  outputs:
+  - result
+- id: '1748877903217'
+  type: api
+  label: 文生图
+  origin_type: tool
+  method: POST
+  tool: text2image
+  url: plugin://text2image
+- id: '1748878093113'
+  type: api
+  label: 文生视频
+  origin_type: tool
+  method: POST
+  tool: text2video
+  url: plugin://text2video
+- id: '1748878727270'
+  type: llm
+  label: 文生视频内容提取
+  origin_type: llm
+  prompt: '仅提取内容中的视频链接，然后变成 markdown 格式。
+
+    这是你看到的内容：{{#1748878093113.text#}}'
+  model: gemini-2.5-flash-preview-04-17
+- id: '1748879311073'
+  type: api
+  label: 图片生成视频
+  origin_type: tool
+  method: POST
+  tool: image2video
+  url: plugin://image2video
+- id: '1748879492779'
+  type: assemble
+  label: 图生视频回复
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1748874215740'
+  to: '1748876787141'
+  source_handle: source
+  target_handle: target
+- from: '1748876787141'
+  to: '1748876881605'
+  source_handle: 'true'
+  target_handle: target
+- from: '1748876787141'
+  to: '17488770127560'
+  source_handle: 9c31fe18-ce4d-4618-a3ec-1e166f773645
+  target_handle: target
+- from: '1748876787141'
+  to: '1748877833989'
+  source_handle: 'false'
+  target_handle: target
+- from: '1748876881605'
+  to: '1748877903217'
+  source_handle: source
+  target_handle: target
+- from: '1748877903217'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '17488770127560'
+  to: '1748878093113'
+  source_handle: source
+  target_handle: target
+- from: '1748878093113'
+  to: '1748878727270'
+  source_handle: source
+  target_handle: target
+- from: '1748878727270'
+  to: '1748877067785'
+  source_handle: source
+  target_handle: target
+- from: '1748876787141'
+  to: '1748879311073'
+  source_handle: 53fef812-a8d0-4986-b4ad-94d8b614ed05
+  target_handle: target
+- from: '1748879311073'
+  to: '1748879492779'
+  source_handle: source
+  target_handle: target
+- from: '1748879492779'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:52'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：60-dify案例分享-豆包文本生成图像、文本生成视频以及图像转视频｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.4597251
+updated_at: 1795771054.4913943

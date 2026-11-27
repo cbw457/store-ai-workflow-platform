@@ -1,0 +1,77 @@
+# 一键导入智能体（智能体卡）
+# ============================================================
+# ⛔ 这是**数据**，不是代码。
+#
+# ⭐ 为什么单独做一个智能体（2026-11-24 实测发现）
+# ────────────────────────────────────────────────────────
+# 商家不会填 JSON。
+# → 「跑一天的经营」原本要商家从收银软件复制 JSON 粘进文本框
+# → **这一步会劝退 90% 的小老板** → 前面做的 77 个能力全白做
+#
+# ✅ 修法：用商家**已经有的东西**
+#   ① 微信群接龙文本 → 直接粘 → 出订单
+#   ② 收银软件导出的 CSV → 贴进来 → 出订单+客户
+#
+# ⛔ 全部本地解析，不联网、不上传、不花钱。
+
+id: import_ops
+name: 一键导入
+version: 1
+category: import
+desc: 把微信群接龙或收银表格直接变成订单和客户（不用手填格式）
+
+inputs:
+  - text
+  - csv_text
+  - products
+
+pipeline:
+  # ① 微信群接龙 → 订单
+  - id: group
+    title: 解析微信群接龙
+    capability: import.group_orders
+    optional: true
+    inputs: [text, products]
+    outputs: [group_orders, need_confirm, unparsed, buyers]
+
+  # ② CSV → 表格行
+  - id: table
+    title: 识别收银表格
+    capability: import.table
+    optional: true
+    inputs: [csv_text]
+    outputs: [rows, columns, mapped, unmapped]
+
+  # ③ 表格行 → 标准订单 + 客户
+  - id: normalize
+    title: 标准化
+    capability: import.normalize
+    optional: true
+    inputs: [rows]
+    outputs: [orders, customers, stock, issues]
+
+# ⚠️ 导入不产生对外内容 → 不需要合规闸门
+gates: []
+gate_severity: warn
+
+# ⛔ 人工确认：导入的是商家自己的数据，不涉及对外发布
+#    但**必须让商家看到解析结果**（接龙解析可能认错商品名）
+human_confirm:
+  required: true
+  reason: 导入解析可能有偏差，商家要核对后再用
+
+knowledge:
+  write_back: []
+
+outputs:
+  - orders
+  - group_orders
+  - customers
+  - stock
+  - issues
+  - need_confirm
+  - unparsed
+  - buyers
+  - rows
+  - columns
+  - mapped

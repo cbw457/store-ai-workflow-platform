@@ -1,0 +1,147 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_85a94
+name: 客户评价处理工作流
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: review
+  label: Customer Review
+  type: text
+  required: true
+  prompt: 请提供Customer Review
+  options: []
+nodes:
+- id: '1711529033302'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - review
+- id: '1711529036587'
+  type: branch
+  label: Question Classifier
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1711529059204'
+  type: api
+  label: HTTP Request
+  origin_type: http-request
+  url: https://www.example.com
+  method: GET
+- id: '1711529066687'
+  type: branch
+  label: Question Classifier 2
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1711529077513'
+  type: api
+  label: HTTP Request 2
+  origin_type: http-request
+  url: https://www.example.com
+  method: GET
+- id: '1711529078719'
+  type: api
+  label: HTTP Request 3
+  origin_type: http-request
+  url: https://www.example.com
+  method: GET
+- id: '1718995432944'
+  type: assemble
+  label: Variable Aggregator
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1718995448481'
+  type: assemble
+  label: End
+  origin_type: end
+  outputs:
+  - output
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1711529033302'
+  to: '1711529036587'
+  source_handle: source
+  target_handle: target
+- from: '1711529036587'
+  to: '1711529059204'
+  source_handle: '1711529038361'
+  target_handle: target
+- from: '1711529036587'
+  to: '1711529066687'
+  source_handle: '1711529041725'
+  target_handle: target
+- from: '1711529066687'
+  to: '1711529077513'
+  source_handle: '1711529068175'
+  target_handle: target
+- from: '1711529066687'
+  to: '1711529078719'
+  source_handle: '1711529068956'
+  target_handle: target
+- from: '1711529059204'
+  to: '1718995432944'
+  source_handle: source
+  target_handle: target
+- from: '1711529077513'
+  to: '1718995432944'
+  source_handle: source
+  target_handle: target
+- from: '1711529078719'
+  to: '1718995432944'
+  source_handle: source
+  target_handle: target
+- from: '1718995432944'
+  to: '1718995448481'
+  source_handle: source
+  target_handle: target
+- from: '1718995448481'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:04'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：客户评价处理工作流｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769632.2014167
+updated_at: 1795771047.2158415

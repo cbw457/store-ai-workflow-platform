@@ -1,0 +1,88 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: ops_shift_handover
+name: 交接班日志生成
+version: 1.0.0
+scene: store_ops
+industries:
+- all
+status: listed
+desc: 门店交接班日志自动整理
+tags:
+- 交接班
+- 日志
+slots:
+- key: shift
+  label: 班次
+  type: text
+  required: true
+  prompt: 哪个班次？（早班/晚班/通班）
+- key: today_work
+  label: 今日工作
+  type: text
+  required: true
+  prompt: 今天做了什么？
+- key: pending
+  label: 遗留事项
+  type: text
+  required: true
+  prompt: 有什么没做完的？
+- key: tomorrow
+  label: 明日安排
+  type: text
+  required: true
+  prompt: 明天要重点做什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - shift
+  - today_work
+  - pending
+  - tomorrow
+- id: l1
+  type: llm
+  label: 交接班日志
+  prompt: '整理一份门店交接班日志。
+
+    班次：{{shift}}
+
+    今日完成：{{today_work}}
+
+    遗留：{{pending}}
+
+    明日重点：{{tomorrow}}
+
+    结构：值班要点 / 完成事项 / 待处理（标优先级）/ 明日安排。要求清晰可执行，不写空话。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 交接班日志
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_artifact
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：交接班日志生成｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+created_at: 1795752483.3620372
+updated_at: 1795752483.383716

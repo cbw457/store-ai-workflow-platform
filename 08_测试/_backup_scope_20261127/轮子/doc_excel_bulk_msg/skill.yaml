@@ -1,0 +1,49 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.doc_excel_bulk_msg
+name: Excel名单批量生成个性化消息
+version: 1.0.0
+desc: Excel名单批量个性化消息
+scene: document
+scene_name: 文档处理
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/doc_excel_bulk_msg
+required_slots:
+- name_column
+- detail_column
+- message_template
+missing_slots_prompt: 还需要您提供：姓名列名、信息列名、消息模板。您补上这些信息我就能继续。
+slots:
+- key: name_column
+  label: 姓名列名
+  type: text
+  required: true
+  prompt: 表格里姓名列叫什么？
+- key: detail_column
+  label: 信息列名
+  type: text
+  required: true
+  prompt: 还有个能体现差异的列叫什么？
+- key: message_template
+  label: 消息模板
+  type: text
+  required: true
+  prompt: 模板长什么样？（可用 {{姓名}} 占位）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_invoice_analyzer
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：Excel名单批量生成个性化消息｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

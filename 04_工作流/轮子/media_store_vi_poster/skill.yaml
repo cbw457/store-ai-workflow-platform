@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.media_store_vi_poster
+name: 固定门店VI风格海报生成链
+version: 1.0.0
+desc: 固定门店VI风格海报生成
+scene: media
+scene_name: 多媒体
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/media_store_vi_poster
+required_slots:
+- poster_topic
+- vi_style
+- key_elements
+missing_slots_prompt: 还需要您提供：海报主题、VI风格描述、必备元素。您补上这些信息我就能继续。
+slots:
+- key: poster_topic
+  label: 海报主题
+  type: text
+  required: true
+  prompt: 海报讲什么？
+- key: vi_style
+  label: VI风格描述
+  type: text
+  required: true
+  prompt: 门店的视觉风格（主色/调性）
+- key: key_elements
+  label: 必备元素
+  type: text
+  required: true
+  prompt: 海报必须包含什么？（logo/地址/二维码位）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：固定门店VI风格海报生成链｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

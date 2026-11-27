@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.edu_course_consult
+name: 课程咨询转化话术
+version: 1.0.0
+desc: 教培课程咨询与试听邀约话术
+scene: marketing
+scene_name: 营销获客
+industries:
+- education
+status: draft
+source_workflow: 04_工作流/轮子/edu_course_consult
+required_slots:
+- course
+- student_profile
+- concern
+missing_slots_prompt: 还需要您提供：课程名称、学员情况、主要顾虑。您补上这些信息我就能继续。
+slots:
+- key: course
+  label: 课程名称
+  type: text
+  required: true
+  prompt: 什么课程？
+- key: student_profile
+  label: 学员情况
+  type: text
+  required: true
+  prompt: 学员什么基础/年级？
+- key: concern
+  label: 主要顾虑
+  type: text
+  required: true
+  prompt: 家长最担心什么？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 教培
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：课程咨询转化话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

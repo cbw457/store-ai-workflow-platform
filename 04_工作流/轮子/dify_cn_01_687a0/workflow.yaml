@@ -1,0 +1,232 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_01_687a0
+name: 文件翻译
+version: 1.0.0
+desc: 社区导入：01_翻译语言处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: text
+  label: 需要翻译的文件：
+  type: file
+  required: true
+  prompt: 请提供需要翻译的文件：
+  options: []
+- key: target_language
+  label: 目标语言：
+  type: text
+  required: true
+  prompt: 请提供目标语言：
+  options: []
+nodes:
+- id: '1727234055352'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - text
+  - target_language
+- id: '1727235420145'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1727235780030'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+- id: '1727243290238'
+  type: collect
+  label: 变量赋值
+  origin_type: assigner
+  slots:
+  - text
+  - target_language
+- id: '1727243331745'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1727244691213'
+  type: llm
+  label: LLM 翻译
+  origin_type: llm
+  prompt: '您是一位能够翻译多种语言的译员。您的任务是将给定的文本从源语言准确地翻译成 {{#1727234055352.target_language#}}。请按照以下步骤完成任务：
+
+
+    1. 识别输入文本的源语言。​​
+
+    2. 将文本翻译成 {{#1727234055352.target_language#}}。
+
+    3. 确保翻译保留原始含义和上下文。
+
+    4. 在翻译文本中使用正确的语法、标点和句法。
+
+
+    确保适当处理惯用表达和文化差异。如果输入文本包含任何专业术语或行话，请确保翻译反映目标语言中的正确术语。'
+  model: gpt-4o
+- id: '1727244764225'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '17272454043470'
+  type: llm
+  label: LLM 翻译
+  origin_type: llm
+  prompt: '<instructions>
+
+    您是一位能够翻译多种语言的翻译人员。您的任务是将给定的文本从源语言准确地翻译成{{#1727234055352.target_language#}}。请按照以下步骤完成任务：
+
+
+    1. 识别输入文本的源语言。​​
+
+    2. 将文本翻译成{{#1727234055352.target_language#}}。
+
+    3. 确保翻译保留原始含义和上下文。
+
+    4. 在翻译的文本中使用正确的语法、标点和句法。
+
+    5. 不要在输出中包含任何 XML 标签。
+
+
+    确保适当处理惯用表达和文化细微差别。如果输入文本包含任何专业术语或行话，请确保翻译反映目标语言中的正确术语。
+
+
+    </instructions>
+
+
+    <additional_instruction>
+
+    {{#1727245644467.text#}}
+
+    </additional_instruction>'
+  model: gpt-4o
+- id: '1727245512406'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1727245644467'
+  type: llm
+  label: 识别用户意图
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店信息处理助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 需要翻译的文件：
+
+    - 目标语言：
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-4o
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1727235780030'
+  to: '1727235420145'
+  source_handle: 'true'
+  target_handle: target
+- from: '1727243290238'
+  to: '1727243331745'
+  source_handle: source
+  target_handle: target
+- from: '1727244691213'
+  to: '1727244764225'
+  source_handle: source
+  target_handle: target
+- from: '17272454043470'
+  to: '1727245512406'
+  source_handle: source
+  target_handle: target
+- from: '1727245644467'
+  to: '17272454043470'
+  source_handle: source
+  target_handle: target
+- from: '1727235780030'
+  to: '1727245644467'
+  source_handle: d8e58cc8-8c7c-4426-a596-32178b8fc6df
+  target_handle: target
+- from: '1727234055352'
+  to: '1727235780030'
+  source_handle: source
+  target_handle: target
+- from: '1727235420145'
+  to: '1727243290238'
+  source_handle: source
+  target_handle: target
+- from: '1727243331745'
+  to: '1727244691213'
+  source_handle: source
+  target_handle: target
+- from: '1727245644467'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:40:57'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：文件翻译｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769015.2742894
+updated_at: 1795769783.172078

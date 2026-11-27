@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width: 1080px; height: 1600px;
+    font-family: "PingFang SC","Microsoft YaHei","Source Han Sans SC",sans-serif;
+    background: #FFFFFF; color: #212121;
+    -webkit-font-smoothing: antialiased;
+    display:flex; flex-direction:column; position:relative;
+  }
+  /* ⛔⛔⛔ **footer 必须贴底**（2026-11-24 实测踩到）
+     现象：body 是 height:1600 的 flex 容器，但 header+items+footer
+           实际只有 ~1170px → **剩余 430px 全留在底部 → 大片空白**
+     → 海报看起来像"半成品"（微信里最下缘最先被折叠，空白尤其扎眼）
+     根因：flex 容器默认 justify-content:flex-start → 内容全挤在顶部
+     修法：**给 footer 加 margin-top:auto** → 它被推到最底
+           → 中间的空白被 items 区吸收，footer 始终贴底
+     ⚠️ 这不是引擎的 bug 一直存在，而是"商品少时"才暴露
+        （3 个商品时内容刚好填满，1 个商品时就露馅了） */
+  .footer { margin-top:auto; }
+  /* ⛔ header 高度按内容算（实测内容需 344px，写死 300 会溢出 44px） */
+  .header { min-height:350px; height:auto; padding:56px 64px 24px;
+            position:relative; flex:none; overflow:hidden; }
+  /* ⛔⛔⛔ **AI 背景图**（2026-11-24 新增）
+     架构：AI 只做背景（不画商品/价格/中文）→ 商品主体是真照片
+     ⚠️ **蒙版不能太重**（2026-11-24 实测踩到）
+        原来 0.55→0.88→0.97 的渐变 → 背景几乎看不见（只剩一点轮廓）
+        → 白费了 4 秒生图，商家看不出区别
+        → 修法：蒙版只在**文字区**重，往下快速变透明
+          品牌名/标题区 0.62（保证对比度）→ 30% 处 0.30 → 55% 处 0.06 → 100% 透明
+        → 背景在标题下方大面积可见，同时文字区依然可读 */
+  .bg-image { position:absolute; top:0; left:0; right:0; height:100%;
+              background-size:cover; background-position:center;
+              z-index:0; }
+  .bg-mask { position:absolute; top:0; left:0; right:0; height:100%;
+             background:linear-gradient(180deg,
+               rgba(255,255,255,0.62) 0%,
+               rgba(255,255,255,0.52) 26%,
+               rgba(255,255,255,0.22) 46%,
+               rgba(255,255,255,0.04) 66%,
+               rgba(255,255,255,0) 88%);
+             z-index:1; }
+  .header > .brand, .header > .title, .header > .subtitle {
+             position:relative; z-index:2; }
+  /* ⛔ 品牌名/标题需要一点文字阴影，背景图上更清晰（不靠蒙版硬扛） */
+  .brand, .title { text-shadow: 0 2px 10px rgba(255,255,255,0.85),
+                                0 1px 3px rgba(255,255,255,0.95); }
+  .brand { font-size:96px; font-weight:900; color:#C62828;
+           letter-spacing:4px; line-height:1.1; }
+  .title { font-size:80px; font-weight:800; margin-top:16px; line-height:1.25; }
+  .subtitle { font-size:40px; color:#5F6368; margin-top:14px; }
+  .banner { position:absolute; top:0; right:0; background:#C62828;
+            color:#fff; font-size:34px; font-weight:700;
+            padding:18px 40px; border-bottom-left-radius:28px; z-index:9; }
+  /* ⛔⛔⛔ **items 按内容自适应，绝不裁切**（2026-11-23 实测踩到）
+     实测硬数据（Chrome DOM 测量）：
+       items 容器 clientHeight=700，但 scrollHeight=811 → **溢出 111px**
+       第三个 item 底部 b=1085 > items 底 1000 → 溢出 85px
+       → overflow:hidden 把它裁掉 → **「元/箱」只显示一半**
+       → 根因：items flex:1 固定分剩余空间，但卡片内容装不下
+
+     ✅ 修法（三管齐下）：
+       ① items 用 flex:0 0 auto → 按内容自然高度，不再被压缩
+       ② 卡片尺寸随商品数缩放（item_h 由 JS 按数量算）
+       ③ 总高超画布 → 自动降档（先缩 gap，再缩图，再缩字号）
+        —— 宁可图小一点，也**绝不裁字** */
+  .items { flex:0 0 auto; padding:26px 64px; display:flex;
+           flex-direction:column; gap:26px;
+           justify-content:flex-start; }
+  .item { border:2px solid #EEEEEE; border-radius:24px; padding:26px 30px;
+          display:flex; align-items:center; justify-content:space-between; }
+  /* ⭐ 主推项：更重（更大价格、更深边框、带角标）；辅助项：弱化 */
+  .item.main { border:3px solid #C62828; background:#FFFCF7; padding:32px 34px; }
+  .item.main .item-name { font-size:60px; }
+  .item.main .price { font-size:126px; }
+  .item.main .price-box { background:#FFE8CC; }
+  /* ⛔ 卡片尺寸随商品数缩放（3 品时图更小，保证总高不超画布）
+     ⚠️ .item 的基础样式在下面已有一份，这里只覆盖尺寸变量，
+        避免重复定义冲突（CSS 后定义覆盖前定义，容易踩坑） */
+  .item.main .item-img { width:196px; height:196px; }
+  /* ⛔⛔⛔ **角标不能压住商品图**（2026-11-23 实测看到成品才发现）
+     原来：position:absolute + 负 margin → 角标叠在图片左上角
+     → 正好盖住图里的商品文字（"牛肋条 39.9元/斤"）→ 图完全没法看了
+     ✅ 修法：角标放在**商品名上方**，作为独立的一行标签 */
+  .main-tag { display:inline-block; background:#C62828; color:#fff;
+              font-size:26px; font-weight:800; padding:5px 16px;
+              border-radius:8px; letter-spacing:2px; margin-bottom:12px; }
+  .item-img { width:168px; height:168px; border-radius:18px; object-fit:cover;
+              margin-right:28px; flex:none; background:#F5F5F5; }
+  .item-l { flex:1; padding-right:20px; }
+  .item-name { font-size:52px; font-weight:800; line-height:1.2; }
+  .item-note { font-size:42px; color:#5F6368; margin-top:10px; }
+  .item-limit { font-size:42px; color:#C62828; margin-top:6px; }
+  .price-box { background:#FFF3E0; border-radius:20px; padding:18px 30px;
+               text-align:center; flex:none; }
+  .price { font-size:112px; font-weight:900; color:#D32F2F; line-height:1; }
+  .price-unit { font-size:44px; color:#D32F2F; margin-top:4px; }
+  /* ⛔ footer 高度按内容算（calculate_footer_h）→ CTA/信任条永不被裁
+     padding-bottom 130 = 底部安全区（手机上最先被折叠的位置） */
+  .footer { height:474px; flex:none; background:#FFF3E0;
+           padding:36px 64px 130px; display:flex; flex-direction:column;
+           justify-content:flex-start; overflow:hidden; }
+  .deadline { font-size:60px; font-weight:900; color:#B34700; }
+  /* ⛔⛔⛔ **字号全部按规范卡提到硬下限以上**（2026-11-23 调研）
+     原：pickup 38px / trust 32px → **都低于 42px 硬下限**
+     → 手机端只有 12.7 / 10.7 CSS px → 缩略图不可读
+     ✅ 修法：pickup 44px（取货时间也是第二重要信息）、trust 42px（硬下限） */
+  .pickup { font-size:44px; color:#212121; margin-top:10px; }
+  .cta { font-size:52px; color:#5F6368; margin-top:16px; }
+  .trust { font-size:42px; color:#2E7D32; margin-top:12px; }
+  /* ⛔ 底部安全区：手机上最先被裁掉的就是画面最下缘
+     → footer 的 padding-bottom 留 SAFE_BOTTOM（已在上面）*/
+  .notice { position:absolute; bottom:14px; right:22px; font-size:22px; color:#BBBBBB; }
+</style></head>
+<body>
+  <div class="banner">群内专享</div>
+  <div class="header">
+        <div class="bg-image" style="background-image:url('file:///C:/Users/cbw/Desktop/%E7%A4%BE%E7%BE%A4AI%E6%99%BA%E8%83%BD%E4%BD%93%E5%B9%B3%E5%8F%B0/07_%E7%9F%A5%E8%AF%86%E5%BA%93/generated/bg_run_72e8_free_0.jpg');"></div>
+    <div class="bg-mask"></div>
+
+    <div class="brand">佳佳鲜</div>
+    <div class="title">今日开团</div>
+    <div class="subtitle">群内专享价 · 群里才有</div>
+  </div>
+  <div class="items">
+    <div class="item main">
+      <img class="item-img" src="file:///C:/Users/cbw/Desktop/%E6%99%BA%E8%83%BD%E5%B7%A5%E4%BD%9C%E5%8F%B0/data/groupon/web_images/%E6%8A%BD%E7%BA%B8%203%E5%B1%82%C3%9724%E5%8C%85aa5b1732.jpg" />
+
+      <div class="item-l">
+        <div class="main-tag">主推</div>
+        <div class="item-name">红富士苹果</div>
+
+      </div>
+      <div class="price-box">
+        <div class="price">29.9</div>
+        <div class="price-unit"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="deadline">⏰ 今晚 9 点</div>
+    <div class="pickup">📍 小区自提点</div>
+    <div class="cta">群里报数直接订 · 报完等通知取货</div>
+    <div class="trust">✓ 山东烟台直发　✓ 坏果包赔</div>
+  </div>
+  <div class="notice">有坏果群里说，当天处理</div>
+
+<script>
+/* ⛔⛔⛔ **版面自适应：让浏览器实测自己**（2026-11-23 实测踩到）
+   背景：Python 侧手算卡片高度会漂移 —— 卡片高度实际由**价格盒**决定
+   （价格盒 225px > 主图 196px），不是由图片决定
+   → 手算公式永远对不上 → 总高溢出 → 底部被裁
+   → 正解：浏览器自己量、自己缩，零模型误差 */
+(function () {
+  function fit() {
+    var items = document.querySelector('.items');
+    var footer = document.querySelector('.footer');
+    var header = document.querySelector('.header');
+    if (!items || !footer || !header) return;
+    var H = document.body.clientHeight;
+    var avail = H - header.offsetHeight - footer.offsetHeight;
+    var need = items.scrollHeight;
+    if (need <= avail) return;
+    // ⛔ items 是 flex:0 0 auto → 它会把 footer 顶出画布
+    //   → 必须先把 items 的占位高度压到 avail，再让内容自己缩
+
+    // 按比例缩：gap → 卡片内边距 → 图片尺寸（字号绝不缩）
+    var gap = parseFloat(getComputedStyle(items).gap) || 26;
+    var padV = parseFloat(getComputedStyle(items.querySelector('.item')).paddingTop) || 26;
+    var imgs = items.querySelectorAll('.item-img');
+    var imgMain = imgs.length ? imgs[0].getBoundingClientRect().width : 196;
+    var over = need - avail;
+
+    // 每次迭代缩一点，最多 8 轮
+    for (var i = 0; i < 8 && over > 0; i++) {
+      if (gap > 8) { var dg = Math.min(8, over / 2); gap -= dg; over -= dg * 2; }
+      else if (padV > 12) { var dp = Math.min(4, over / 2); padV -= dp; over -= dp * 2; }
+      else if (imgMain > 96) { var di = Math.min(12, over / 2); imgMain -= di; over -= di * 3; }
+      else break;
+
+      items.style.gap = gap + 'px';
+      var its = items.querySelectorAll('.item');
+      for (var j = 0; j < its.length; j++) {
+        its[j].style.paddingTop = padV + 'px';
+        its[j].style.paddingBottom = padV + 'px';
+      }
+      for (var k = 0; k < imgs.length; k++) {
+        var isMain = imgs[k].classList.contains('main') ||
+                     (imgs[k].parentElement && imgs[k].parentElement.classList.contains('main'));
+        var size = isMain ? imgMain : Math.max(84, imgMain - 28);
+        imgs[k].style.width = size + 'px';
+        imgs[k].style.height = size + 'px';
+      }
+      need = items.scrollHeight;
+    }
+    // ⛔ 最后兜底：塞不下就整体缩 items（不裁切，只是变小）
+    //   实测：3 品 + 信任条 → 差 31px → 缩 0.96 就够
+    //   → **宁可图小一点，也绝不裁字**
+    if (items.scrollHeight > avail) {
+      var k = avail / items.scrollHeight;
+      items.style.transform = 'scale(' + k + ')';
+      items.style.transformOrigin = 'top center';
+      items.style.height = avail + 'px';
+    }
+  }
+  if (document.readyState === 'complete') { fit(); }
+  else { window.addEventListener('load', fit); }
+  setTimeout(fit, 60);
+})();
+</script>
+
+</body></html>

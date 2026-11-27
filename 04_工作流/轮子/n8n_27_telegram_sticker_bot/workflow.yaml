@@ -1,0 +1,101 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: n8n_27_telegram_sticker_bot
+name: n8n_27_Telegram_sticker_bot
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：n8n_27_Telegram_sticker_bot
+tags:
+- 社区导入
+- n8n导入
+- 社区导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: telegram_trigger
+  type: collect
+  label: Telegram Trigger
+  origin_type: n8n-nodes-base.telegramTrigger
+  origin_name: Telegram Trigger
+  type_version: 1
+  slots:
+  - input
+- id: return_sticker
+  type: api
+  label: Return Sticker
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Return Sticker
+  type_version: 1
+  url: n8n://telegram
+  method: POST
+- id: return_no_sticker_found
+  type: api
+  label: Return no Sticker found
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Return no Sticker found
+  type_version: 1
+  url: n8n://telegram
+  method: POST
+- id: look_for_sticker
+  type: branch
+  label: Look for Sticker
+  origin_type: n8n-nodes-base.if
+  origin_name: Look for Sticker
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: look_for_sticker
+  to: return_sticker
+  source_handle: main
+- from: look_for_sticker
+  to: return_no_sticker_found
+  source_handle: main
+- from: telegram_trigger
+  to: look_for_sticker
+  source_handle: main
+- from: look_for_sticker
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: zengfr/n8n-workflow-all-templates
+  url: https://github.com/zengfr/n8n-workflow-all-templates/search?q=27_Telegram_sticker_bot.json&type=code
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: n8n_27_Telegram_sticker_bot.json
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：n8n_27_Telegram_sticker_bot｜zengfr/n8n-workflow-all-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795769686.1743479
+updated_at: 1795769774.2463763

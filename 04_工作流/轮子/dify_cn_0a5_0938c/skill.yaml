@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_0a5_0938c
+name: AgentFlow
+version: 1.0.0
+desc: 社区导入：DSL
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_0a5_0938c
+required_slots:
+- input
+missing_slots_prompt: 还需要您提供：输入内容。您补上这些信息我就能继续。
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: svcvit/Awesome-Dify-Workflow
+  url: https://github.com/svcvit/Awesome-Dify-Workflow
+  imported_at: '2026-11-27 16:52:05'
+  url_kind: source
+  note: 由 svcvit/Awesome-Dify-Workflow 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：AgentFlow｜svcvit/Awesome-Dify-Workflow】
+cron: ''
+nodes: 5

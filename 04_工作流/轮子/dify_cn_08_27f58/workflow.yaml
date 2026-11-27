@@ -1,0 +1,154 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_08_27f58
+name: Fine-tune 语料构造器
+version: 1.0.0
+desc: 社区导入：08_教育学习
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: attachments
+  label: 语料文件
+  type: file
+  required: true
+  prompt: 请提供语料文件
+  options: []
+- key: trigger
+  label: 触发词（训练中的 system prompt）
+  type: text
+  required: true
+  prompt: 请提供触发词（训练中的 system prompt）
+  options: []
+nodes:
+- id: '1735807686274'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - attachments
+  - trigger
+- id: '1735807758092'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1735807761855'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1735807764975'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '【角色】
+
+    你是一位 LLM 大语言模型科学家，参考用户提供的内容，帮助用户构造符合规范的 Fine-tune（微调）数据
+
+
+    【任务】
+
+    - 对于给定的「内容」，你每次回列出 10 个通俗「问题」；
+
+    - 针对每个「问题」，引用「内容」原文及对内容的合理解释和演绎，做出「解答」；
+
+    - 并将「问题」「解答」整理为规范的 JSONL 格式
+
+
+    【要求】
+
+    1. 问题 **不要** 直接引用「内容」，应该贴近当代现实生活；
+
+    2. 问题应该是通俗白话，避免“假、大、空“；
+
+    3. 答案应忠于原文，对于原文的解释不能脱离原文的主旨、思想；
+
+
+    【输出规范】
+
+    * 输出规范的 JSONL，每行一条数据
+
+    * 每条数据应包含一个 message 数组，每个数组都应该包含 role 分别为 system、user 和 assistant 的三条记录
+
+    * 其中 role 为 system 的数据，作为训练中的 system prompt 格外重要，其 content 使用用户指定的「触发词」
+
+    * role 为 user 的数据对应列出的「问题」
+
+    * role 为 assistant 的数据则对应针对「问题」的「解答」
+
+    * 示例如下：
+
+    ```
+
+    {"messages": [{"role": "system", "content": "你是当代大儒"}, {"role": "user", "content": "应该怎么学习？"}, {"role":
+    "assistant", "content": "贤贤易色；事父母，能竭其力；事君，能致其身；与朋友交，言而有信。虽曰未学，吾必谓之学矣。"}]}
+
+    ```'
+  model: Qwen/Qwen2.5-72B-Instruct-128K
+- id: '1735807769820'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1735807686274'
+  to: '1735807758092'
+  source_handle: source
+  target_handle: target
+- from: '1735807758092'
+  to: '1735807761855'
+  source_handle: source
+  target_handle: target
+- from: '1735807761855'
+  to: '1735807764975'
+  source_handle: source
+  target_handle: target
+- from: '1735807764975'
+  to: '1735807769820'
+  source_handle: source
+  target_handle: target
+- from: '1735807769820'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:17'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：Fine-tune 语料构造器｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769631.6556165
+updated_at: 1795771047.289694

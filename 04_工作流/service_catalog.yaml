@@ -1,0 +1,250 @@
+# ═════════════════════════════════════════════════════════════════════
+# 商家服务目录（Service Catalog）
+# ─────────────────────────────────────────────────────────────────────
+# ⛔ 这是**数据，不是代码**。加一个服务项目 = 在这里加一条 → 不用改任何平台代码。
+#
+# 每个服务项目声明：
+#   id            唯一标识
+#   name          商家看到的名字（口语化，不用术语）
+#   category      归类（前端分组用）
+#   keywords      路由关键词（商家怎么说就怎么匹配）
+#   agent         落到哪个智能体（agent.yaml 的 id）
+#   capability    对应的能力 id（用于溯源：这条服务到底由谁提供）
+#   slots         需要商家提供什么（缺了就追问）
+#   sample        给商家的例句
+#   requires      前置条件（如需照片）
+#   enabled       是否已上线
+#
+# ⚠️ 路由**先走关键词**（确定性、免费、离线可用），关键词不中再走模型分类
+#    → 保证「核心服务永远可用」，模型只是兜底
+# ═════════════════════════════════════════════════════════════════════
+
+- id: content_copy_only
+  name: 只写文案（不配图）
+  category: 社群内容
+  # ⛔⛔⛔ **关键词要够长、够具体**（实战踩到）
+  #    路由是「最长关键词优先」→ 「文案」2 字会被「写文案」3 字赢掉
+  #    → 「不要海报」「纯文字版」这类**否定式**表达必须单列
+  #    否则商家明说"不要海报"，系统还去要照片 → 劝退
+  keywords: [只写文案, 光写文案, 不要海报, 不用配图, 不要图片, 纯文案,
+             纯文字版, 文字版, 只要文字, 只要文案, 文案就行, 文字就行,
+             不用海报, 不做海报, 就要文案, 给我文案]
+  agent: copy_only
+  capability: copywriting.variant_copy
+  slots: [product, price]
+  required_slots: [product, price]
+  sample: 帮我写一段口红推广文案，不要海报
+  no_photo: true          # ⛔ 不需要照片（执行时走 copy_only 轻量智能体）
+
+- id: content_groupon
+  name: 发一条团购内容（文案+海报）
+  category: 社群内容
+  keywords: [发内容, 文案, 写文案, 团购文案, 群文案, 开团, 发群, 海报, 做海报,
+             配图, 推广文案, 种草文案, 拉人文案, 图文, 带图, 配海报,
+             文案加海报, 做成图]
+  agent: groupon
+  capability: copywriting.variant_copy
+  slots: [product, price, photos]
+  required_slots: [product, price]
+  sample: 给我红富士苹果写条团购文案，29块9一箱
+  requires_photo: true
+  photo_hint: 只要文案不配图的话，回我一句「不要海报」就行
+
+- id: ops_daily
+  name: 跑今天的经营
+  category: 每日经营
+  keywords: [今天, 经营, 日报, 待办, 今天该做什么, 算账, 对账, 收银,
+             库存, 备货, 该联系谁, 复购, 催款, 应收, 提成, 排班]
+  agent: daily_ops
+  capability: ops.daily_report
+  slots: [orders, customers, stock, receivables, complaints]
+  required_slots: []
+  sample: 看看今天该做什么
+  enabled: true
+
+- id: ops_import
+  name: 一键导入订单
+  category: 每日经营
+  keywords: [导入, 接龙, 报数, 识别表格, csv表格, 收银软件, 批量导入, 解析接龙]
+  agent: import_ops
+  capability: import.group_orders
+  slots: [text, csv_text]
+  required_slots: []
+  sample: 把群里的接龙解析成订单
+
+- id: risk_complaint
+  name: 客诉处理
+  category: 风控合规
+  keywords: [客诉, 投诉, 售后, 退钱, 退款, 差评, 纠纷, 赔付, 坏果]
+  agent: daily_ops
+  capability: risk.complaint
+  slots: [complaints, standards]
+  required_slots: []
+  sample: 客户说苹果不新鲜，帮我处理
+
+- id: risk_qualification
+  name: 证照到期提醒
+  category: 风控合规
+  keywords: [证照, 执照, 许可证, 食品证, 健康证, 资质, 到期, 年检]
+  agent: daily_ops
+  capability: risk.qualification
+  slots: [qualifications]
+  required_slots: []
+  sample: 我的营业执照什么时候到期
+
+- id: customer_asset
+  name: 管客户资产
+  category: 客户资产
+  # ⛔⛔⛔ **不要放「客户」「会员」这种泛词当关键词**（实战踩到）
+  #    「帮我开发一个自动回复客户消息的小程序」→ 命中「客户」
+  #    → 平台去跑客户分层 → 商家收到一份不相干的报告
+  #    → 泛词在商家话里太常见 → 必须用**有区分度的组合词**
+  keywords: [客户档案, 客户分层, 客户打标, 客户管理, 管客户, 会员分层,
+             会员管理, 流失预警, 沉睡客户, 复购客户, 客户标签, 建档,
+             客户名单, 客群分析, 会员名单, 客户价值]
+  agent: daily_ops
+  capability: crm.profile
+  slots: [customers, merge_by]
+  required_slots: []
+  sample: 帮我把客户分一下层
+
+- id: goods_fresh
+  name: 生鲜分级与溯源
+  category: 行业专属
+  keywords: [分级, 溯源, 产地, 批次, 检测报告, 农残, 损耗, 报损, 坏果]
+  agent: daily_ops
+  capability: fresh.grade_spec
+  slots: [items]
+  required_slots: []
+  sample: 这批苹果按什么标准分级
+
+- id: goods_catering
+  name: 餐饮毛利与留样
+  category: 行业专属
+  keywords: [毛利, 菜品, 翻台, 留样, 效期管理, 反食品浪费, 小份菜, 备餐]
+  agent: daily_ops
+  capability: catering.dish_margin
+  slots: [dishes]
+  required_slots: []
+  sample: 帮我算下菜品毛利
+
+- id: goods_beauty
+  name: 美业卡项合规
+  category: 行业专属
+  keywords: [预付卡, 卡项, 退卡, 转让, 迁店, 疗程, 技师, 排班, 消杀]
+  agent: daily_ops
+  capability: beauty.card_compliance
+  slots: [request, card, consumptions]
+  required_slots: []
+  sample: 客户要退卡怎么处理
+
+- id: goods_retail
+  name: 便利店临期与SKU
+  category: 行业专属
+  keywords: [便利店, 临期, 效期管理, sku, 滞销, 坪效, 库存周转]
+  agent: daily_ops
+  capability: retail.expiry_discount
+  slots: [items, policy]
+  required_slots: []
+  sample: 哪些货临期了
+
+- id: goods_bakery
+  name: 烘焙配方与售罄
+  category: 行业专属
+  keywords: [烘焙, 面包, 蛋糕, 配方, 克重, 成本, 售罄, 报损, 保质期标签]
+  agent: daily_ops
+  capability: bakery.recipe_cost
+  slots: [recipe, materials, price]
+  required_slots: []
+  sample: 帮我算这个蛋糕的成本
+
+- id: goods_fitness
+  name: 健身团课与器械
+  category: 行业专属
+  keywords: [健身, 团课, 课包, 冻结, 器械, 体测]
+  agent: daily_ops
+  capability: fitness.class_booking
+  slots: [classes, bookings]
+  required_slots: []
+  sample: 团课满员了怎么排候补
+
+- id: goods_pet
+  name: 宠物档案与寄养
+  category: 行业专属
+  keywords: [宠物, 洗护, 驱虫, 寄养, 体况, 洗澡]
+  agent: daily_ops
+  capability: pet.boarding
+  slots: [bookings, resources]
+  required_slots: []
+  sample: 周末寄养笼位够不够
+
+- id: goods_auto
+  name: 汽修工单与报价
+  category: 行业专属
+  keywords: [汽修, 修车, 报价, 保养, 里程, 新能源, 高压作业, vin]
+  agent: daily_ops
+  capability: auto.repair_quote
+  slots: [items, rate, parts]
+  required_slots: []
+  sample: 给我出个修车报价单
+
+- id: goods_parenting
+  name: 母婴档案与疫苗
+  category: 行业专属
+  keywords: [母婴, 宝宝, 奶粉, 尿不湿, 疫苗, 体检, 月龄, 辅食, 过敏]
+  agent: daily_ops
+  capability: parenting.vaccine
+  slots: [babies, schedule]
+  required_slots: []
+  sample: 宝宝该打什么疫苗了
+
+- id: goods_homestay
+  name: 民宿房态与对账
+  category: 行业专属
+  keywords: [民宿, 客栈, 房态, 超卖, 渠道, 对账, 淡旺季, 入住率, 佣金]
+  agent: daily_ops
+  capability: homestay.room_availability
+  slots: [rooms, bookings]
+  required_slots: []
+  sample: 周末房态满不满
+
+- id: goods_training
+  name: 教培试听与退费
+  category: 行业专属
+  keywords: [教培, 教育, 试听, 转化, 漏斗, 退费, 课酬, 出勤, 缺勤]
+  agent: daily_ops
+  capability: training.funnel
+  slots: [funnel]
+  required_slots: []
+  sample: 试听到报名漏斗在哪掉得最多
+
+- id: compliance_check
+  name: 查合规
+  category: 风控合规
+  keywords: [合规, 违规, 查规范, 广告法, 能不能发, 检查, 查一下违禁词]
+  agent: groupon
+  capability: compliance.preflight
+  slots: [copy_variants]
+  required_slots: []
+  sample: 这段文案能发吗
+
+- id: kb_business_facts
+  name: 记店里的固定信息
+  category: 知识库
+  keywords: [记下来, 记住, 品牌名, 固定话术, 承诺, 地址, 取货点, 知识库]
+  agent: daily_ops
+  capability: crm.tags
+  slots: [customers]
+  required_slots: []
+  sample: 记住我们店叫佳佳鲜
+
+- id: group_collect
+  name: 采集群消息（只读）
+  category: 社群内容
+  keywords: [采集, 抓群, 读群, 看看群里, 群里在说什么]
+  agent: daily_ops
+  capability: collector.group_read
+  slots: [window_title]
+  required_slots: []
+  sample: 看看群里今天在说什么
+  requires_pro: true

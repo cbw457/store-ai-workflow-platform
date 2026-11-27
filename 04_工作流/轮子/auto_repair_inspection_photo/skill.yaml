@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.auto_repair_inspection_photo
+name: 车辆检测拍照与故障描述对照
+version: 1.0.0
+desc: 汽修车辆检测拍照与故障描述对照
+scene: document
+scene_name: 文档处理
+industries:
+- auto_repair
+status: draft
+source_workflow: 04_工作流/轮子/auto_repair_inspection_photo
+required_slots:
+- part
+- photo_desc
+- symptom
+missing_slots_prompt: 还需要您提供：检测部位、照片情况、车主反映。您补上这些信息我就能继续。
+slots:
+- key: part
+  label: 检测部位
+  type: text
+  required: true
+  prompt: 拍的是哪个部位？
+- key: photo_desc
+  label: 照片情况
+  type: text
+  required: true
+  prompt: 照片里看到了什么？
+- key: symptom
+  label: 车主反映
+  type: text
+  required: true
+  prompt: 车主说有什么问题？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_invoice_analyzer
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 汽修
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：车辆检测拍照与故障描述对照｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 4

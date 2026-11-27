@@ -1,0 +1,100 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: food_room_booking
+name: 包间预定确认&到店提醒
+version: 1.0.0
+scene: store_ops
+industries:
+- catering
+status: listed
+desc: 包间预定确认与到店提醒
+tags:
+- 餐饮
+- 包间
+- 预订
+slots:
+- key: guest_name
+  label: 客人称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: booking_date
+  label: 预定日期
+  type: text
+  required: true
+  prompt: 哪天来？
+- key: booking_time
+  label: 预定时间
+  type: text
+  required: true
+  prompt: 几点？
+- key: guest_count
+  label: 人数
+  type: text
+  required: true
+  prompt: 几位客人？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - guest_name
+  - booking_date
+  - booking_time
+  - guest_count
+- id: l1
+  type: llm
+  label: 预定确认
+  prompt: 写一条包间预定确认消息。客人：{{guest_name}}，日期：{{booking_date}}，时间：{{booking_time}}，{{guest_count}} 位。列出确认信息
+    + 一句到店提示。
+- id: l2
+  type: llm
+  label: 到店提醒
+  prompt: 写一条到店提醒。客人：{{guest_name}}，预约：{{booking_date}} {{booking_time}}。要求：含路线提示、是否需要提前点菜、停车信息占位。
+- id: cr1
+  type: cron
+  label: 到店前提醒
+  cron: 0 18 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 确认消息
+  - 到店提醒
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 餐饮
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：包间预定确认&到店提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 餐饮
+created_at: 1795769682.794533
+updated_at: 1795769682.8201299

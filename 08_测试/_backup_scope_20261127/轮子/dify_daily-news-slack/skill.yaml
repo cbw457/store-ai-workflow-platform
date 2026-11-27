@@ -1,0 +1,30 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_daily-news-slack
+name: dify_daily-news-slack
+version: 1.0.0
+desc: 社区导入：dify_daily-news-slack
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: listed
+source_workflow: 04_工作流/轮子/dify_daily-news-slack
+required_slots: []
+missing_slots_prompt: 还需要您提供：（无必填项）。您补上这些信息我就能继续。
+slots: []
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/daily-news-slack.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_daily-news-slack.yml
+  url_kind: source
+output_provenance: 【来源：dify_daily-news-slack｜aircrushin/awesome-dify-workflow】
+cron: ''
+nodes: 5

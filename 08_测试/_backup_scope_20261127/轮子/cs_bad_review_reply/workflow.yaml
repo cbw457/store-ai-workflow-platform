@@ -1,0 +1,126 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: cs_bad_review_reply
+name: 差评回复智能工作流
+version: 1.0.0
+scene: aftersale
+industries:
+- all
+status: listed
+desc: 差评归因与分级回复生成
+tags:
+- 差评
+- 客诉
+- 回复
+slots:
+- key: review_content
+  label: 差评内容
+  type: text
+  required: true
+  prompt: 把顾客的评价原文发给我
+- key: rating
+  label: 评分
+  type: text
+  required: true
+  prompt: 几星？（1-5）
+- key: issue_type
+  label: 问题类型
+  type: text
+  required: true
+  prompt: 主要是服务/效果/价格/等待？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - review_content
+  - rating
+  - issue_type
+- id: l1
+  type: llm
+  label: 问题归因
+  prompt: '分析这条差评的核心诉求与真实不满点。
+
+    评价：{{review_content}}
+
+    评分：{{rating}}
+
+    类型：{{issue_type}}
+
+    输出：1) 顾客真正不满的是什么 2) 需要避免的辩解词 3) 补救动作建议。'
+- id: br1
+  type: branch
+  label: 严重度分支
+  branches:
+  - name: 轻度
+    condition: '{{rating}} >= 4'
+    value: l2
+    id: l2
+  - name: 中度
+    condition: '{{rating}} == 3'
+    value: l3
+    id: l3
+  - name: 重度
+    condition: '{{rating}} <= 2'
+    value: l4
+    id: l4
+    is_default: true
+- id: l2
+  type: llm
+  label: 轻度回复
+  prompt: 写一条针对轻微不满的公开回复。评价：{{review_content}}。要求：真诚不模板化，先认同再说明改进。
+- id: l3
+  type: llm
+  label: 中度回复
+  prompt: 写一条针对中度不满的公开回复。评价：{{review_content}}。要求：先道歉再给出具体改进措施，邀约私信沟通。
+- id: l4
+  type: llm
+  label: 重度回复
+  prompt: 写一条针对严重差评的公开回复。评价：{{review_content}}。要求：郑重道歉，说明已上报处理，给出负责人联系方式引导私信。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 归因
+  - 回复
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: br1
+- from: br1
+  to: l2
+  source_handle: l2
+- from: br1
+  to: l3
+  source_handle: l3
+- from: br1
+  to: l4
+  source_handle: l4
+- from: l2
+  to: a1
+- from: l3
+  to: a1
+- from: l4
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：差评回复智能工作流｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.1904953
+updated_at: 1795752483.2151046

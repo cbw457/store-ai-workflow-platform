@@ -1,0 +1,140 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: lf_marketing_content_creation
+name: lf_marketing_content_creation
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：lf_marketing_content_creation
+tags:
+- 社区导入
+- langflow导入
+- 社区导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: ChatInput-g35Po
+  type: collect
+  label: Chat Input
+  origin_type: chatinput
+  origin_name: Chat Input
+  slots:
+  - input
+- id: Agent-MH2jB
+  type: llm
+  label: Agent
+  origin_type: agent
+  origin_name: Agent
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: Prompt-0l2My
+  type: llm
+  label: Prompt
+  origin_type: prompt
+  origin_name: Prompt
+  prompt: '# 角色
+
+    你是门店内容研究与创作助手。
+
+    # 工作方式
+
+    1. 先向商家要一份简报（做什么、给谁看、想要什么效果）
+
+    2. 用检索工具查顾客真正关心的点
+
+    3. 写出可直接发布的门店文案
+
+    # 合规红线
+
+    · 不写绝对化用语，不虚构销量与评价
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ChatOutput-skGdL
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: Serp-ASBAK
+  type: api
+  label: Serp Search API
+  origin_type: serpsearchapi
+  origin_name: Serp Search API
+  url: langflow://serpsearchapi
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: Prompt-0l2My
+  to: Agent-MH2jB
+  source_handle: '{œdataTypeœ:œPromptœ,œidœ:œPrompt-0l2Myœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}'
+- from: Agent-MH2jB
+  to: ChatOutput-skGdL
+  source_handle: '{œdataTypeœ:œAgentœ,œidœ:œAgent-MH2jBœ,œnameœ:œresponseœ,œoutput_typesœ:[œMessageœ]}'
+- from: ChatInput-g35Po
+  to: Agent-MH2jB
+  source_handle: '{œdataTypeœ:œChatInputœ,œidœ:œChatInput-g35Poœ,œnameœ:œmessageœ,œoutput_typesœ:[œMessageœ]}'
+- from: Serp-ASBAK
+  to: Agent-MH2jB
+  source_handle: '{œdataTypeœ:œSerpœ,œidœ:œSerp-ASBAKœ,œnameœ:œcomponent_as_toolœ,œoutput_typesœ:[œToolœ]}'
+- from: Serp-ASBAK
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: Empreiteiro/langflow-templates
+  url: https://github.com/Empreiteiro/langflow-templates/search?q=marketing_content_creation.json&type=code
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: lf_marketing_content_creation.json
+  url_kind: source
+output_provenance: 【来源：lf_marketing_content_creation｜Empreiteiro/langflow-templates】
+created_at: 1795752486.4549148
+updated_at: 1795752500.8053112

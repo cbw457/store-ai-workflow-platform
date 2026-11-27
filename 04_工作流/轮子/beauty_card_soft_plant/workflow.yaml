@@ -1,0 +1,101 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: beauty_card_soft_plant
+name: 卡项温和种草沟通话术
+version: 1.0.0
+scene: marketing
+industries:
+- beauty
+status: listed
+desc: 卡项温和种草与顾虑化解
+tags:
+- 美业
+- 卡项
+- 种草
+slots:
+- key: card_name
+  label: 卡项名称
+  type: text
+  required: true
+  prompt: 卡叫什么？
+- key: card_content
+  label: 卡项内容
+  type: text
+  required: true
+  prompt: 包含哪些项目？
+- key: customer_profile
+  label: 顾客画像
+  type: text
+  required: true
+  prompt: 她平时的需求和顾虑？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - card_name
+  - card_content
+  - customer_profile
+- id: l1
+  type: llm
+  label: 顾虑识别
+  prompt: '根据顾客画像推断她对卡项可能的顾虑。
+
+    卡项：{{card_name}}
+
+    内容：{{card_content}}
+
+    画像：{{customer_profile}}
+
+    输出：最可能的 2 个顾虑 + 应对方向。'
+- id: l2
+  type: llm
+  label: 温和种草话术
+  prompt: '写一段温和不推销的卡项沟通话术。
+
+    卡项：{{card_name}}
+
+    内容：{{card_content}}
+
+    顾客顾虑：{{顾虑}}
+
+    要求：先回应顾虑，再自然说明卡项适合她，给建议不逼单，不提「最划算/必须办」。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 顾虑分析
+  - 沟通话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 美业
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：卡项温和种草沟通话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 美业
+created_at: 1795769682.591029
+updated_at: 1795769682.6142256

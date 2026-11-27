@@ -1,0 +1,58 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.retail_repurchase_wake
+name: 老客复购唤醒消息
+version: 1.0.0
+desc: 老客复购周期唤醒消息
+scene: marketing
+scene_name: 营销获客
+industries:
+- retail
+status: draft
+source_workflow: 04_工作流/轮子/retail_repurchase_wake
+required_slots:
+- customer_name
+- last_product
+- cycle_days
+- current_promo
+missing_slots_prompt: 还需要您提供：客户称呼、上次购买、复购周期、当前活动。您补上这些信息我就能继续。
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: last_product
+  label: 上次购买
+  type: text
+  required: true
+  prompt: 上次买了什么？
+- key: cycle_days
+  label: 复购周期
+  type: text
+  required: true
+  prompt: 一般多久会回购？
+- key: current_promo
+  label: 当前活动
+  type: text
+  required: true
+  prompt: 现在有什么活动？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 零售
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：老客复购唤醒消息｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

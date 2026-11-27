@@ -1,0 +1,85 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: edu_course_consult
+name: 课程咨询转化话术
+version: 1.0.0
+scene: marketing
+industries:
+- education
+status: listed
+desc: 教培课程咨询与试听邀约话术
+tags:
+- 教培
+- 咨询
+- 转化
+slots:
+- key: course
+  label: 课程名称
+  type: text
+  required: true
+  prompt: 什么课程？
+- key: student_profile
+  label: 学员情况
+  type: text
+  required: true
+  prompt: 学员什么基础/年级？
+- key: concern
+  label: 主要顾虑
+  type: text
+  required: true
+  prompt: 家长最担心什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - course
+  - student_profile
+  - concern
+- id: l1
+  type: llm
+  label: 咨询话术
+  prompt: 写课程咨询转化话术。课程：{{course}}，学员情况：{{student_profile}}，家长顾虑：{{concern}}。要求：先接住顾虑再讲课程价值，给具体可感知的教学安排，不夸大提分/效果，不承诺录取。
+- id: l2
+  type: llm
+  label: 试听邀约
+  prompt: 把上面的咨询话术压缩成一条邀请试听的短消息，带一个具体行动。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 完整话术
+  - 试听邀约
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 教培
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：课程咨询转化话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 教培
+created_at: 1795769682.9639122
+updated_at: 1795769682.9836316

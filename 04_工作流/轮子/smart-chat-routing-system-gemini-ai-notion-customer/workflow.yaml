@@ -1,0 +1,357 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: smart-chat-routing-system-gemini-ai-notion-customer
+name: smart-chat-routing-system-gemini-ai-notion-customer
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：smart-chat-routing-system-with-gemini-ai-and-notion-for-customer-support
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: public
+  label: public
+  type: text
+  required: true
+  prompt: 请提供public
+nodes:
+- id: when_chat_message_received
+  type: collect
+  label: When chat message received
+  origin_type: '@n8n/n8n-nodes-langchain.chatTrigger'
+  origin_name: When chat message received
+  type_version: 1.1
+  slots:
+  - public
+- id: google_gemini_chat_model
+  type: llm
+  label: Google Gemini Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini Chat Model
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini Chat Model（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: structured_output_parser
+  type: assemble
+  label: Structured Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output Parser
+  type_version: 1.2
+  outputs:
+  - result
+- id: window_buffer_memory1
+  type: assemble
+  label: Window Buffer Memory1
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Window Buffer Memory1
+  type_version: 1.3
+  outputs:
+  - result
+- id: google_gemini_chat_model1
+  type: llm
+  label: Google Gemini Chat Model1
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini Chat Model1
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini Chat Model1（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: notion
+  type: api
+  label: Notion
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Notion
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: switch
+  type: branch
+  label: Switch
+  origin_type: n8n-nodes-base.switch
+  origin_name: Switch
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: window_buffer_memory2
+  type: assemble
+  label: Window Buffer Memory2
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Window Buffer Memory2
+  type_version: 1.3
+  outputs:
+  - result
+- id: google_gemini_chat_model2
+  type: llm
+  label: Google Gemini Chat Model2
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini Chat Model2
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini Chat Model2（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: customer_service_agent
+  type: llm
+  label: Customer Service Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Customer Service Agent
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - public
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''When chat message received'').item.json.chatInput }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: question_agent
+  type: llm
+  label: Question Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Question Agent
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - public
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''When chat message received'').item.json.chatInput }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: google_gemini_chat_model5
+  type: llm
+  label: Google Gemini Chat Model5
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini Chat Model5
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini Chat Model5（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: booking_agent
+  type: llm
+  label: Booking Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Booking Agent
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - public
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: routing_agent
+  type: llm
+  label: Routing Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Routing Agent
+  type_version: 1.7
+  prompt: '# 待补全提示词
+
+    # 来源节点：Routing Agent（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: get_automations
+  type: api
+  label: Get Automations
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get Automations
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: get_automations1
+  type: api
+  label: Get Automations1
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get Automations1
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: get_customers
+  type: api
+  label: Get Customers
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get Customers
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: get_more_info
+  type: api
+  label: Get More Info
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get More Info
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: notion
+  to: routing_agent
+  source_handle: ai_tool
+- from: switch
+  to: customer_service_agent
+  source_handle: main
+- from: switch
+  to: question_agent
+  source_handle: main
+- from: switch
+  to: booking_agent
+  source_handle: main
+- from: get_customers
+  to: customer_service_agent
+  source_handle: ai_tool
+- from: get_more_info
+  to: question_agent
+  source_handle: ai_tool
+- from: routing_agent
+  to: switch
+  source_handle: main
+- from: simple_memory
+  to: routing_agent
+  source_handle: ai_memory
+- from: get_automations
+  to: customer_service_agent
+  source_handle: ai_tool
+- from: get_automations1
+  to: question_agent
+  source_handle: ai_tool
+- from: window_buffer_memory1
+  to: question_agent
+  source_handle: ai_memory
+- from: window_buffer_memory2
+  to: customer_service_agent
+  source_handle: ai_memory
+- from: google_gemini_chat_model
+  to: routing_agent
+  source_handle: ai_languageModel
+- from: structured_output_parser
+  to: routing_agent
+  source_handle: ai_outputParser
+- from: google_gemini_chat_model1
+  to: question_agent
+  source_handle: ai_languageModel
+- from: google_gemini_chat_model2
+  to: customer_service_agent
+  source_handle: ai_languageModel
+- from: google_gemini_chat_model5
+  to: booking_agent
+  source_handle: ai_languageModel
+- from: when_chat_message_received
+  to: routing_agent
+  source_handle: main
+- from: get_more_info
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:49'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：smart-chat-routing-system-gemini-ai-notion-customer｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.4719718
+updated_at: 1795772198.7253642

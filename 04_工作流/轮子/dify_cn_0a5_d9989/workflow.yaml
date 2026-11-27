@@ -1,0 +1,242 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_0a5_d9989
+name: 搜索大师
+version: 1.0.0
+desc: 社区导入：DSL
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1719593592357'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - input
+- id: answer
+  type: assemble
+  label: Answer
+  origin_type: answer
+  outputs:
+  - result
+- id: '1719759357501'
+  type: llm
+  label: LLM 1
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店提醒与跟进助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo-16k
+- id: '1719838886987'
+  type: api
+  label: Code
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719840515773'
+  type: branch
+  label: Iteration
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1719840940932'
+  type: assemble
+  label: Template
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1719878483248'
+  type: branch
+  label: Iteration 2
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1719932888279'
+  type: llm
+  label: LLM 4
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo-16k
+- id: '1719933634159'
+  type: api
+  label: Code 2
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719935024281'
+  type: api
+  label: HTTP Request
+  origin_type: http-request
+  url: '{{#1719878483248.item#}}'
+  method: GET
+- id: '1719935026336'
+  type: branch
+  label: IF/ELSE
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1720362263119'
+  type: api
+  label: SearXNG 搜索
+  origin_type: tool
+  method: POST
+  tool: searxng_search
+  url: plugin://searxng_search
+- id: '1720364034385'
+  type: api
+  label: JinaReader
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '1720570101918'
+  type: assemble
+  label: Template 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1719593592357'
+  to: '1719759357501'
+  source_handle: source
+  target_handle: target
+- from: '1719759357501'
+  to: '1719838886987'
+  source_handle: source
+  target_handle: target
+- from: '1719838886987'
+  to: '1719840515773'
+  source_handle: source
+  target_handle: target
+- from: '1719878483248'
+  to: '1719840940932'
+  source_handle: source
+  target_handle: target
+- from: '1719840940932'
+  to: '1719932888279'
+  source_handle: source
+  target_handle: target
+- from: '1719935024281'
+  to: '1719935026336'
+  source_handle: source
+  target_handle: target
+- from: '1719840515773'
+  to: '1719933634159'
+  source_handle: source
+  target_handle: target
+- from: '1719933634159'
+  to: '1719878483248'
+  source_handle: source
+  target_handle: target
+- from: '1719935026336'
+  to: '1720364034385'
+  source_handle: 'true'
+  target_handle: target
+- from: '1719932888279'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1720364034385'
+  to: '1720570101918'
+  source_handle: source
+  target_handle: target
+- from: '1720570101918'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: svcvit/Awesome-Dify-Workflow
+  url: https://github.com/svcvit/Awesome-Dify-Workflow
+  imported_at: '2026-11-27 16:52:55'
+  url_kind: source
+  note: 由 svcvit/Awesome-Dify-Workflow 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：搜索大师｜svcvit/Awesome-Dify-Workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.1092067
+updated_at: 1795769784.562298

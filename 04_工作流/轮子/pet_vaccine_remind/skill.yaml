@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.pet_vaccine_remind
+name: 疫苗驱虫周期提醒
+version: 1.0.0
+desc: 宠物疫苗驱虫周期提醒
+scene: store_ops
+scene_name: 门店运营
+industries:
+- pet
+status: draft
+source_workflow: 04_工作流/轮子/pet_vaccine_remind
+required_slots:
+- pet_info
+- last_vaccine
+- next_vaccine
+missing_slots_prompt: 还需要您提供：宠物信息、上次免疫、下次免疫。您补上这些信息我就能继续。
+slots:
+- key: pet_info
+  label: 宠物信息
+  type: text
+  required: true
+  prompt: 什么宠物？
+- key: last_vaccine
+  label: 上次免疫
+  type: text
+  required: true
+  prompt: 上次打疫苗是什么时候？
+- key: next_vaccine
+  label: 下次免疫
+  type: text
+  required: true
+  prompt: 下次该什么时候打？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 宠物
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：疫苗驱虫周期提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

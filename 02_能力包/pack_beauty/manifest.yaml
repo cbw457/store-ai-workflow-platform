@@ -1,0 +1,18 @@
+id: pack.beauty
+name: 美业 / 美容美发包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 预付卡法定台账、卡项合规判定（法释〔2025〕4号）、技师排班、疗程到期提醒、化妆品批次
+icon: "💇"
+requires: feat.pack_beauty
+agents: []
+provides:
+  - beauty.prepaid_card
+  - beauty.card_compliance
+  - beauty.practitioner_schedule
+  - beauty.course_expiry
+  - beauty.cosmetic_lot
+depends: []
+min_platform: "1.0"
+homepage: ""

@@ -1,0 +1,183 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_10_b7805
+name: 互联网搜索与分析
+version: 1.0.0
+desc: 社区导入：10_搜索资讯
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: question
+  label: 質問
+  type: text
+  required: true
+  prompt: 请提供質問
+  options: []
+nodes:
+- id: '1713261835258'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - question
+- id: '1713262010863'
+  type: api
+  label: TavilySearch
+  origin_type: tool
+  method: POST
+  tool: tavily_search
+  url: plugin://tavily_search
+- id: '1713262060182'
+  type: api
+  label: Code
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1713262577750'
+  type: assemble
+  label: End
+  origin_type: end
+  outputs:
+  - text
+- id: '1716911333343'
+  type: branch
+  label: Iteration
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1720758285748'
+  type: api
+  label: JinaReader
+  origin_type: tool
+  method: POST
+  tool: jina_reader
+  url: plugin://jina_reader
+- id: '1716959261724'
+  type: llm
+  label: LLM 2
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店信息处理助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 質問
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1720758285748.text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-4o
+- id: '1720758555344'
+  type: assemble
+  label: Combine URL and Summary
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1720759755103'
+  type: api
+  label: Split URL and Text Summary
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1720761482451'
+  type: assemble
+  label: Result in Table
+  origin_type: template-transform
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1713262010863'
+  to: '1713262060182'
+  source_handle: source
+  target_handle: target
+- from: '1713261835258'
+  to: '1713262010863'
+  source_handle: source
+  target_handle: target
+- from: '1713262060182'
+  to: '1716911333343'
+  source_handle: source
+  target_handle: target
+- from: '1720758285748'
+  to: '1716959261724'
+  source_handle: source
+  target_handle: target
+- from: '1716959261724'
+  to: '1720758555344'
+  source_handle: source
+  target_handle: target
+- from: '1716911333343'
+  to: '1720759755103'
+  source_handle: source
+  target_handle: target
+- from: '1720759755103'
+  to: '1720761482451'
+  source_handle: source
+  target_handle: target
+- from: '1720761482451'
+  to: '1713262577750'
+  source_handle: source
+  target_handle: target
+- from: '1720761482451'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:43'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：互联网搜索与分析｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769632.718271
+updated_at: 1795771047.3279648

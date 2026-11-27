@@ -1,0 +1,405 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_c30e1
+name: 74-dify案例分享-解锁 AI 搜索新玩法：Dify 秘塔搜索工作流搭建教程与效果展示
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: slot_22ea1c
+  label: 查询
+  type: text
+  required: true
+  prompt: 请提供查询
+  options: []
+- key: scope
+  label: 搜索范围
+  type: select
+  required: true
+  prompt: 请提供搜索范围
+  options:
+  - webpage
+  - document
+  - scholar
+  - image
+  - video
+  - podcast
+- key: size
+  label: 结果数量
+  type: select
+  required: true
+  prompt: 请提供结果数量
+  options:
+  - '10'
+  - '20'
+  - '30'
+  - '40'
+  - '50'
+- key: page
+  label: 页码
+  type: select
+  required: false
+  prompt: （可选）页码
+  options:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - '10'
+- key: includesummary
+  label: 返回精简的原文匹配信息
+  type: select
+  required: true
+  prompt: 请提供返回精简的原文匹配信息
+  options:
+  - 'false'
+  - 'true'
+- key: includerawcontent
+  label: 通过网页的摘要信息进行召回增强
+  type: select
+  required: true
+  prompt: 请提供通过网页的摘要信息进行召回增强
+  options:
+  - 'false'
+  - 'true'
+- key: concisesnippet
+  label: 抓取所有来源网页原文
+  type: select
+  required: true
+  prompt: 请提供抓取所有来源网页原文
+  options:
+  - 'false'
+  - 'true'
+nodes:
+- id: '1753787119287'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - slot_22ea1c
+  - scope
+  - size
+  - page
+  - includesummary
+  - includerawcontent
+  - concisesnippet
+- id: '1753787179392'
+  type: api
+  label: web搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '1754393041670'
+  type: assemble
+  label: web搜索结果
+  origin_type: end
+  outputs:
+  - result
+- id: '17544110151730'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754620296021'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754622942727'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+  - name: 分支5
+    condition: and
+    value: ''
+  - name: 分支6
+    condition: and
+    value: ''
+- id: '17546230718560'
+  type: api
+  label: 文库搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '1754624654705'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754624726617'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754625083596'
+  type: assemble
+  label: 文库搜索结果
+  origin_type: end
+  outputs:
+  - markdown
+- id: '17546252819640'
+  type: api
+  label: 学术搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '17546253244800'
+  type: api
+  label: 图片搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '17546253440350'
+  type: api
+  label: 视频搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '17546253491010'
+  type: api
+  label: 博客搜索
+  origin_type: http-request
+  url: https://metaso.cn/api/v1/search
+  method: POST
+- id: '17546268421970'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17546269080300'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754640497461'
+  type: assemble
+  label: 学术搜索结果
+  origin_type: end
+  outputs:
+  - markdown
+- id: '1754640516327'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754641206148'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754641782445'
+  type: assemble
+  label: 图片搜索结果
+  origin_type: end
+  outputs:
+  - markdown
+- id: '1754642078212'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754642999884'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754643102235'
+  type: api
+  label: 结果解析
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754643106088'
+  type: api
+  label: josn转md
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754644020839'
+  type: assemble
+  label: 视频搜索结果
+  origin_type: end
+  outputs:
+  - markdown
+- id: '1754646053648'
+  type: assemble
+  label: 博客搜索结果
+  origin_type: end
+  outputs:
+  - markdown
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1753787179392'
+  to: '17544110151730'
+  source_handle: source
+  target_handle: target
+- from: '17544110151730'
+  to: '1754620296021'
+  source_handle: source
+  target_handle: target
+- from: '1754620296021'
+  to: '1754393041670'
+  source_handle: source
+  target_handle: target
+- from: '1753787119287'
+  to: '1754622942727'
+  source_handle: source
+  target_handle: target
+- from: '1754622942727'
+  to: '1753787179392'
+  source_handle: 'true'
+  target_handle: target
+- from: '1754622942727'
+  to: '17546230718560'
+  source_handle: 0a92d901-7c99-47cf-8d24-5f4744106007
+  target_handle: target
+- from: '17546230718560'
+  to: '1754624654705'
+  source_handle: source
+  target_handle: target
+- from: '1754624654705'
+  to: '1754624726617'
+  source_handle: source
+  target_handle: target
+- from: '1754624726617'
+  to: '1754625083596'
+  source_handle: source
+  target_handle: target
+- from: '1754622942727'
+  to: '17546252819640'
+  source_handle: 36c2b74f-42bc-4ed5-a81c-367d01e549bc
+  target_handle: target
+- from: '1754622942727'
+  to: '17546253244800'
+  source_handle: e9882a46-cbeb-46e3-9d87-43468f71237e
+  target_handle: target
+- from: '1754622942727'
+  to: '17546253440350'
+  source_handle: 2a7803b0-61f3-4c62-b3ce-e5c56a695a6b
+  target_handle: target
+- from: '1754622942727'
+  to: '17546253491010'
+  source_handle: 15e66a86-77e4-4e57-a16d-aa6e9b40d571
+  target_handle: target
+- from: '1754622942727'
+  to: '1753787179392'
+  source_handle: 'false'
+  target_handle: target
+- from: '17546252819640'
+  to: '17546268421970'
+  source_handle: source
+  target_handle: target
+- from: '17546268421970'
+  to: '17546269080300'
+  source_handle: source
+  target_handle: target
+- from: '17546269080300'
+  to: '1754640497461'
+  source_handle: source
+  target_handle: target
+- from: '17546253244800'
+  to: '1754640516327'
+  source_handle: source
+  target_handle: target
+- from: '1754640516327'
+  to: '1754641206148'
+  source_handle: source
+  target_handle: target
+- from: '1754641206148'
+  to: '1754641782445'
+  source_handle: source
+  target_handle: target
+- from: '17546253440350'
+  to: '1754642078212'
+  source_handle: source
+  target_handle: target
+- from: '1754642078212'
+  to: '1754642999884'
+  source_handle: source
+  target_handle: target
+- from: '17546253491010'
+  to: '1754643102235'
+  source_handle: source
+  target_handle: target
+- from: '1754643102235'
+  to: '1754643106088'
+  source_handle: source
+  target_handle: target
+- from: '1754642999884'
+  to: '1754644020839'
+  source_handle: source
+  target_handle: target
+- from: '1754643106088'
+  to: '1754646053648'
+  source_handle: source
+  target_handle: target
+- from: '1754646053648'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:16'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：74-dify案例分享-解锁 AI 搜索新玩法：Dify 秘塔搜索工作流搭建教程与效果展示｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769634.99874
+updated_at: 1795771054.744947

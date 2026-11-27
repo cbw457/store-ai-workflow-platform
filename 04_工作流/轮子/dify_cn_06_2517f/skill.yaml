@@ -1,0 +1,44 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_06_2517f
+name: 标题党创作
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_06_2517f
+required_slots:
+- subject
+missing_slots_prompt: 还需要您提供：主题。您补上这些信息我就能继续。
+slots:
+- key: subject
+  label: 主题
+  type: text
+  required: true
+  prompt: 请提供主题
+- key: description
+  label: 其他描述
+  type: text
+  required: false
+  prompt: （可选）其他描述
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:25'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：标题党创作｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 6

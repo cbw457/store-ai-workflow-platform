@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.food_room_booking
+name: 包间预定确认&到店提醒
+version: 1.0.0
+desc: 包间预定确认与到店提醒
+scene: store_ops
+scene_name: 门店运营
+industries:
+- catering
+status: draft
+source_workflow: 04_工作流/轮子/food_room_booking
+required_slots:
+- guest_name
+- booking_date
+- booking_time
+- guest_count
+missing_slots_prompt: 还需要您提供：客人称呼、预定日期、预定时间、人数。您补上这些信息我就能继续。
+slots:
+- key: guest_name
+  label: 客人称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: booking_date
+  label: 预定日期
+  type: text
+  required: true
+  prompt: 哪天来？
+- key: booking_time
+  label: 预定时间
+  type: text
+  required: true
+  prompt: 几点？
+- key: guest_count
+  label: 人数
+  type: text
+  required: true
+  prompt: 几位客人？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：包间预定确认&到店提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 6

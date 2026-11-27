@@ -1,0 +1,77 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: ops_stock_alert
+name: 库存预警通知
+version: 1.0.0
+scene: store_ops
+industries:
+- all
+status: listed
+desc: 低库存预警与补货建议
+tags:
+- 库存
+- 预警
+slots:
+- key: items
+  label: 库存项目
+  type: text
+  required: true
+  prompt: 哪些商品库存低了？（含当前量与安全量）
+- key: threshold
+  label: 预警阈值
+  type: text
+  required: true
+  prompt: 低于多少需要预警？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - items
+  - threshold
+- id: l1
+  type: llm
+  label: 预警通知
+  prompt: '生成库存预警通知。
+
+    项目：{{items}}
+
+    阈值：{{threshold}}
+
+    要求：按紧迫度排序，标明建议补货量，给出行动项。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 预警通知
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_artifact
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：库存预警通知｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+scope: public
+industry_tag: 通用
+created_at: 1795769682.3968432
+updated_at: 1795769682.4160128

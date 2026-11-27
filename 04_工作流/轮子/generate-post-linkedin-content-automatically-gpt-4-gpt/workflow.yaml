@@ -1,0 +1,179 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: generate-post-linkedin-content-automatically-gpt-4-gpt
+name: generate-post-linkedin-content-automatically-gpt-4-gpt
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：generate-post-linkedin-content-automatically-with-gpt-4-gpt-image-1
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: on_form_submission
+  type: collect
+  label: On form submission
+  origin_type: n8n-nodes-base.formTrigger
+  origin_name: On form submission
+  type_version: 2.2
+  slots:
+  - input
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: ai_agent_content_generator
+  type: llm
+  label: AI Agent Content Generator
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent Content Generator
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Agent Content Generator（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: ai_agent_prompt_image_generator
+  type: llm
+  label: Ai Agent Prompt Image generator
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Ai Agent Prompt Image generator
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：Ai Agent Prompt Image generator（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: send_a_message
+  type: api
+  label: Send a message
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Send a message
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: upload_file
+  type: api
+  label: Upload file
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Upload file
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: create_a_post
+  type: api
+  label: Create a post
+  origin_type: n8n-nodes-base.linkedIn
+  origin_name: Create a post
+  type_version: 1
+  url: n8n://linkedin
+  method: POST
+- id: download_file
+  type: api
+  label: Download file
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Download file
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: image-1
+  type: llm
+  label: Image-1
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Image-1
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：Image-1（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: research_sources
+  type: api
+  label: Research Sources
+  origin_type: '@n8n/n8n-nodes-langchain.toolThink'
+  origin_name: Research Sources
+  type_version: 1.1
+  url: n8n://toolthink
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: image-1
+  to: upload_file
+  source_handle: main
+- from: upload_file
+  to: send_a_message
+  source_handle: main
+- from: download_file
+  to: create_a_post
+  source_handle: main
+- from: send_a_message
+  to: download_file
+  source_handle: main
+- from: research_sources
+  to: ai_agent_content_generator
+  source_handle: ai_tool
+- from: openai_chat_model
+  to: ai_agent_content_generator
+  source_handle: ai_languageModel
+- from: openai_chat_model
+  to: ai_agent_prompt_image_generator
+  source_handle: ai_languageModel
+- from: on_form_submission
+  to: ai_agent_content_generator
+  source_handle: main
+- from: ai_agent_content_generator
+  to: ai_agent_prompt_image_generator
+  source_handle: main
+- from: ai_agent_prompt_image_generator
+  to: image-1
+  source_handle: main
+- from: research_sources
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:33'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：generate-post-linkedin-content-automatically-gpt-4-gpt｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.8432121
+updated_at: 1795772186.872683

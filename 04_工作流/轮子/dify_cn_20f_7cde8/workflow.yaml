@@ -1,0 +1,164 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_7cde8
+name: 54-dify案例分享-海报封面生成工作流-Wanx 文生图
+version: 1.0.0
+desc: 社区导入：dsl
+scene: media
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: type
+  label: 海报风格
+  type: select
+  required: true
+  prompt: 请提供海报风格
+  options:
+  - 赛博科技风
+  - 治愈温暖风格
+  - 软萌可爱风
+nodes:
+- id: '1747906738209'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - type
+- id: '1747920429630'
+  type: assemble
+  label: 回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1747921778519'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1747923486587'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+- id: '1747923852098'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1747923889718'
+  type: assemble
+  label: 模板转换 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1747923900094'
+  type: assemble
+  label: 模板转换 3
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1747923939365'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1747923989290'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1747921778519'
+  to: '1747920429630'
+  source_handle: source
+  target_handle: target
+- from: '1747906738209'
+  to: '1747923486587'
+  source_handle: source
+  target_handle: target
+- from: '1747923486587'
+  to: '1747923852098'
+  source_handle: 6bc86bd1-31c0-4c12-8cfb-207763c4d1c2
+  target_handle: target
+- from: '1747923486587'
+  to: '1747923889718'
+  source_handle: 221fd682-108e-4585-9c6d-31dfc2659be1
+  target_handle: target
+- from: '1747923486587'
+  to: '1747923900094'
+  source_handle: eec16a58-bc35-476a-b128-ec3c014d714f
+  target_handle: target
+- from: '1747923486587'
+  to: '1747923939365'
+  source_handle: 'false'
+  target_handle: target
+- from: '1747923852098'
+  to: '1747923989290'
+  source_handle: source
+  target_handle: target
+- from: '1747923889718'
+  to: '1747923989290'
+  source_handle: source
+  target_handle: target
+- from: '1747923900094'
+  to: '1747923989290'
+  source_handle: source
+  target_handle: target
+- from: '1747923989290'
+  to: '1747921778519'
+  source_handle: source
+  target_handle: target
+- from: '1747923989290'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:43'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：54-dify案例分享-海报封面生成工作流-Wanx 文生图｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.3424366
+updated_at: 1795771054.4322906

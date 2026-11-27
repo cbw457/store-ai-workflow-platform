@@ -1,0 +1,114 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_text_to_card_iteration
+name: dify_Text_to_Card_Iteration
+version: 1.0.0
+desc: 社区导入：dify_Text_to_Card_Iteration
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: author
+  label: 作者名字
+  type: text
+  required: true
+  prompt: 请提供作者名字
+  options: []
+- key: body_text
+  label: 文本内容
+  type: text
+  required: true
+  prompt: 请提供文本内容
+  options: []
+nodes:
+- id: '1721710272051'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - author
+  - body_text
+- id: '1721710297246'
+  type: api
+  label: HTTP Request
+  origin_type: http-request
+  url: https://api.imgrender.cn/open/v1/pics
+  method: POST
+- id: '1721710662921'
+  type: assemble
+  label: End
+  origin_type: end
+  outputs:
+  - image_url
+- id: '1721731659123'
+  type: assemble
+  label: Template
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1721731782529'
+  type: collect
+  label: Parameter Extractor
+  origin_type: parameter-extractor
+  slots:
+  - author
+  - body_text
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1721710272051'
+  to: '1721731659123'
+  source_handle: source
+  target_handle: target
+- from: '1721731659123'
+  to: '1721710297246'
+  source_handle: source
+  target_handle: target
+- from: '1721710297246'
+  to: '1721731782529'
+  source_handle: source
+  target_handle: target
+- from: '1721731782529'
+  to: '1721710662921'
+  source_handle: source
+  target_handle: target
+- from: '1721731782529'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/Text_to_Card_Iteration.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_Text_to_Card_Iteration.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_Text_to_Card_Iteration｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769685.2038891
+updated_at: 1795769685.2341506

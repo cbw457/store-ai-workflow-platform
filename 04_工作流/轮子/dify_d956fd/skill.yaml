@@ -1,0 +1,45 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_d956fd
+name: dify_春联生成器
+version: 1.0.0
+desc: 社区导入：dify_春联生成器
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: draft
+source_workflow: 04_工作流/轮子/dify_d956fd
+required_slots:
+- theme
+- count
+missing_slots_prompt: 还需要您提供：主题、上下联字数。您补上这些信息我就能继续。
+slots:
+- key: theme
+  label: 主题
+  type: text
+  required: true
+  prompt: 请提供主题
+- key: count
+  label: 上下联字数
+  type: select
+  required: true
+  prompt: 请提供上下联字数
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/春联生成器.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_春联生成器.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_春联生成器｜aircrushin/awesome-dify-workflow】
+cron: ''
+nodes: 7

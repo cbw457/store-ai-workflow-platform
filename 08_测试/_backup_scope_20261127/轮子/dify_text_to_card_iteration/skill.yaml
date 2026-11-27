@@ -1,0 +1,42 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_text_to_card_iteration
+name: dify_Text_to_Card_Iteration
+version: 1.0.0
+desc: 社区导入：dify_Text_to_Card_Iteration
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: draft
+source_workflow: 04_工作流/轮子/dify_text_to_card_iteration
+required_slots:
+- author
+- body_text
+missing_slots_prompt: 还需要您提供：作者名字、文本内容。您补上这些信息我就能继续。
+slots:
+- key: author
+  label: 作者名字
+  type: text
+  required: true
+  prompt: 请提供作者名字
+- key: body_text
+  label: 文本内容
+  type: text
+  required: true
+  prompt: 请提供文本内容
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/Text_to_Card_Iteration.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_Text_to_Card_Iteration.yml
+  url_kind: source
+output_provenance: 【来源：dify_Text_to_Card_Iteration｜aircrushin/awesome-dify-workflow】
+cron: ''
+nodes: 7

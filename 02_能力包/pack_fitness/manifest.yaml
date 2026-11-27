@@ -1,0 +1,17 @@
+id: pack.fitness
+name: 健身 / 瑜伽包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 团课容量与候补、课包核销与冻结、器械安全巡检、体测档案追踪
+icon: "🏋️"
+requires: feat.pack_fitness
+agents: []
+provides:
+  - fitness.class_booking
+  - fitness.session_pack
+  - fitness.equipment_check
+  - fitness.body_assessment
+depends: []
+min_platform: "1.0"
+homepage: ""

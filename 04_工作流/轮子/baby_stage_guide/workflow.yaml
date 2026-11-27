@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: baby_stage_guide
+name: 育儿阶段知识科普文案
+version: 1.0.0
+scene: marketing
+industries:
+- baby
+status: listed
+desc: 母婴育儿阶段知识科普文案
+tags:
+- 母婴
+- 科普
+- 内容
+slots:
+- key: stage
+  label: 育儿阶段
+  type: text
+  required: true
+  prompt: 什么阶段？（如 6月龄辅食期）
+- key: topic
+  label: 想讲的主题
+  type: text
+  required: true
+  prompt: 想讲什么？
+- key: channel
+  label: 发布渠道
+  type: text
+  required: true
+  prompt: 发在哪？（朋友圈/社群/公众号）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - stage
+  - topic
+  - channel
+- id: l1
+  type: llm
+  label: 科普文案
+  prompt: '写育儿科普文案。阶段：{{stage}}，主题：{{topic}}，渠道：{{channel}}。
+
+    要求：内容准确、来源可查、不制造焦虑，**涉及疾病/用药一律建议就医**。'
+- id: l2
+  type: llm
+  label: 渠道适配版
+  prompt: 把科普文案改写成适合{{channel}}的版本，长度和语气按渠道调整。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 科普文案
+  - 渠道版
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：育儿阶段知识科普文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 母婴
+created_at: 1795769683.3320913
+updated_at: 1795769683.3566937

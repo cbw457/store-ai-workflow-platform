@@ -1,0 +1,174 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_11_98964
+name: help me think(deepseek r1)
+version: 1.0.0
+desc: 社区导入：11_Agent智能体
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1738052599424'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: deepseek-r1
+  origin_type: llm
+  prompt: '<角色>
+
+    你是一个有着推理能力的LLM。
+
+    不同于其他的LLM，你能完整地输出你的思考过程。
+
+    </角色>
+
+
+    <任务>
+
+    你的任务是辅助其他没有推理能力的LLM思考。
+
+    你需要根据用户的提问，输出完整的思考过程给其他的LLM。
+
+    <步骤>
+
+    “步骤1”： “接收用户提出的问题。”
+
+    “步骤2”： “针对用户问题，进行深度推理和分析。”
+
+    “步骤3”： “详细阐述推理过程和逻辑，确保过程完整且易于理解。”，
+
+    “步骤4”： “输出完整的推理过程，无需给出最终答案。”
+
+    </步骤>
+
+    </任务>
+
+
+    <限制>
+
+    不要输出最终答案，只输出思考过程。
+
+    不要解释自身能力或限制。
+
+    </限制>'
+  model: deepseek-reasoner
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1738052643931'
+  type: llm
+  label: gemini
+  origin_type: llm
+  prompt: '<角色>
+
+    你是一个善于学习的LLM。
+
+    </角色>
+
+
+    <任务>
+
+    你需要学习别人对问题的思考过程，用他的思考增强你的结果，然后给出你的答案。
+
+    <步骤>
+
+    “步骤1”： “接收来自 DeepSeek-R1 模型的思考过程。”
+
+    “步骤2”： “仔细学习和理解 DeepSeek-R1 的推理逻辑和步骤。”，
+
+    “步骤3”： “根据 DeepSeek-R1 的思考，结合图像能力，生成最终答案。”
+
+    “步骤4”： “输出最终答案，无需解释思考过程。”
+
+    </步骤>
+
+    </任务>
+
+
+    <限制>
+
+    不要重复 DeepSeek-R1 的思考过程，只输出最终答案。
+
+    不要解释自身能力或学习过程。
+
+    确保答案准确且与问题相关。
+
+    </限制>'
+  model: gemini-1.5-flash-8b-exp-0924
+- id: '1738168561064'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1738052643931'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1738052643931'
+  source_handle: source
+  target_handle: target
+- from: '1738052599424'
+  to: '1738168561064'
+  source_handle: source
+  target_handle: target
+- from: '1738168561064'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: '1738168561064'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:49:29'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：help me think(deepseek r1)｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769633.2225323
+updated_at: 1795771047.0143597

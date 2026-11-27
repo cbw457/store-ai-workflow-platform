@@ -1,0 +1,170 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_apply_guardrails
+name: dify_apply_guardrails
+version: 1.0.0
+desc: 社区导入：dify_apply_guardrails
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: input_content
+  label: 用户输入内容
+  type: text
+  required: true
+  prompt: 请提供用户输入内容
+  options: []
+nodes:
+- id: '1721297270394'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input_content
+- id: '1721297313957'
+  type: api
+  label: 内容审查护栏
+  origin_type: tool
+  method: POST
+  tool: apply_guardrail
+  url: plugin://apply_guardrail
+- id: '1721297345739'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '{{#1721297270394.input_content#}}
+
+    下面是用户输入的内容 {{#1721297270394.input_content#}}。
+
+    请对用户输入的内容做出回应。
+
+    但是，请你在回复开始之前，先重复一遍用户输入的内容 {{#1721297270394.input_content#}}，然后再给出适当的回应。'
+  model: anthropic.claude-3-haiku-20240307-v1:0
+- id: '1721297407870'
+  type: api
+  label: 内容审查护栏
+  origin_type: tool
+  method: POST
+  tool: apply_guardrail
+  url: plugin://apply_guardrail
+- id: '1721310044683'
+  type: branch
+  label: 输入内容审查结果判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1721310126134'
+  type: assemble
+  label: 输入内容被阻拦
+  origin_type: end
+  outputs:
+  - text
+- id: '1721310274651'
+  type: branch
+  label: LLM 输出内容审查结果判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1721310317934'
+  type: assemble
+  label: 输出结果被阻拦
+  origin_type: end
+  outputs:
+  - text
+- id: '1721310395456'
+  type: assemble
+  label: 输出 LLM 回复
+  origin_type: end
+  outputs:
+  - text
+- id: '1722504803540'
+  type: branch
+  label: 条件分支 3
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1721297270394'
+  to: '1721297313957'
+  source_handle: source
+  target_handle: target
+- from: '1721297345739'
+  to: '1721297407870'
+  source_handle: source
+  target_handle: target
+- from: '1721297313957'
+  to: '1721310044683'
+  source_handle: source
+  target_handle: target
+- from: '1721310044683'
+  to: '1721310126134'
+  source_handle: 'true'
+  target_handle: target
+- from: '1721310044683'
+  to: '1721297345739'
+  source_handle: 'false'
+  target_handle: target
+- from: '1721310274651'
+  to: '1721310317934'
+  source_handle: 'true'
+  target_handle: target
+- from: '1721310274651'
+  to: '1721310395456'
+  source_handle: 'false'
+  target_handle: target
+- from: '1721297407870'
+  to: '1722504803540'
+  source_handle: source
+  target_handle: target
+- from: '1722504803540'
+  to: '1721310274651'
+  source_handle: 'true'
+  target_handle: target
+- from: '1722504803540'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/apply_guardrails.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_apply_guardrails.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_apply_guardrails｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769684.582863
+updated_at: 1795769684.6141255

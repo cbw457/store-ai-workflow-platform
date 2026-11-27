@@ -1,0 +1,186 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: gmail-auto-reply-generator-chatgpt
+name: gmail-auto-reply-generator-chatgpt
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：gmail-auto-reply-generator-with-chatgpt
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: trigger_on_new_email
+  type: collect
+  label: Trigger on New Email
+  origin_type: n8n-nodes-base.gmailTrigger
+  origin_name: Trigger on New Email
+  type_version: 1.3
+  slots:
+  - input
+- id: get_unread_email
+  type: api
+  label: Get Unread Email
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Get Unread Email
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: get_required_fields
+  type: assemble
+  label: Get Required Fields
+  origin_type: n8n-nodes-base.set
+  origin_name: Get Required Fields
+  type_version: 3.4
+  outputs:
+  - result
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 2.2
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $json.message }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: openai
+  type: llm
+  label: OpenAI
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-4o-mini'', ''cachedResultName'': ''gpt-4o-mini''}'
+- id: structured_output
+  type: assemble
+  label: Structured Output
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output
+  type_version: 1.3
+  outputs:
+  - result
+- id: can_ai_agent_respond
+  type: branch
+  label: Can AI Agent Respond?
+  origin_type: n8n-nodes-base.if
+  origin_name: Can AI Agent Respond?
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: create_a_draft
+  type: api
+  label: Create a draft
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Create a draft
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: label_email_as_action
+  type: api
+  label: Label Email As "Action"
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Label Email As "Action"
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: openai
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: ai_agent
+  to: can_ai_agent_respond
+  source_handle: main
+- from: create_a_draft
+  to: label_email_as_action
+  source_handle: main
+- from: get_unread_email
+  to: get_required_fields
+  source_handle: main
+- from: structured_output
+  to: ai_agent
+  source_handle: ai_outputParser
+- from: get_required_fields
+  to: ai_agent
+  source_handle: main
+- from: trigger_on_new_email
+  to: get_unread_email
+  source_handle: main
+- from: can_ai_agent_respond
+  to: create_a_draft
+  source_handle: main
+- from: label_email_as_action
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:22'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：gmail-auto-reply-generator-chatgpt｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.542649
+updated_at: 1795772199.2231545

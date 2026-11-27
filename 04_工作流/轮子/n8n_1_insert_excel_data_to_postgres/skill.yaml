@@ -1,0 +1,33 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.n8n_1_insert_excel_data_to_postgres
+name: n8n_1_Insert_Excel_data_to_Postgres
+version: 1.0.0
+desc: 社区导入：n8n_1_Insert_Excel_data_to_Postgres
+scene: document
+scene_name: 文档处理
+industries: []
+status: draft
+source_workflow: 04_工作流/轮子/n8n_1_insert_excel_data_to_postgres
+required_slots: []
+missing_slots_prompt: 还需要您提供：（无必填项）。您补上这些信息我就能继续。
+slots: []
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: zengfr/n8n-workflow-all-templates
+  url: https://github.com/zengfr/n8n-workflow-all-templates/search?q=1_Insert_Excel_data_to_Postgres.json&type=code
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: n8n_1_Insert_Excel_data_to_Postgres.json
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：n8n_1_Insert_Excel_data_to_Postgres｜zengfr/n8n-workflow-all-templates】
+cron: ''
+nodes: 5

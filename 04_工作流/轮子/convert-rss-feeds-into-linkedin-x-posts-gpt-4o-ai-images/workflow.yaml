@@ -1,0 +1,381 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: convert-rss-feeds-into-linkedin-x-posts-gpt-4o-ai-images
+name: convert-rss-feeds-into-linkedin-x-posts-gpt-4o-ai-images
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：convert-rss-feeds-into-linkedin-x-posts-with-gpt-4o-ai-images-approval
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: is_content_approved
+  type: branch
+  label: Is Content Approved?
+  origin_type: n8n-nodes-base.if
+  origin_name: Is Content Approved?
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: gmail_user_for_approval
+  type: api
+  label: Gmail User for Approval
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Gmail User for Approval
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: when_executed_by_another_workflow
+  type: collect
+  label: When Executed by Another Workflow
+  origin_type: n8n-nodes-base.executeWorkflowTrigger
+  origin_name: When Executed by Another Workflow
+  type_version: 1.1
+  slots:
+  - input
+- id: pollinations_ai1
+  type: api
+  label: pollinations.ai1
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: pollinations.ai1
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: gpt-4o-mini
+  type: llm
+  label: gpt-4o-mini
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: gpt-4o-mini
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：gpt-4o-mini（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: schema
+  type: assemble
+  label: Schema
+  origin_type: n8n-nodes-base.set
+  origin_name: Schema
+  type_version: 3.4
+  outputs:
+  - result
+- id: system_prompt
+  type: assemble
+  label: System Prompt
+  origin_type: n8n-nodes-base.set
+  origin_name: System Prompt
+  type_version: 3.4
+  outputs:
+  - result
+- id: parse_schema
+  type: api
+  label: Parse Schema
+  origin_type: n8n-nodes-base.code
+  origin_name: Parse Schema
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: parse_system_prompt
+  type: api
+  label: Parse System Prompt
+  origin_type: n8n-nodes-base.code
+  origin_name: Parse System Prompt
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: compose_prompt_schema
+  type: assemble
+  label: Compose Prompt & Schema
+  origin_type: n8n-nodes-base.set
+  origin_name: Compose Prompt & Schema
+  type_version: 3.4
+  outputs:
+  - result
+- id: social_media_content_creator
+  type: llm
+  label: Social Media Content Creator
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Social Media Content Creator
+  type_version: 1.7
+  prompt: '# 待补全提示词
+
+    # 来源节点：Social Media Content Creator（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: merge_prompts_and_schema
+  type: branch
+  label: Merge Prompts and Schema
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge Prompts and Schema
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: social_content
+  type: assemble
+  label: Social Content
+  origin_type: n8n-nodes-base.set
+  origin_name: Social Content
+  type_version: 3.4
+  outputs:
+  - result
+- id: serpapi
+  type: api
+  label: SerpAPI
+  origin_type: '@n8n/n8n-nodes-langchain.toolSerpApi'
+  origin_name: SerpAPI
+  type_version: 1
+  url: n8n://toolserpapi
+  method: POST
+- id: rss_feed_trigger
+  type: collect
+  label: RSS Feed Trigger
+  origin_type: n8n-nodes-base.rssFeedReadTrigger
+  origin_name: RSS Feed Trigger
+  type_version: 1
+  slots:
+  - input
+- id: generate_an_image
+  type: llm
+  label: Generate an image
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Generate an image
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：Generate an image（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: create_x_post
+  type: api
+  label: Create X Post
+  origin_type: n8n-nodes-base.executeWorkflow
+  origin_name: Create X Post
+  type_version: 1.2
+  url: n8n://executeworkflow
+  method: POST
+- id: create_linkedin_post
+  type: api
+  label: Create Linkedin Post
+  origin_type: n8n-nodes-base.executeWorkflow
+  origin_name: Create Linkedin Post
+  type_version: 1.2
+  url: n8n://executeworkflow
+  method: POST
+- id: create_a_post
+  type: api
+  label: Create a post
+  origin_type: n8n-nodes-base.linkedIn
+  origin_name: Create a post
+  type_version: 1
+  url: n8n://linkedin
+  method: POST
+- id: merge
+  type: branch
+  label: Merge
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: save_image_to_imgbb_com
+  type: api
+  label: Save Image to imgbb.com
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Save Image to imgbb.com
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: is_content_approved_1
+  type: branch
+  label: Is Content Approved?1
+  origin_type: n8n-nodes-base.if
+  origin_name: Is Content Approved?1
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: gmail_user_for_approval1
+  type: api
+  label: Gmail User for Approval1
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Gmail User for Approval1
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: merge2
+  type: branch
+  label: Merge2
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge2
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: save_image_to_imgbb_com1
+  type: api
+  label: Save Image to imgbb.com1
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Save Image to imgbb.com1
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: create_tweet
+  type: api
+  label: Create Tweet
+  origin_type: n8n-nodes-base.twitter
+  origin_name: Create Tweet
+  type_version: 2
+  url: n8n://twitter
+  method: POST
+- id: output
+  type: branch
+  label: output
+  origin_type: n8n-nodes-base.merge
+  origin_name: output
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: merge
+  to: create_a_post
+  source_handle: main
+- from: merge2
+  to: create_tweet
+  source_handle: main
+- from: schema
+  to: parse_schema
+  source_handle: main
+- from: serpapi
+  to: social_media_content_creator
+  source_handle: ai_tool
+- from: gpt-4o-mini
+  to: social_media_content_creator
+  source_handle: ai_languageModel
+- from: parse_schema
+  to: merge_prompts_and_schema
+  source_handle: main
+- from: create_x_post
+  to: save_image_to_imgbb_com1
+  source_handle: main
+- from: create_x_post
+  to: merge2
+  source_handle: main
+- from: system_prompt
+  to: parse_system_prompt
+  source_handle: main
+- from: social_content
+  to: output
+  source_handle: main
+- from: social_content
+  to: generate_an_image
+  source_handle: main
+- from: rss_feed_trigger
+  to: create_x_post
+  source_handle: main
+- from: rss_feed_trigger
+  to: create_linkedin_post
+  source_handle: main
+- from: generate_an_image
+  to: output
+  source_handle: main
+- from: parse_system_prompt
+  to: merge_prompts_and_schema
+  source_handle: main
+- from: create_linkedin_post
+  to: merge
+  source_handle: main
+- from: create_linkedin_post
+  to: save_image_to_imgbb_com
+  source_handle: main
+- from: is_content_approved
+  to: merge
+  source_handle: main
+- from: is_content_approved_1
+  to: merge2
+  source_handle: main
+- from: compose_prompt_schema
+  to: social_media_content_creator
+  source_handle: main
+- from: gmail_user_for_approval
+  to: is_content_approved
+  source_handle: main
+- from: save_image_to_imgbb_com
+  to: gmail_user_for_approval
+  source_handle: main
+- from: gmail_user_for_approval1
+  to: is_content_approved_1
+  source_handle: main
+- from: merge_prompts_and_schema
+  to: compose_prompt_schema
+  source_handle: main
+- from: save_image_to_imgbb_com1
+  to: gmail_user_for_approval1
+  source_handle: main
+- from: social_media_content_creator
+  to: social_content
+  source_handle: main
+- from: when_executed_by_another_workflow
+  to: merge_prompts_and_schema
+  source_handle: main
+- from: when_executed_by_another_workflow
+  to: schema
+  source_handle: main
+- from: when_executed_by_another_workflow
+  to: system_prompt
+  source_handle: main
+- from: output
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:20'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：convert-rss-feeds-into-linkedin-x-posts-gpt-4o-ai-images｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.4734323
+updated_at: 1795772186.5259922

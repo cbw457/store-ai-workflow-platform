@@ -1,0 +1,303 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_d4f34
+name: 自动回复邮件的AI客服
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: email
+  label: Your Email
+  type: text
+  required: true
+  prompt: 请提供Your Email
+  options: []
+- key: maxresults
+  label: Maximum Number of Email you want to retrieve
+  type: number
+  required: true
+  prompt: 请提供Maximum Number of Email you want to retrieve
+  options: []
+nodes:
+- id: '1716800588219'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - email
+  - maxresults
+- id: '1716806267180'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1716909112104'
+  type: api
+  label: 代码提取邮件ID
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1716909114582'
+  type: branch
+  label: 迭代
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1716946889408'
+  type: api
+  label: getMessage
+  origin_type: tool
+  method: POST
+  tool: getMessage
+  url: plugin://getMessage
+- id: '1716909122343'
+  type: api
+  label: 提取邮件 body
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1716909125498'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - Your Email
+
+    - Maximum Number of Email you want to retrieve
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1716913272656.text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-4o
+- id: '1716913272656'
+  type: llm
+  label: Base64解码器
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店信息处理助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - Your Email
+
+    - Maximum Number of Email you want to retrieve
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1716909122343.result#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-4o
+- id: '1716913435742'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1716946869294'
+  type: api
+  label: listMessages
+  origin_type: tool
+  method: POST
+  tool: listMessages
+  url: plugin://listMessages
+- id: '1716951159073'
+  type: llm
+  label: Base64 编码器
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店信息处理助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - Your Email
+
+    - Maximum Number of Email you want to retrieve
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1716951236700.output#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-4o
+- id: '1716951236700'
+  type: assemble
+  label: 回复邮件模板
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1716951357236'
+  type: api
+  label: 提取邮件其他信息
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1716952228079'
+  type: assemble
+  label: 模板转换：邮件 request body
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1716952912103'
+  type: api
+  label: createDraft
+  origin_type: tool
+  method: POST
+  tool: createDraft
+  url: plugin://createDraft
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1716909112104'
+  to: '1716909114582'
+  source_handle: source
+  target_handle: target
+- from: '1716913272656'
+  to: '1716909125498'
+  source_handle: source
+  target_handle: target
+- from: '1716909114582'
+  to: '1716913435742'
+  source_handle: source
+  target_handle: target
+- from: '1716913435742'
+  to: '1716806267180'
+  source_handle: source
+  target_handle: target
+- from: '1716800588219'
+  to: '1716946869294'
+  source_handle: source
+  target_handle: target
+- from: '1716946869294'
+  to: '1716909112104'
+  source_handle: source
+  target_handle: target
+- from: '1716946889408'
+  to: '1716909122343'
+  source_handle: source
+  target_handle: target
+- from: '1716909122343'
+  to: '1716951357236'
+  source_handle: source
+  target_handle: target
+- from: '1716951357236'
+  to: '1716913272656'
+  source_handle: source
+  target_handle: target
+- from: '1716909125498'
+  to: '1716951236700'
+  source_handle: source
+  target_handle: target
+- from: '1716951236700'
+  to: '1716951159073'
+  source_handle: source
+  target_handle: target
+- from: '1716951159073'
+  to: '1716952228079'
+  source_handle: source
+  target_handle: target
+- from: '1716952228079'
+  to: '1716952912103'
+  source_handle: source
+  target_handle: target
+- from: '1716952912103'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:23'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：自动回复邮件的AI客服｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769632.4087095
+updated_at: 1795771047.309532

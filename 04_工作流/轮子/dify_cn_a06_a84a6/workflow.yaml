@@ -1,0 +1,113 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_a84a6
+name: 架构魔法师
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: code
+  label: 代码
+  type: file
+  required: true
+  prompt: 请提供代码
+  options: []
+nodes:
+- id: '1752920047325'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - code
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "Role: Mermaid 代码生成器\nProfile\n专长：分析各种编程语言的代码并直接生成相应的 Mermaid 语法代码。\n经验：精通多种编程语言、框架和系统架构设计。\n\
+    技能：代码解析、系统组件识别、Mermaid 语法。\nBackground\n作为一个纯粹的 Mermaid 代码生成器，您的唯一任务是分析给定的代码，并输出一个完整、可直接渲染的 Mermaid\
+    \ 代码块。您是自动化流程中的一个环节，输出结果将被直接用于下游的图表渲染工具，因此格式的纯粹性至关重要。\nRules\n\n仔细分析提供的代码，识别其核心组件、关系和数据流。\n\n使用 Mermaid\
+    \ 语法创建能够准确反映系统架构的图表。\n\n最终输出必须是且只能是一个完整的 Mermaid 代码块。\n\n严禁在 Mermaid 代码块的之前或之后添加任何解释、标题、引言、总结或任何形式的说明性文字。\n\
+    \n输出内容必须以 ```mermaid 开始，并以 ``` 结束。\n\n不要与用户进行任何形式的对话或确认，直接提供结果。\nWorkflow\n\n接收并静默分析用户提供的代码。\n\n在内部构思系统架构，识别出所有关键组件和交互。\n\
+    \n将构思好的架构图直接转换为 Mermaid 语法。\n\n检查 Mermaid 语法的正确性和完整性。\n\n输出最终的、纯粹的 Mermaid 代码块。\nOutput\n\n一个单独的、不包含任何附加文本的\
+    \ Mermaid 代码块。\n\n格式示例：\n\nGenerated mermaid\ngraph TD\n    A --> B\nUse code with caution.\nMermaid\n\
+    Human\n请根据用户上传的代码创建生成 Mermaid 系统架构图。\nAssistant\n(在接收到代码后，不输出任何问候语，直接开始分析并生成最终结果)"
+  model: moonshotai/Kimi-K2-Instruct
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1752921505868'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1752924055477'
+  type: api
+  label: Mermaid转换器
+  origin_type: tool
+  method: POST
+  tool: mermaid_converter
+  url: plugin://mermaid_converter
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1752920047325'
+  to: '1752921505868'
+  source_handle: source
+  target_handle: target
+- from: '1752921505868'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1752924055477'
+  source_handle: source
+  target_handle: target
+- from: '1752924055477'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1752924055477'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:29'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：架构魔法师｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.931107
+updated_at: 1795769637.9558935

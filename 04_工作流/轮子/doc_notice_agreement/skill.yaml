@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.doc_notice_agreement
+name: 简易告知文书、预约协议生成
+version: 1.0.0
+desc: 简易告知文书与预约协议生成
+scene: document
+scene_name: 文档处理
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/doc_notice_agreement
+required_slots:
+- doc_type
+- parties
+- key_terms
+missing_slots_prompt: 还需要您提供：文书类型、双方信息、关键条款。您补上这些信息我就能继续。
+slots:
+- key: doc_type
+  label: 文书类型
+  type: text
+  required: true
+  prompt: 什么文书？（告知书/预约协议/温馨提示）
+- key: parties
+  label: 双方信息
+  type: text
+  required: true
+  prompt: 涉及哪些当事方/主体？
+- key: key_terms
+  label: 关键条款
+  type: text
+  required: true
+  prompt: 核心条款内容有哪些？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_lang_check
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：简易告知文书、预约协议生成｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+cron: ''
+nodes: 5

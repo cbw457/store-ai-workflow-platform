@@ -1,0 +1,49 @@
+{
+  "name": "门店数字员工 · 门店商家智能工具平台",
+  "short_name": "门店数字员工",
+  "description": "面向线下实体商家的工具编排智能体平台 —— 自然语言驱动的工具调度与工作流执行",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#c0392b",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/static/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/pwa-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "做事清单",
+      "short_name": "清单",
+      "url": "/?tab=today",
+      "description": "查看待启动 / 执行中 / 已完成 / 异常"
+    },
+    {
+      "name": "我的行业",
+      "short_name": "行业包",
+      "url": "/?tab=shop",
+      "description": "查看行业包与订阅"
+    }
+  ]
+}

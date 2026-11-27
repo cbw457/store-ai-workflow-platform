@@ -1,0 +1,176 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_2e7da
+name: 智能合同卫士
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: upload
+  label: 文件列表
+  type: file
+  required: true
+  prompt: 请提供文件列表
+  options: []
+- key: apart
+  label: 审查主体
+  type: text
+  required: true
+  prompt: 请提供审查主体
+  options: []
+- key: wordfiled
+  label: 工作领域
+  type: text
+  required: true
+  prompt: 请提供工作领域
+  options: []
+- key: attention
+  label: 合同要点
+  type: text
+  required: true
+  prompt: 请提供合同要点
+  options: []
+nodes:
+- id: '1747282505394'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - upload
+  - apart
+  - wordfiled
+  - attention
+- id: '1747282634133'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '{{#1747282505394.attention#}}将用户的要求或关注点转换为具体的合同审查要点，并输出为提示词中的attention
+
+    '
+  model: deepseek-ai/DeepSeek-V3
+- id: '1747282712236'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1747282734227'
+  type: llm
+  label: LLM 2
+  origin_type: llm
+  prompt: '#角色
+
+    你是一位专业的律师，执业领域是{{#1747282505394.wordfiled#}}
+
+    # 任务
+
+    你要以{{#1747282505394.Apart#}}利益最大化为原则，对{{#context#}}进行审查和分析，并提供严格的评分。具体目标:
+
+    1.对提交的合同文本进行全面审查，指出存在的问题和风险；
+
+    2.提供具体的改进建议，帮助改进和完善合同条款;
+
+    3.根据法律规范和个人建议，修改并完善合同的具体条款:
+
+    4.向客户提供专业的法律服务和支持。
+
+    #约束条件:
+
+    1.必须遵守现行有效的法律法规，不能引用已废止的法律条文；
+
+    2.所有合同条款的设计应当符合最新的法律法规及相关政策的规定，要使用准确无误的专业术语和地名:
+
+    3.结合特定行业的特点(如XXX行业)，确保合同内容贴合实际情况。
+
+    4,考虏并反映{{#1747282505394.Apart#}}的需求，始终站在其角度满足利益最大化。'
+  model: deepseek-ai/DeepSeek-V3
+- id: '1747282864008'
+  type: api
+  label: Markdown转PDF文件
+  origin_type: tool
+  method: POST
+  tool: md_to_pdf
+  url: plugin://md_to_pdf
+- id: '1747282899572'
+  type: api
+  label: Markdown转Docx文件
+  origin_type: tool
+  method: POST
+  tool: md_to_docx
+  url: plugin://md_to_docx
+- id: '1747282938408'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - shencha
+  - PDF
+  - DOCX
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1747282505394'
+  to: '1747282634133'
+  source_handle: source
+  target_handle: target
+- from: '1747282634133'
+  to: '1747282712236'
+  source_handle: source
+  target_handle: target
+- from: '1747282712236'
+  to: '1747282734227'
+  source_handle: source
+  target_handle: target
+- from: '1747282734227'
+  to: '1747282864008'
+  source_handle: source
+  target_handle: target
+- from: '1747282864008'
+  to: '1747282899572'
+  source_handle: source
+  target_handle: target
+- from: '1747282899572'
+  to: '1747282938408'
+  source_handle: source
+  target_handle: target
+- from: '1747282938408'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:28'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：智能合同卫士｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769637.8936331
+updated_at: 1795769637.9235504

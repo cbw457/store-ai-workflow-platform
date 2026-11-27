@@ -1,0 +1,37 @@
+id: demo
+name: 演示智能体（验证零改动）
+version: 1
+category: demo
+desc: 这个智能体只是用来证明「加智能体不用改平台代码」——它只有两步，全用现成能力
+
+# ⛔ 这个 YAML 是**新文件**，平台代码一行没改
+#    → 证明机制：新建文件夹 + 写 YAML → 重启/重载 → 自动被注册表发现
+
+inputs:
+  - product
+
+pipeline:
+  - id: facts
+    title: 事实底座
+    capability: copywriting.build_facts
+    inputs: [product, price, brand]
+    outputs: [facts]
+
+  - id: copy
+    title: 文案变体
+    capability: copywriting.variant_copy
+    inputs: [facts, variant_count]
+    outputs: [copy_variants, copy_best]
+
+gates:
+  - ad_law_9
+  - ad_law_13
+  - price_fake_strike
+
+human_confirm:
+  required: true
+  reason: 微信规范禁止批量机器生成内容
+
+outputs:
+  - copy_variants
+  - copy_best

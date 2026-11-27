@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>超级中控后台 · 可控数字员工</title>
+<link rel="stylesheet" href="/mc.css">
+<!-- ⭐ 轮子资产后台样式（阶段二）-->
+<link rel="stylesheet" href="/mc_workflow.css">
+</head>
+<body>
+
+<!-- ══════════ 登录 ══════════ -->
+<div id="loginGate" class="login-gate">
+  <div class="login-box">
+    <div class="login-brand">
+      <span class="mc-logo">◈</span>
+      <div>
+        <h1>超级中控后台</h1>
+        <p>可控数字员工 · 平台运营端</p>
+      </div>
+    </div>
+    <p class="login-note">
+      ⛔ 仅平台运营/产品负责人可进入。私有化客户不部署此后台。
+    </p>
+    <label class="mc-field">
+      <span>平台方授权码</span>
+      <input type="password" id="mcKey" placeholder="请输入平台方授权码"
+             autocomplete="off">
+    </label>
+    <button class="mc-btn primary" id="btnMcLogin">进入后台</button>
+    <p class="login-msg" id="loginMsg"></p>
+  </div>
+</div>
+
+<!-- ══════════ 后台主体 ══════════ -->
+<div id="mcApp" class="mc-app hidden">
+
+  <!-- 顶栏 -->
+  <header class="mc-top">
+    <div class="mc-brand">
+      <span class="mc-logo">◈</span>
+      <strong>超级中控后台</strong>
+      <span class="mc-tag">平台运营端</span>
+    </div>
+    <div class="mc-top-right">
+      <span class="mc-clock" id="mcClock"></span>
+      <button class="mc-btn ghost sm" id="btnMcRefresh">刷新</button>
+      <button class="mc-btn ghost sm" id="btnMcLogout">退出</button>
+    </div>
+  </header>
+
+  <!-- 侧栏 -->
+  <nav class="mc-side">
+    <button class="mc-nav active" data-v="overview">📊 全局总览</button>
+    <button class="mc-nav" data-v="tenants">🏪 租户/商家</button>
+    <button class="mc-nav" data-v="runs">🔍 工作流链路</button>
+    <button class="mc-nav" data-v="demands">📥 待开发需求</button>
+    <!-- ⭐ 轮子资产后台（2026-11-26 阶段二 · 管理员专属）-->
+    <button class="mc-nav" data-v="wheels">⚙️ 轮子市场</button>
+    <button class="mc-nav" data-v="wfcanvas">🧩 编排画布</button>
+    <button class="mc-nav" data-v="wfdemands">🧾 轮子需求</button>
+    <button class="mc-nav" data-v="subs">💳 订阅与试用</button>
+    <button class="mc-nav" data-v="invites">🎟️ 邀请码管控</button>
+    <button class="mc-nav" data-v="versions">🔄 版本交付</button>
+    <button class="mc-nav" data-v="report">📈 报表与洞察</button>
+    <button class="mc-nav" data-v="audit">🛡️ 操作审计</button>
+  </nav>
+
+  <!-- 主区 -->
+  <main class="mc-main" id="mcMain">
+    <div class="mc-loading">读取中…</div>
+  </main>
+
+</div>
+
+<!-- ⭐ 轮子资产后台（阶段二）—— 必须先于 mc.js 加载（mc.js 的视图函数会引用 WF_SCENES / WF_NODE_TYPES 等常量）-->
+<script src="/mc_workflow.js"></script>
+<script src="/mc.js"></script>
+</body>
+</html>

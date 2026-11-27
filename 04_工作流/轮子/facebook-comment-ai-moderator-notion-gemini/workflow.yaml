@@ -1,0 +1,207 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: facebook-comment-ai-moderator-notion-gemini
+name: facebook-comment-ai-moderator-notion-gemini
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：facebook-comment-ai-moderator-with-notion-gemini
+tags:
+- 社区导入
+- n8n导入
+slots: []
+nodes:
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 2.1
+  prompt: "# 角色\n你是门店在线客服，负责完成商家交代的这件事。\n# 要求\n1. 先用商家给的信息，不编造事实\n2. 输出可以直接用的成品，不要写过程说明\n3. 结构清晰、长度适中\n\
+    # 上下文\n- {{ $('KB Arrange').item.json.knowledgeContext }}\n- {{ \n  $('Last Post Fetcher').first().json.data\n\
+    \    .sort((a, b) => new Date(b.created_time) - new Date(a.created_time))[0].message || \"\"\n}}\n\
+    # 合规红线\n· 不使用绝对化用语（「最」「第一」「国家级」等）\n· 不虚构销量、评价、案例\n· 需要留余地时用「通常」「大部分顾客反馈」\n· 不承诺效果、不做医疗/金融/法律结论"
+- id: ai_chat_model
+  type: llm
+  label: AI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: AI Chat Model
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Chat Model（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: schedule_trigger
+  type: cron
+  label: Schedule Trigger
+  origin_type: n8n-nodes-base.scheduleTrigger
+  origin_name: Schedule Trigger
+  type_version: 1.2
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: merge
+  type: branch
+  label: Merge
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: knowledge_base
+  type: api
+  label: Knowledge Base
+  origin_type: n8n-nodes-base.notion
+  origin_name: Knowledge Base
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: last_post_fetcher
+  type: api
+  label: Last Post Fetcher
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Last Post Fetcher
+  type_version: 4.2
+  url: =https://graph.facebook.com/v21.0/{{$json["data"][0].id}}/comments?access_token=[FACEBOOK_ACCESS_TOKEN]
+  method: POST
+- id: commentid_checker
+  type: api
+  label: CommentID Checker
+  origin_type: n8n-nodes-base.notion
+  origin_name: CommentID Checker
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: kb_arrange
+  type: api
+  label: KB Arrange
+  origin_type: n8n-nodes-base.code
+  origin_name: KB Arrange
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: new_comment_conditioner
+  type: branch
+  label: New Comment Conditioner
+  origin_type: n8n-nodes-base.if
+  origin_name: New Comment Conditioner
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: latest_comment
+  type: api
+  label: Latest Comment
+  origin_type: n8n-nodes-base.facebookGraphApi
+  origin_name: Latest Comment
+  type_version: 1
+  url: n8n://facebookgraphapi
+  method: POST
+- id: reply_writer
+  type: api
+  label: Reply Writer
+  origin_type: n8n-nodes-base.facebookGraphApi
+  origin_name: Reply Writer
+  type_version: 1
+  url: n8n://facebookgraphapi
+  method: POST
+- id: commentid_to_db
+  type: api
+  label: CommentID to DB
+  origin_type: n8n-nodes-base.notion
+  origin_name: CommentID to DB
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: posts_fetcher
+  type: api
+  label: Posts Fetcher
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Posts Fetcher
+  type_version: 4.2
+  url: '=https://graph.facebook.com/v21.0/[FACEBOOK_PAGE_ID]/posts?access_token=[FACEBOOK_ACCESS_TOKEN]
+
+    '
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: merge
+  to: kb_arrange
+  source_handle: main
+- from: ai_agent
+  to: reply_writer
+  source_handle: main
+- from: kb_arrange
+  to: new_comment_conditioner
+  source_handle: main
+- from: reply_writer
+  to: commentid_to_db
+  source_handle: main
+- from: ai_chat_model
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: posts_fetcher
+  to: last_post_fetcher
+  source_handle: main
+- from: knowledge_base
+  to: merge
+  source_handle: main
+- from: latest_comment
+  to: ai_agent
+  source_handle: main
+- from: schedule_trigger
+  to: posts_fetcher
+  source_handle: main
+- from: commentid_checker
+  to: merge
+  source_handle: main
+- from: last_post_fetcher
+  to: commentid_checker
+  source_handle: main
+- from: last_post_fetcher
+  to: knowledge_base
+  source_handle: main
+- from: new_comment_conditioner
+  to: latest_comment
+  source_handle: main
+- from: posts_fetcher
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:57'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：facebook-comment-ai-moderator-notion-gemini｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.6972005
+updated_at: 1795772198.5969377

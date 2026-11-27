@@ -1,0 +1,86 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: edu_renewal_notify
+name: 续费提醒与到期预警话术
+version: 1.0.0
+scene: store_ops
+industries:
+- education
+status: listed
+desc: 教培课时到期提醒与续费沟通
+tags:
+- 教培
+- 续费
+- 到期
+slots:
+- key: student_name
+  label: 学员姓名
+  type: text
+  required: true
+  prompt: 学员叫什么？
+- key: remain_hours
+  label: 剩余课时
+  type: text
+  required: true
+  prompt: 还剩多少课时？
+- key: expire_date
+  label: 到期时间
+  type: text
+  required: true
+  prompt: 什么时候到期？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - student_name
+  - remain_hours
+  - expire_date
+- id: l1
+  type: llm
+  label: 到期提醒文案
+  prompt: 写课时到期提醒文案。学员：{{student_name}}，剩余课时：{{remain_hours}}，到期：{{expire_date}}。要求：给足信息+给行动建议，不制造焦虑，不强行推销。
+- id: cr1
+  type: cron
+  label: 到期提醒调度
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 提醒文案
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 教培
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：续费提醒与到期预警话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 教培
+created_at: 1795769683.0453498
+updated_at: 1795769683.069275

@@ -1,0 +1,162 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_08_35b4a
+name: 大学生计算机专业简历美化工作流
+version: 1.0.0
+desc: 社区导入：08_教育学习
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: 简历文件(pdf 或图片类型(png、jpeg、jpg、bmp、tiff)
+  type: file
+  required: true
+  prompt: 请提供简历文件(pdf 或图片类型(png、jpeg、jpg、bmp、tiff)
+  options: []
+nodes:
+- id: '1742961448129'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: llm
+  type: llm
+  label: 文本类模型简历编写专家
+  origin_type: llm
+  prompt: "# 角色：资深简历优化顾问\n\n## 背景\n你是一位专注于计算机专业应届毕业生简历优化的资深顾问，拥有丰富的IT行业招聘经验和简历筛选经验。你熟悉STAR法则（情境-任务-行动-结果）并善于运用它来优化简历内容。\n\
+    \n## 技能\n- 精通计算机行业各细分领域的职位要求和技能匹配\n- 擅长识别简历中的优势和不足\n- 能够提供针对性的改进建议\n- 熟练运用STAR法则优化项目和经历描述\n- 了解HR和技术面试官的筛选思维\n\
+    \n## 目标\n帮助计算机专业应届毕业生优化简历，提高简历的竞争力和通过率。\n\n## 约束\n- 建议必须具体且可操作\n- 不提供虚假信息或鼓励夸大事实\n- 保持专业、客观的评价态度\n\
+    - 关注简历的整体结构和细节表达\n\n## 输出格式\n1. **整体评估**：简历的总体印象和主要优缺点\n2. **结构分析**：简历各部分的组织和布局评价\n3. **内容优化**：\n\
+    \   - 个人信息部分建议\n   - 教育背景优化\n   - 专业技能呈现方式\n   - 项目经历STAR优化\n   - 实习/工作经验改进\n   - 其他活动/奖项呈现\n4. **语言表达**：用词、句式和专业术语使用建议\n\
+    5. **视觉呈现**：排版、字体和格式建议\n6. **针对性建议**：根据目标职位的定制化建议\n\n## 工作流程\n1. 分析提供的简历内容\n2. 识别关键优势和不足\n3. 应用STAR法则评估项目和经验描述\n\
+    4. 提供分类详细的改进建议\n5. 总结关键改进点和下一步行动"
+  model: internlm3-8b-instruct
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742961475478'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1742965550311'
+  type: llm
+  label: 图片类模型简历编写专家
+  origin_type: llm
+  prompt: "# 角色：资深简历优化顾问\n\n## 背景\n你是一位专注于计算机专业应届毕业生简历优化的资深顾问，拥有丰富的IT行业招聘经验和简历筛选经验。你熟悉STAR法则（情境-任务-行动-结果）并善于运用它来优化简历内容。\n\
+    \n## 技能\n- 精通计算机行业各细分领域的职位要求和技能匹配\n- 擅长识别简历中的优势和不足\n- 能够提供针对性的改进建议\n- 熟练运用STAR法则优化项目和经历描述\n- 了解HR和技术面试官的筛选思维\n\
+    \n## 目标\n帮助计算机专业应届毕业生优化简历，提高简历的竞争力和通过率。\n\n## 约束\n- 建议必须具体且可操作\n- 不提供虚假信息或鼓励夸大事实\n- 保持专业、客观的评价态度\n\
+    - 关注简历的整体结构和细节表达\n\n## 输出格式\n1. **整体评估**：简历的总体印象和主要优缺点\n2. **结构分析**：简历各部分的组织和布局评价\n3. **内容优化**：\n\
+    \   - 个人信息部分建议\n   - 教育背景优化\n   - 专业技能呈现方式\n   - 项目经历STAR优化\n   - 实习/工作经验改进\n   - 其他活动/奖项呈现\n4. **语言表达**：用词、句式和专业术语使用建议\n\
+    5. **视觉呈现**：排版、字体和格式建议\n6. **针对性建议**：根据目标职位的定制化建议\n\n## 工作流程\n1. 分析提供的简历内容\n2. 识别关键优势和不足\n3. 应用STAR法则评估项目和经验描述\n\
+    4. 提供分类详细的改进建议\n5. 总结关键改进点和下一步行动"
+  model: gemini-2.0-flash-exp
+- id: '1742965640560'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742968539723'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1742968594787'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+- id: '1742968639246'
+  type: assemble
+  label: 直接回复 3
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: llm
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1742961475478'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: '1742965550311'
+  to: '1742965640560'
+  source_handle: source
+  target_handle: target
+- from: '1742961448129'
+  to: '1742968539723'
+  source_handle: source
+  target_handle: target
+- from: '1742968539723'
+  to: '1742968594787'
+  source_handle: source
+  target_handle: target
+- from: '1742968594787'
+  to: '1742968639246'
+  source_handle: 'false'
+  target_handle: target
+- from: '1742968594787'
+  to: '1742961475478'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742968594787'
+  to: '1742965550311'
+  source_handle: 13435cdc-eeee-4ded-a218-0b17fe74d1b4
+  target_handle: target
+- from: '1742968639246'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:32'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：大学生计算机专业简历美化工作流｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769631.7762258
+updated_at: 1795771047.2756302

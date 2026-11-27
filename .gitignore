@@ -1,0 +1,72 @@
+# ═══════════════════════════════════════════════════════════════
+#  可控数字员工｜门店商家智能工具平台 · .gitignore
+# ═══════════════════════════════════════════════════════════════
+
+# ── 构建产物（可由 打包.py / 制作安装包.py 重新生成）──
+_打包/
+_build/
+_build_inst/
+dist/
+build/
+*.exe
+*.pkg
+*.msi
+*.zip
+
+# ── 运行期数据库与快照（体积巨大，且含租户数据）──
+07_知识库/*.sqlite
+07_知识库/*.db
+07_知识库/_snapshots/
+07_知识库/generated/
+07_知识库/assets/
+07_知识库/输出/
+07_知识库/*.sqlite-*
+07_知识库/*.log
+*.log
+
+# ── 密钥与凭据（⛔ 绝不入库）──
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+07_知识库/*.key
+**/mission_control.key
+**/*secret*
+**/*credential*
+*_apikey*
+*_api_key*
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ── Node ──
+node_modules/
+package-lock.json.bak
+*.log
+
+# ── 编辑器 / 系统 ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ── 下载/采集工具的临时产物 ──
+08_测试/_samples/community_ext/b*.json
+08_测试/_samples/*/b*.json
+08_测试/_samples/*.json
+
+# ── 备份目录（保留说明文件，忽略大体积备份）──
+08_测试/_backup_branch_config/*.json
+08_测试/_backup_removed_scraper/*.json
+
+# ── 本地私有配置 ──
+*.local.json
+*.local.yaml

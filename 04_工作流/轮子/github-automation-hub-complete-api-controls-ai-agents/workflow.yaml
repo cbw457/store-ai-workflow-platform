@@ -1,0 +1,535 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: github-automation-hub-complete-api-controls-ai-agents
+name: github-automation-hub-complete-api-controls-ai-agents
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：github-automation-hub-complete-api-controls-for-ai-agents
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: create_file
+  type: api
+  label: Create File
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Create File
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: delete_file
+  type: api
+  label: Delete File
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Delete File
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: edit_file
+  type: api
+  label: Edit File
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Edit File
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_file
+  type: api
+  label: Get File
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get File
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: list_files
+  type: api
+  label: List Files
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: List Files
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: github_mcp_server
+  type: collect
+  label: Github MCP Server
+  origin_type: '@n8n/n8n-nodes-langchain.mcpTrigger'
+  origin_name: Github MCP Server
+  type_version: 1
+  slots:
+  - input
+- id: create_issue
+  type: api
+  label: Create Issue
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Create Issue
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: lock_issue_by_number
+  type: api
+  label: Lock Issue by number
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Lock Issue by number
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: edit_issue
+  type: api
+  label: Edit Issue
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Edit Issue
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: comment_on_existing_issue
+  type: api
+  label: Comment on Existing Issue
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Comment on Existing Issue
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: create_release
+  type: api
+  label: Create Release
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Create Release
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: delete_release
+  type: api
+  label: Delete Release
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Delete Release
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_release
+  type: api
+  label: Get Release
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Release
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_many_releases
+  type: api
+  label: Get Many Releases
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Many Releases
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: update_releases
+  type: api
+  label: Update Releases
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Update Releases
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_issue
+  type: api
+  label: Get Issue
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Issue
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_organization_s_repositories
+  type: api
+  label: Get Organization's Repositories
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Organization's Repositories
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_user_repos_by_url
+  type: api
+  label: Get User Repos by URL
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get User Repos by URL
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_user_repos_by_name
+  type: api
+  label: Get User Repos by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get User Repos by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: invite_user_to_organization
+  type: api
+  label: Invite User to Organization
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Invite User to Organization
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: update_pr_review
+  type: api
+  label: Update PR Review
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Update PR Review
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_all_reviews_by_pr_number
+  type: api
+  label: Get All Reviews by PR Number
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get All Reviews by PR Number
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: create_pr_review
+  type: api
+  label: Create PR Review
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Create PR Review
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_a_pr_review
+  type: api
+  label: Get a PR Review
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get a PR Review
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_repo
+  type: api
+  label: Get Repo
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Repo
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_workflow_by_id
+  type: api
+  label: Get Workflow by ID
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Workflow by ID
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_workflow_by_name
+  type: api
+  label: Get Workflow by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Workflow by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: list_workflows
+  type: api
+  label: List workflows
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: List workflows
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_usage_by_id
+  type: api
+  label: Get Usage by ID
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Usage by ID
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_usage_by_name
+  type: api
+  label: Get Usage by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Usage by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: enable_workflow_by_id
+  type: api
+  label: Enable Workflow by ID
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Enable Workflow by ID
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: enable_workflow_by_name
+  type: api
+  label: Enable Workflow by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Enable Workflow by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: disable_workflow_by_id
+  type: api
+  label: Disable Workflow by ID
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Disable Workflow by ID
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: disable_workflow_by_name
+  type: api
+  label: Disable Workflow by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Disable Workflow by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: dispatch_worthflow_by_id
+  type: api
+  label: Dispatch Worthflow by ID
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Dispatch Worthflow by ID
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: dispatch_worthflow_by_name
+  type: api
+  label: Dispatch Worthflow by Name
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Dispatch Worthflow by Name
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_issues
+  type: api
+  label: Get Issues
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Issues
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_license
+  type: api
+  label: Get License
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get License
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_profile
+  type: api
+  label: Get Profile
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Profile
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: get_pull_requests
+  type: api
+  label: Get Pull Requests
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: Get Pull Requests
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: list_popular_paths
+  type: api
+  label: List Popular Paths
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: List Popular Paths
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: list_referrers
+  type: api
+  label: List Referrers
+  origin_type: n8n-nodes-base.githubTool
+  origin_name: List Referrers
+  type_version: 1.1
+  url: n8n://githubtool
+  method: POST
+- id: custom_post_github_request
+  type: api
+  label: Custom POST Github Request
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Custom POST Github Request
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: custom_patch_github_request
+  type: api
+  label: Custom PATCH Github Request
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Custom PATCH Github Request
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: custom_get_github_request
+  type: api
+  label: Custom GET Github Request
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Custom GET Github Request
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: custom_put_github_request
+  type: api
+  label: Custom PUT Github Request
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Custom PUT Github Request
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: custom_delete_github_request
+  type: api
+  label: Custom DELETE Github Request
+  origin_type: n8n-nodes-base.httpRequestTool
+  origin_name: Custom DELETE Github Request
+  type_version: 4.2
+  url: n8n://httprequesttool
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: get_file
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: edit_file
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_issue
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: edit_issue
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: list_files
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: create_file
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: delete_file
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_release
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: create_issue
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: create_release
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: delete_release
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: list_workflows
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_usage_by_id
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_a_pr_review
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: update_releases
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: create_pr_review
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: update_pr_review
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_many_releases
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_usage_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_workflow_by_id
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_workflow_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: lock_issue_by_number
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: enable_workflow_by_id
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_user_repos_by_url
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: disable_workflow_by_id
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_user_repos_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: enable_workflow_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: disable_workflow_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: dispatch_worthflow_by_id
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: comment_on_existing_issue
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: dispatch_worthflow_by_name
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: invite_user_to_organization
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_all_reviews_by_pr_number
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: get_organization_s_repositories
+  to: github_mcp_server
+  source_handle: ai_tool
+- from: custom_delete_github_request
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:45'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：github-automation-hub-complete-api-controls-ai-agents｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.285682
+updated_at: 1795772187.3479981

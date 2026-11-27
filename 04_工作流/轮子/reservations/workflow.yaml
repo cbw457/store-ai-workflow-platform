@@ -1,0 +1,199 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: reservations
+name: reservations
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：reservations
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: httpmethod
+  label: httpMethod
+  type: text
+  required: true
+  prompt: 请提供httpMethod
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+- key: responsemode
+  label: responseMode
+  type: text
+  required: true
+  prompt: 请提供responseMode
+nodes:
+- id: in_-_whatsapp_webhook
+  type: collect
+  label: IN - WhatsApp Webhook
+  origin_type: n8n-nodes-base.webhook
+  origin_name: IN - WhatsApp Webhook
+  type_version: 2
+  slots:
+  - httpmethod
+  - path
+  - responsemode
+- id: map_-_parse_reply
+  type: api
+  label: MAP - Parse Reply
+  origin_type: n8n-nodes-base.code
+  origin_name: MAP - Parse Reply
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: if_-_is_message
+  type: branch
+  label: IF - Is Message
+  origin_type: n8n-nodes-base.if
+  origin_name: IF - Is Message
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: if_-_confirm
+  type: branch
+  label: IF - Confirm
+  origin_type: n8n-nodes-base.if
+  origin_name: IF - Confirm
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: if_-_cancel
+  type: branch
+  label: IF - Cancel
+  origin_type: n8n-nodes-base.if
+  origin_name: IF - Cancel
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: set_-_status_confirmed
+  type: assemble
+  label: SET - Status Confirmed
+  origin_type: n8n-nodes-base.set
+  origin_name: SET - Status Confirmed
+  type_version: 3.4
+  outputs:
+  - result
+- id: set_-_status_cancelled
+  type: assemble
+  label: SET - Status Cancelled
+  origin_type: n8n-nodes-base.set
+  origin_name: SET - Status Cancelled
+  type_version: 3.4
+  outputs:
+  - result
+- id: set_-_needs_review
+  type: assemble
+  label: SET - Needs Review
+  origin_type: n8n-nodes-base.set
+  origin_name: SET - Needs Review
+  type_version: 3.4
+  outputs:
+  - result
+- id: db_-_find_reservation
+  type: api
+  label: DB - Find Reservation
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: DB - Find Reservation
+  type_version: 4.5
+  url: n8n://googlesheets
+  method: POST
+- id: db_-_update_reservation
+  type: api
+  label: DB - Update Reservation
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: DB - Update Reservation
+  type_version: 4.5
+  url: n8n://googlesheets
+  method: POST
+- id: out_-_ack_meta
+  type: api
+  label: OUT - Ack Meta
+  origin_type: n8n-nodes-base.respondToWebhook
+  origin_name: OUT - Ack Meta
+  type_version: 1.1
+  url: n8n://respondtowebhook
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: in_-_whatsapp_webhook
+  to: out_-_ack_meta
+  source_handle: main
+- from: in_-_whatsapp_webhook
+  to: map_-_parse_reply
+  source_handle: main
+- from: map_-_parse_reply
+  to: if_-_is_message
+  source_handle: main
+- from: if_-_is_message
+  to: if_-_confirm
+  source_handle: main
+- from: if_-_confirm
+  to: set_-_status_confirmed
+  source_handle: main
+- from: if_-_confirm
+  to: if_-_cancel
+  source_handle: main
+- from: if_-_cancel
+  to: set_-_status_cancelled
+  source_handle: main
+- from: if_-_cancel
+  to: set_-_needs_review
+  source_handle: main
+- from: set_-_status_confirmed
+  to: db_-_find_reservation
+  source_handle: main
+- from: set_-_status_cancelled
+  to: db_-_find_reservation
+  source_handle: main
+- from: set_-_needs_review
+  to: db_-_find_reservation
+  source_handle: main
+- from: db_-_find_reservation
+  to: db_-_update_reservation
+  source_handle: main
+- from: out_-_ack_meta
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: riccardomrad/n8n-hospitality-templates
+  url: https://github.com/riccardomrad/n8n-hospitality-templates
+  imported_at: '2026-11-27 16:53:49'
+  url_kind: source
+  note: 由 riccardomrad/n8n-hospitality-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：reservations｜riccardomrad/n8n-hospitality-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795769638.0634391
+updated_at: 1795769638.1008284

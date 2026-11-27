@@ -1,0 +1,114 @@
+# 生鲜团购社群助手（智能体卡）
+# ============================================================
+# ⛔ 这是**数据**，不是代码。加新智能体 = 复制这个文件夹改这里。
+# ⛔ 平台代码零改动。
+#
+# 流程（一条链路做透）：
+#   事实底座 → 文案变体 → 背景生成（可选） → 图层海报 → 合规预检
+#
+# ⚠️ 人工确认不可关闭：
+#   《微信外部链接内容管理规范》2.9 / 《个人账号使用规范》12.3
+#   禁止"批量或高频次发送的机器生成内容"；腾讯协议 7.3 AI 输出不免责。
+
+id: groupon
+name: 生鲜团购社群助手
+version: 1
+category: ecommerce
+desc: 从商品照片 + 价格出发，产出开团文案变体、图层海报、合规预检报告
+
+# 需要商家提供的输入
+inputs:
+  - photos
+  - product
+  - price
+
+# 步骤编排
+pipeline:
+  - id: facts
+    title: 事实底座组装
+    capability: copywriting.build_facts
+    # ⛔⛔⛔ **deadline / pickup / trust 必须传进来**（2026-11-24 实测踩到）
+    #    原来只传 [product, price, brand, notes]
+    #    → facts 里 deadline/pickup/trust 全是空
+    #    → poster 拿不到 → **海报 footer 只剩 CTA，截单时间/取货点/信任条全丢**
+    #    ⛔ 之前没发现，是因为测试直接把这些字段喂给了 poster 步骤
+    #       （绕过了 facts）→ 端到端真实路径从来没测到过这一段
+    inputs: [product, price, brand, notes, deadline, pickup, trust,
+             origin, grade, storage, after_sales]
+    outputs: [facts]
+
+  - id: copy
+    title: 文案变体生成
+    capability: copywriting.variant_copy
+    inputs: [facts, variant_count]
+    outputs: [copy_variants, copy_best, copy_facts]
+
+  - id: bg
+    title: 背景生成（可跳过）
+    capability: image_gen.background
+    optional: true          # ⛔ 没 API Key 也照跑，只是没有背景图
+    inputs: [photos, bg_style, product]
+    outputs: [bg_image, bg_meta]
+
+  - id: poster
+    title: 图层海报生成
+    capability: poster.layered_poster
+    inputs: [facts, photos, bg_image, copy_variants]
+    outputs: [poster, poster_checks]
+
+  - id: poster_text
+    title: 海报文字提取
+    capability: poster.extract_text
+    inputs: [facts, poster]
+    outputs: [poster_text]
+
+  - id: compliance
+    title: 合规预检
+    capability: compliance.preflight
+    inputs: [copy_variants, poster_text, facts]
+    outputs: [compliance_report]
+
+# 闸门（block = 拦下产物，warn = 只提示）
+gates:
+  - ad_law_9
+  - ad_law_9_single
+  - ad_law_13
+  - ad_law_28
+  - wx_12_3
+  - wx_12_3_pattern
+  - wx_8_2
+  - wx_2_4_5
+  - price_fake_strike
+  - ai_label
+  - wx_2_9
+gate_severity: block
+
+# 人工确认（平台铁律，不可关闭）
+human_confirm:
+  required: true
+  reason: 微信规范禁止批量机器生成内容；腾讯协议 7.3 AI 输出不免责
+
+# 沉淀：人工确认后写回知识库
+knowledge:
+  write_back:
+    - copy_variants
+    - compliance_report
+    - poster
+
+# 最终产出
+outputs:
+  - copy_variants
+  - copy_best
+  - poster
+  - compliance_report
+  # ⛔⛔⛔ **bg_image / bg_meta 必须声明**（2026-11-24 实测踩到）
+  #    orchestrator._collect_outputs 只返回 card.outputs 里列的字段
+  #    → 没列 = 被过滤掉 → 前端拿不到背景图，看板显示"没生图"
+  #    → 而实际后台**已经花了 4 秒调通了免费通道**（钱花了/时间花了，看不见）
+  #    ⛔ 这类"做了但看不见"的 bug 最伤信任
+  - bg_image
+  - bg_meta
+  # 步骤级中间产物（调试用）
+  - facts
+  - poster_checks
+  - poster_text

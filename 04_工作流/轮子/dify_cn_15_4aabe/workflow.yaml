@@ -1,0 +1,366 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_15_4aabe
+name: AI Personalities [EN_JP]_1.0
+version: 1.0.0
+desc: 社区导入：15_其他教程
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1735452919269'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: AI M.T.
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店内容翻译助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gemini-1.5-flash
+- id: answer
+  type: assemble
+  label: Answer
+  origin_type: answer
+  outputs:
+  - result
+- id: '1735453023769'
+  type: branch
+  label: mode query
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1735455937140'
+  type: collect
+  label: Save mode
+  origin_type: assigner
+  slots:
+  - input
+- id: '1735456160665'
+  type: branch
+  label: mode variable
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1735456188879'
+  type: assemble
+  label: Change mode
+  origin_type: answer
+  outputs:
+  - result
+- id: '17354568458810'
+  type: llm
+  label: AI Task
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gemini-1.5-flash
+- id: '1735457089015'
+  type: assemble
+  label: Collecting
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1735457136412'
+  type: llm
+  label: Free Chat
+  origin_type: llm
+  prompt: '# 待补全提示词
+
+    # 来源节点：Free Chat（llm）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: gemini-1.5-flash
+- id: '17354583388100'
+  type: llm
+  label: AI Chat
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gemini-1.5-flash
+- id: '1735530258467'
+  type: assemble
+  label: Error
+  origin_type: answer
+  outputs:
+  - result
+- id: '17355367357790'
+  type: llm
+  label: AI Code
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gemini-1.5-flash
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1735455937140'
+  to: '1735456188879'
+  source_handle: source
+  target_handle: target
+- from: '1735453023769'
+  to: '1735456160665'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735453023769'
+  to: '1735455937140'
+  source_handle: 'true'
+  target_handle: target
+- from: '1735453023769'
+  to: '1735455937140'
+  source_handle: 3f165743-864e-406e-88a1-7b103d28036a
+  target_handle: target
+- from: '1735457089015'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1735456160665'
+  to: '1735457136412'
+  source_handle: 'false'
+  target_handle: target
+- from: '1735457136412'
+  to: '1735457089015'
+  source_handle: source
+  target_handle: target
+- from: '1735456160665'
+  to: llm
+  source_handle: 26f0c74e-8f9a-4963-b2aa-c21ec15909fc
+  target_handle: target
+- from: '1735456160665'
+  to: '17354568458810'
+  source_handle: 'true'
+  target_handle: target
+- from: '17354568458810'
+  to: '1735457089015'
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1735457089015'
+  source_handle: source
+  target_handle: target
+- from: '1735456160665'
+  to: '17354583388100'
+  source_handle: 397a656b-7612-42ad-a4b3-7345f29c7c0b
+  target_handle: target
+- from: '17354583388100'
+  to: '1735457089015'
+  source_handle: source
+  target_handle: target
+- from: '1735453023769'
+  to: '1735455937140'
+  source_handle: 49cf0760-cf91-415e-a598-1e2efe58b372
+  target_handle: target
+- from: '1735457136412'
+  to: '1735530258467'
+  source_handle: fail-branch
+  target_handle: target
+- from: llm
+  to: '1735530258467'
+  source_handle: fail-branch
+  target_handle: target
+- from: '17354568458810'
+  to: '1735530258467'
+  source_handle: fail-branch
+  target_handle: target
+- from: '17354583388100'
+  to: '1735530258467'
+  source_handle: fail-branch
+  target_handle: target
+- from: '1735453023769'
+  to: '1735455937140'
+  source_handle: e442061d-02ee-4231-bdf0-1912f6830ed8
+  target_handle: target
+- from: '1735456160665'
+  to: '17355367357790'
+  source_handle: 51e836eb-c16f-4287-8487-533d24f2d801
+  target_handle: target
+- from: '17355367357790'
+  to: '1735457089015'
+  source_handle: source
+  target_handle: target
+- from: '17355367357790'
+  to: '1735530258467'
+  source_handle: fail-branch
+  target_handle: target
+- from: '1735452919269'
+  to: '1735453023769'
+  source_handle: source
+  target_handle: target
+- from: '17355367357790'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:50:25'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：AI Personalities [EN_JP]_1.0｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769633.9097912
+updated_at: 1795771054.9698148

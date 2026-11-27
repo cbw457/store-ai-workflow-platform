@@ -1,0 +1,51 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.automating-whatsapp-replies-go-high-level-redis-anthropic
+name: automating-whatsapp-replies-go-high-level-redis-anthropic
+version: 1.0.0
+desc: 社区导入：automating-whatsapp-replies-using-go-high-level-with-redis-and-anthropic
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: listed
+source_workflow: 04_工作流/轮子/automating-whatsapp-replies-go-high-level-redis-anthropic
+required_slots:
+- path
+- httpmethod
+- inputsource
+missing_slots_prompt: 还需要您提供：path、httpMethod、inputSource。您补上这些信息我就能继续。
+slots:
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+- key: httpmethod
+  label: httpMethod
+  type: text
+  required: true
+  prompt: 请提供httpMethod
+- key: inputsource
+  label: inputSource
+  type: text
+  required: true
+  prompt: 请提供inputSource
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:46'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：automating-whatsapp-replies-go-high-level-redis-anthropic｜ScraperNode/awesome-n8n-templates】
+cron: ''
+nodes: 26

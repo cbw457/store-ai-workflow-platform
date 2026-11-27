@@ -1,0 +1,49 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.retail_size_guide
+name: 规格尺码答疑话术
+version: 1.0.0
+desc: 规格尺码推荐与答疑话术
+scene: aftersale
+scene_name: 客诉回访
+industries:
+- retail
+status: draft
+source_workflow: 04_工作流/轮子/retail_size_guide
+required_slots:
+- product_type
+- size_chart
+- customer_info
+missing_slots_prompt: 还需要您提供：商品类型、尺码表、顾客信息。您补上这些信息我就能继续。
+slots:
+- key: product_type
+  label: 商品类型
+  type: text
+  required: true
+  prompt: 什么类型的商品？（服装/鞋/家居）
+- key: size_chart
+  label: 尺码表
+  type: text
+  required: true
+  prompt: 尺码数据（如 胸围/肩宽）
+- key: customer_info
+  label: 顾客信息
+  type: text
+  required: true
+  prompt: 顾客的身高体重/常穿尺码
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：规格尺码答疑话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

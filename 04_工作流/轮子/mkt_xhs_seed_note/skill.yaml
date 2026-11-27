@@ -1,0 +1,58 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.mkt_xhs_seed_note
+name: 小红书种草笔记生成+配图prompt链
+version: 1.0.0
+desc: 小红书笔记标题正文与配图一次生成
+scene: marketing
+scene_name: 营销获客
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/mkt_xhs_seed_note
+required_slots:
+- product
+- audience
+- pain_point
+- style
+missing_slots_prompt: 还需要您提供：产品名称、目标人群、用户痛点、笔记风格。您补上这些信息我就能继续。
+slots:
+- key: product
+  label: 产品名称
+  type: text
+  required: true
+  prompt: 想推什么产品？
+- key: audience
+  label: 目标人群
+  type: text
+  required: true
+  prompt: 主要卖给谁？（如 25-35 岁职场女性）
+- key: pain_point
+  label: 用户痛点
+  type: text
+  required: true
+  prompt: 她们最常抱怨的问题是什么？
+- key: style
+  label: 笔记风格
+  type: select
+  required: true
+  prompt: 想要什么调性？（真实测评 / 干货科普 / 探店vlog）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：小红书种草笔记生成+配图prompt链｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 6

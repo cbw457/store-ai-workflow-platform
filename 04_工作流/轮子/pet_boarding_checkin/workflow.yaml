@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: pet_boarding_checkin
+name: 宠物寄养入店交接单
+version: 1.0.0
+scene: store_ops
+industries:
+- pet
+status: listed
+desc: 宠物寄养入店交接与健康观察
+tags:
+- 宠物
+- 寄养
+- 交接
+slots:
+- key: pet_info
+  label: 宠物信息
+  type: text
+  required: true
+  prompt: 什么宠物？名字体重年龄？
+- key: feeding
+  label: 喂养要求
+  type: text
+  required: true
+  prompt: 平时怎么喂？喂多少？
+- key: health
+  label: 健康情况
+  type: text
+  required: true
+  prompt: 有什么病史/过敏/注意事项？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - pet_info
+  - feeding
+  - health
+- id: l1
+  type: llm
+  label: 交接单
+  prompt: '写宠物寄养入店交接单。宠物：{{pet_info}}，喂养：{{feeding}}，健康：{{health}}。
+
+    输出：基础信息表、喂养执行标准、健康观察要点、紧急联系流程。**健康项要写清「发现什么情况要立刻联系主人」**。'
+- id: l2
+  type: llm
+  label: 主人确认话术
+  prompt: 把交接单要点写成一段跟主人当面确认的话术。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 交接单
+  - 确认话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 宠物
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：宠物寄养入店交接单｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 宠物
+created_at: 1795769683.218903
+updated_at: 1795769683.2425451

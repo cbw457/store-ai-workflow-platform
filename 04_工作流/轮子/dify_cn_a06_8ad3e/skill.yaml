@@ -1,0 +1,54 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_a06_8ad3e
+name: 出题组卷
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_a06_8ad3e
+required_slots:
+- teachingplan
+missing_slots_prompt: 还需要您提供：月度教案内容。您补上这些信息我就能继续。
+slots:
+- key: teachingplan
+  label: 月度教案内容
+  type: file
+  required: true
+  prompt: 请提供月度教案内容
+- key: pdt
+  label: 判断题数量
+  type: text
+  required: false
+  prompt: （可选）判断题数量
+- key: tkt
+  label: 填空题数量
+  type: text
+  required: false
+  prompt: （可选）填空题数量
+- key: xzt
+  label: 选择题数量
+  type: text
+  required: false
+  prompt: （可选）选择题数量
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:12'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：出题组卷｜BannyLon/DifyAIA】
+cron: ''
+nodes: 16

@@ -1,0 +1,344 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: seo-faq-generator-websites-gpt-5-nano-google-sheets
+name: seo-faq-generator-websites-gpt-5-nano-google-sheets
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：seo-faq-generator-for-websites-using-gpt-5-nano-and-google-sheets
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: manual
+  type: collect
+  label: MANUAL
+  origin_type: n8n-nodes-base.manualTrigger
+  origin_name: MANUAL
+  type_version: 1
+  slots:
+  - input
+- id: selected
+  type: api
+  label: Selected
+  origin_type: n8n-nodes-base.code
+  origin_name: Selected
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: split_out
+  type: branch
+  label: Split Out
+  origin_type: n8n-nodes-base.splitOut
+  origin_name: Split Out
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: split_out1
+  type: branch
+  label: Split Out1
+  origin_type: n8n-nodes-base.splitOut
+  origin_name: Split Out1
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: meta_descr_and_title_gen
+  type: llm
+  label: meta descr and title gen
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: meta descr and title gen
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：meta descr and title gen（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: options
+  type: assemble
+  label: OPTIONS
+  origin_type: n8n-nodes-base.set
+  origin_name: OPTIONS
+  type_version: 3.4
+  outputs:
+  - result
+- id: append_row_in_db
+  type: api
+  label: Append row in db
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Append row in db
+  type_version: 4.7
+  url: n8n://googlesheets
+  method: POST
+- id: add_items_db
+  type: branch
+  label: Add items DB
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Add items DB
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: clear
+  type: api
+  label: Clear
+  origin_type: n8n-nodes-base.code
+  origin_name: Clear
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: xml
+  type: api
+  label: XML
+  origin_type: n8n-nodes-base.xml
+  origin_name: XML
+  type_version: 1
+  url: n8n://xml
+  method: POST
+- id: maping_sitemap2
+  type: api
+  label: Maping Sitemap2
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Maping Sitemap2
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: sitemap_error3
+  type: assemble
+  label: Sitemap Error3
+  origin_type: n8n-nodes-base.stopAndError
+  origin_name: Sitemap Error3
+  type_version: 1
+  outputs:
+  - result
+- id: method
+  type: branch
+  label: Method
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Method
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: loop_page
+  type: branch
+  label: Loop page
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Loop page
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: http_req_page
+  type: api
+  label: HTTP Req page
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: HTTP Req page
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: limit
+  type: assemble
+  label: Limit
+  origin_type: n8n-nodes-base.limit
+  origin_name: Limit
+  type_version: 1
+  outputs:
+  - result
+- id: send_a_message
+  type: api
+  label: Send a message
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Send a message
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: text_email
+  type: llm
+  label: Text email
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Text email
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：Text email（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: stop_and_error
+  type: assemble
+  label: Stop and Error
+  origin_type: n8n-nodes-base.stopAndError
+  origin_name: Stop and Error
+  type_version: 1
+  outputs:
+  - result
+- id: schedule_trigger
+  type: cron
+  label: Schedule Trigger
+  origin_type: n8n-nodes-base.scheduleTrigger
+  origin_name: Schedule Trigger
+  type_version: 1.2
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: stop_and_error1
+  type: assemble
+  label: Stop and Error1
+  origin_type: n8n-nodes-base.stopAndError
+  origin_name: Stop and Error1
+  type_version: 1
+  outputs:
+  - result
+- id: faq_results
+  type: api
+  label: FAQ Results
+  origin_type: n8n-nodes-base.code
+  origin_name: FAQ Results
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: error_insert_row
+  type: assemble
+  label: Error insert row
+  origin_type: n8n-nodes-base.stopAndError
+  origin_name: Error insert row
+  type_version: 1
+  outputs:
+  - result
+- id: ua_rotativo
+  type: api
+  label: UA Rotativo
+  origin_type: n8n-nodes-base.code
+  origin_name: UA Rotativo
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: xml
+  to: split_out1
+  source_handle: main
+- from: clear
+  to: meta_descr_and_title_gen
+  source_handle: main
+- from: limit
+  to: loop_page
+  source_handle: main
+- from: manual
+  to: ua_rotativo
+  source_handle: main
+- from: method
+  to: faq_results
+  source_handle: main
+- from: method
+  to: maping_sitemap2
+  source_handle: main
+- from: options
+  to: selected
+  source_handle: main
+- from: selected
+  to: split_out
+  source_handle: main
+- from: loop_page
+  to: method
+  source_handle: main
+- from: loop_page
+  to: http_req_page
+  source_handle: main
+- from: split_out
+  to: method
+  source_handle: main
+- from: split_out1
+  to: limit
+  source_handle: main
+- from: text_email
+  to: send_a_message
+  source_handle: main
+- from: faq_results
+  to: add_items_db
+  source_handle: main
+- from: ua_rotativo
+  to: options
+  source_handle: main
+- from: add_items_db
+  to: text_email
+  source_handle: main
+- from: add_items_db
+  to: append_row_in_db
+  source_handle: main
+- from: http_req_page
+  to: clear
+  source_handle: main
+- from: http_req_page
+  to: stop_and_error1
+  source_handle: main
+- from: maping_sitemap2
+  to: xml
+  source_handle: main
+- from: maping_sitemap2
+  to: sitemap_error3
+  source_handle: main
+- from: append_row_in_db
+  to: add_items_db
+  source_handle: main
+- from: append_row_in_db
+  to: error_insert_row
+  source_handle: main
+- from: schedule_trigger
+  to: ua_rotativo
+  source_handle: main
+- from: meta_descr_and_title_gen
+  to: loop_page
+  source_handle: main
+- from: meta_descr_and_title_gen
+  to: stop_and_error
+  source_handle: main
+- from: ua_rotativo
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:39'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：seo-faq-generator-websites-gpt-5-nano-google-sheets｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.037885
+updated_at: 1795772187.0816453

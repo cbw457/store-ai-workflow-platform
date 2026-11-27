@@ -1,0 +1,109 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_a9153
+name: 文生视频
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: media
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1749299020944'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '适当扩充用户输入的文本，生成更加丰富的视频描述。字数不用太多。写的时候注意排除敏感内容。例如血腥元素。
+
+    这是用户输入的文本:{{#sys.query#}}'
+  model: qwen3:latest
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1749299057379'
+  type: api
+  label: Text to Video
+  origin_type: tool
+  method: POST
+  tool: text2video
+  url: plugin://text2video
+- id: '1749299674463'
+  type: llm
+  label: LLM 2
+  origin_type: llm
+  prompt: '仅提取内容中的视频链接，然后变成 markdown 格式。
+
+    这是你看到的内容：{{#1749299057379.text#}}'
+  model: Qwen/QVQ-72B-Preview
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1749299020944'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1749299057379'
+  source_handle: source
+  target_handle: target
+- from: '1749299057379'
+  to: '1749299674463'
+  source_handle: source
+  target_handle: target
+- from: '1749299674463'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1749299674463'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:22'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：文生视频｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.6896663
+updated_at: 1795769637.7129617

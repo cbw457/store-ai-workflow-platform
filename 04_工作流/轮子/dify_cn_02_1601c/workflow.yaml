@@ -1,0 +1,127 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_02_1601c
+name: 即梦AI绘画-飞书表格+企业微信
+version: 1.0.0
+desc: 社区导入：02_图像绘画多模态
+scene: document
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: prompt
+  label: 提示词
+  type: text
+  required: true
+  prompt: 请提供提示词
+  options: []
+nodes:
+- id: '1738645729564'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - prompt
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1738645745761'
+  type: api
+  label: HTTP 请求
+  origin_type: http-request
+  url: https://jimeng.duckcloud.fun/v1/images/generations
+  method: POST
+- id: '1738646610237'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1739418278701'
+  type: api
+  label: 处理即梦AI图片
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1739418327443'
+  type: api
+  label: 新增多行至工作表最后
+  origin_type: tool
+  method: POST
+  tool: add_rows
+  url: plugin://add_rows
+- id: '1741270857596'
+  type: api
+  label: 发送群消息
+  origin_type: tool
+  method: POST
+  tool: wecom_group_bot
+  url: plugin://wecom_group_bot
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1738645729564'
+  to: '1738645745761'
+  source_handle: source
+  target_handle: target
+- from: '1738645745761'
+  to: '1738646610237'
+  source_handle: source
+  target_handle: target
+- from: '1738646610237'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1739418278701'
+  to: '1739418327443'
+  source_handle: source
+  target_handle: target
+- from: '1738645745761'
+  to: '1739418278701'
+  source_handle: source
+  target_handle: target
+- from: '1738646610237'
+  to: '1741270857596'
+  source_handle: source
+  target_handle: target
+- from: '1741270857596'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:41:29'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：即梦AI绘画-飞书表格+企业微信｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769015.8544147
+updated_at: 1795769773.6347718

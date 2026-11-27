@@ -1,0 +1,85 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: beauty_nail_seed_talk
+name: 美甲美睫项目种草话术
+version: 1.0.0
+scene: marketing
+industries:
+- beauty
+status: listed
+desc: 美甲美睫项目种草话术
+tags:
+- 美业
+- 种草
+- 美甲美睫
+slots:
+- key: project
+  label: 项目
+  type: text
+  required: true
+  prompt: 美甲还是美睫？具体款式？
+- key: style
+  label: 风格偏好
+  type: text
+  required: true
+  prompt: 什么风格？（如 日系/法式/自然款）
+- key: occasion
+  label: 使用场合
+  type: text
+  required: true
+  prompt: 什么场合用？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - project
+  - style
+  - occasion
+- id: l1
+  type: llm
+  label: 种草话术
+  prompt: 写美甲/美睫项目的种草话术。项目：{{project}}，风格：{{style}}，场合：{{occasion}}。要求：像真实顾客分享，突出上手效果和维持时间，避免绝对化承诺。
+- id: l2
+  type: llm
+  label: 朋友圈短版
+  prompt: 把上面的种草话术压缩成一条 60 字内的朋友圈短文案。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 完整话术
+  - 短版
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 美业
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：美甲美睫项目种草话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 美业
+created_at: 1795769682.5203133
+updated_at: 1795769682.5438993

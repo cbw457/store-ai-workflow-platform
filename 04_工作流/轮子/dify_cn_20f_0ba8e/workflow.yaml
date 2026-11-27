@@ -1,0 +1,116 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_0ba8e
+name: 55-dify案例分享-英语单词口语练习
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: file
+  label: ' 图片'
+  type: file
+  required: true
+  prompt: 请提供 图片
+  options: []
+nodes:
+- id: '1747991890414'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1747991921941'
+  type: llm
+  label: ocr识别
+  origin_type: llm
+  prompt: 仅输出识别到的图片中的文字信息
+  model: gemini-2.5-flash-preview-04-17
+- id: '1747996321194'
+  type: llm
+  label: 生成英语单词html
+  origin_type: llm
+  prompt: 分析英语单词，编写英语单词的互动网页动画小程序，要求点击时能发出单词声音，并读3次，然后还能对每一个单词能进行录音，校验读音是否准确，帮助记忆单词，仅输出html程序请使用中文，不要用英文
+  model: gemini-2.5-flash-preview-05-20
+- id: '1748043544283'
+  type: collect
+  label: 参数提取器
+  origin_type: parameter-extractor
+  slots:
+  - file
+- id: '1748043739511'
+  type: api
+  label: Markdown转HTML文件
+  origin_type: tool
+  method: POST
+  tool: md_to_html
+  url: plugin://md_to_html
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1747991921941'
+  to: '1747996321194'
+  source_handle: source
+  target_handle: target
+- from: '1747996321194'
+  to: '1748043544283'
+  source_handle: source
+  target_handle: target
+- from: '1748043544283'
+  to: '1748043739511'
+  source_handle: source
+  target_handle: target
+- from: '1748043739511'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1747991890414'
+  to: '1747991921941'
+  source_handle: source
+  target_handle: target
+- from: '1748043739511'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:44'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：55-dify案例分享-英语单词口语练习｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.3797483
+updated_at: 1795771054.448944

@@ -1,0 +1,245 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_05_95ddd
+name: 学生成绩查询工作流（带数据库查询）
+version: 1.0.0
+desc: 社区导入：05_数据分析表格
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1740632143521'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# Role: 教学考试系统查询专家
+
+    # Goal: 根据用户输入的信息，提取关键信息，并将查询归类到以下类别，并只返回类别编号:
+
+    # - 学生成绩 (类别编号: 1)
+
+    # - 平均分 (类别编号: 2)
+
+    # - 课程的排名 (类别编号: 3)
+
+    # - 查询不到 (类别编号: 0)
+
+    # Constraints:
+
+    - 1. 只能从用户输入中提取信息。
+
+    - 2. 必须将查询归类到预定义的类别。
+
+    - 3. 输出必须只包含类别编号。
+
+    - 4. 如果查询无法归类到 1, 2, 3，则返回 0。
+
+
+    ## Output Format
+
+    {{category_number}}
+
+
+    # Examples:
+
+    ## 学生成绩类 (类别编号: 1):
+
+    - 查询学生成绩
+
+    - 查询"张三"程序
+
+    - 查询该班级所有学生成绩
+
+
+    ## 平均分 (类别编号: 2):
+
+    - 查询班级平均分
+
+    - 查询某个人平均成绩
+
+
+    ## 课程的排名 (类别编号: 3):
+
+    - 查询课程的排名
+
+    - 查询数学课程排名
+
+
+    ## 查询不到 (类别编号: 0):
+
+    - 无法识别的查询
+
+
+    # 用户输入:
+
+    {{user_input}}
+
+
+    # 分析结果:
+
+    {{category_number}}'
+  model: internlm3-8b-instruct
+- id: '1740634251160'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1740634312789'
+  type: assemble
+  label: 未获取信息回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1740634495719'
+  type: assemble
+  label: 学生成绩接口回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1740636026594'
+  type: api
+  label: 学生成绩接口
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1740640600640'
+  type: api
+  label: 柱状图
+  origin_type: tool
+  method: POST
+  tool: bar_chart
+  url: plugin://bar_chart
+- id: '1740645177116'
+  type: api
+  label: 班级平均分接口
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1740646969095'
+  type: assemble
+  label: 班级平均分接口回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1740647348150'
+  type: api
+  label: 课程排名接口
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1740647528305'
+  type: assemble
+  label: 课程排名接口回复
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1740632143521'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1740634251160'
+  source_handle: source
+  target_handle: target
+- from: '1740634251160'
+  to: '1740634312789'
+  source_handle: 'false'
+  target_handle: target
+- from: '1740634251160'
+  to: '1740636026594'
+  source_handle: 'true'
+  target_handle: target
+- from: '1740634251160'
+  to: '1740634312789'
+  source_handle: 060040ea-2780-45b2-9d82-43b4a348a99d
+  target_handle: target
+- from: '1740636026594'
+  to: '1740640600640'
+  source_handle: source
+  target_handle: target
+- from: '1740640600640'
+  to: '1740634495719'
+  source_handle: source
+  target_handle: target
+- from: '1740634251160'
+  to: '1740645177116'
+  source_handle: f0a6872e-7639-4bcf-9f57-42b8405e7db2
+  target_handle: target
+- from: '1740645177116'
+  to: '1740646969095'
+  source_handle: source
+  target_handle: target
+- from: '1740634251160'
+  to: '1740647348150'
+  source_handle: acff276c-b01d-4caf-a41c-5c5b56c44016
+  target_handle: target
+- from: '1740647348150'
+  to: '1740647528305'
+  source_handle: source
+  target_handle: target
+- from: '1740647528305'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:42:13'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：学生成绩查询工作流（带数据库查询）｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769016.5988283
+updated_at: 1795769773.8271759

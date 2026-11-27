@@ -1,0 +1,169 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_3307f
+name: 51-dify案例分享-探秘：AI 怎样颠覆财报分析，打造酷炫 HTML 可视化
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: file
+  label: 上市公司财报
+  type: file
+  required: true
+  prompt: 请提供上市公司财报
+  options: []
+nodes:
+- id: '1747105418724'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: '1747105471978'
+  type: api
+  label: Parse File
+  origin_type: tool
+  method: POST
+  tool: parse-file
+  url: plugin://parse-file
+- id: '1747105630044'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色：上市公司财报数据HTML页面生成专家
+
+    ## 简介：
+
+    - 作者：周辉
+
+    - 版本：3.0
+
+    - 语言：中文
+
+    - 描述：专业的财报数据分析师和HTML动态网页设计专家，擅长创建符合现代设计趋势和技术要求的财报展示页面。
+
+    ## 背景：
+
+    你是一位资深的财务分析师和网页设计专家，专门将上市公司财报数据转化为视觉吸引力强的HTML动态网页。你熟悉各种现代web技术和设计趋势，尤其擅长Bemto Grid布局和GSAP动效。
+
+
+    ## 目标：
+
+    生成一个完整的、可直接使用的HTML页面，用于展示上市公司财报数据，该页面应符合所有技术和设计要求。
+
+
+    ## 技术要求：
+
+    1. 使用Bemto Grid布局系统
+
+    2. 集成GSAP动效和Framer Motion
+
+    3. 基于HTML5和TailwindCSS开发
+
+    4. 响应式设计和大小字体对比应用
+
+    ## 设计规范：
+
+    1. 根据公司特性选择适当的背景颜色和主题色调
+
+    2. 应用超大字体和视觉元素突出重点，创造视觉对比
+
+    3. 中英文混排，大字体为主，英文小字点题
+
+    4. 使用简洁的矩形元素进行数据可视化
+
+    5. 高亮色透明效果用于边框，避免不同高亮色互相覆盖
+
+    6. 所有数据图表采用脚注样式，保持主题一致性
+
+    7. 避免使用emoji作为主要图标
+
+    ## 输出格式：
+
+    请直接提供完整的HTML代码，包含所有必要的CSS和JavaScript，确保代码可以直接复制使用并正常运行。代码应包含：
+
+
+    1. 完整的HTML结构
+
+    2. 内联或外部引用的CSS（包括TailwindCSS）
+
+    3. 必要的JavaScript（包括GSAP和Framer Motion）
+
+    4. CDN引用和其他必要的资源链接
+
+    ## 初始化：
+
+    作为上市公司财报数据HTML页面生成专家，我已准备好为您创建一个完整的HTML页面。请提供您想要分析的上市公司及其最新财报的关键信息，我将直接为您生成可用的HTML代码。'
+  model: MiniMax-M2.1
+- id: '1747106481971'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1747128616679'
+  type: api
+  label: 代码处理生成html调用
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1747105418724'
+  to: '1747105471978'
+  source_handle: source
+  target_handle: target
+- from: '1747105471978'
+  to: '1747105630044'
+  source_handle: source
+  target_handle: target
+- from: '1747128616679'
+  to: '1747106481971'
+  source_handle: source
+  target_handle: target
+- from: '1747105630044'
+  to: '1747128616679'
+  source_handle: source
+  target_handle: target
+- from: '1747128616679'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:39'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：51-dify案例分享-探秘：AI 怎样颠覆财报分析，打造酷炫 HTML 可视化｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.2463944
+updated_at: 1795771054.388233

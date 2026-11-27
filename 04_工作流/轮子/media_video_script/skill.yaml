@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.media_video_script
+name: 短视频脚本+分镜+配音提示词
+version: 1.0.0
+desc: 短视频脚本分镜与配音提示词
+scene: media
+scene_name: 多媒体
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/media_video_script
+required_slots:
+- topic
+- duration
+- platform
+missing_slots_prompt: 还需要您提供：主题、时长、平台。您补上这些信息我就能继续。
+slots:
+- key: topic
+  label: 主题
+  type: text
+  required: true
+  prompt: 视频讲什么？
+- key: duration
+  label: 时长
+  type: text
+  required: true
+  prompt: 多长？（15/30/60秒）
+- key: platform
+  label: 平台
+  type: text
+  required: true
+  prompt: 发哪个平台？（抖音/视频号/小红书）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：短视频脚本+分镜+配音提示词｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 6

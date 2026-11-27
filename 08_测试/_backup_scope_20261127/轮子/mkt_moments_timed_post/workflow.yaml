@@ -1,0 +1,98 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_moments_timed_post
+name: 朋友圈图文定时工作流
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 朋友圈图文定时生成与排期
+tags:
+- 朋友圈
+- 定时
+- 获客
+slots:
+- key: product
+  label: 推广商品/服务
+  type: text
+  required: true
+  prompt: 请告诉我这次要推广的商品或服务名称
+- key: selling_point
+  label: 核心卖点
+  type: text
+  required: true
+  prompt: 这个商品最打动客人的一点是什么？
+- key: publish_time
+  label: 发布时间
+  type: text
+  required: true
+  prompt: 打算几点发朋友圈？（如 19:30）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - product
+  - selling_point
+  - publish_time
+- id: l1
+  type: llm
+  label: 朋友圈文案生成
+  prompt: '# 角色
+
+    你是门店朋友圈运营，擅长把卖点写成让人想点赞的生活化文案。
+
+    # 要求
+
+    1. 3~5 行口语化正文，不堆形容词，像熟人推荐
+
+    2. 结尾带 1 个行动号召（到店/私信/咨询）
+
+    3. 给出 3 个emoji 位置建议
+
+    # 输入
+
+    商品：{{product}}
+
+    卖点：{{selling_point}}'
+- id: cr1
+  type: cron
+  label: 定时发布
+  cron: 0 19 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 文案
+  - 配图提示词
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: a1
+- from: a1
+  to: r1
+- from: r1
+  to: cr1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：朋友圈图文定时工作流｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752482.9422238
+updated_at: 1795752482.9656584

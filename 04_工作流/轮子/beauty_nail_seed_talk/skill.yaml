@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.beauty_nail_seed_talk
+name: 美甲美睫项目种草话术
+version: 1.0.0
+desc: 美甲美睫项目种草话术
+scene: marketing
+scene_name: 营销获客
+industries:
+- beauty
+status: draft
+source_workflow: 04_工作流/轮子/beauty_nail_seed_talk
+required_slots:
+- project
+- style
+- occasion
+missing_slots_prompt: 还需要您提供：项目、风格偏好、使用场合。您补上这些信息我就能继续。
+slots:
+- key: project
+  label: 项目
+  type: text
+  required: true
+  prompt: 美甲还是美睫？具体款式？
+- key: style
+  label: 风格偏好
+  type: text
+  required: true
+  prompt: 什么风格？（如 日系/法式/自然款）
+- key: occasion
+  label: 使用场合
+  type: text
+  required: true
+  prompt: 什么场合用？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 美业
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：美甲美睫项目种草话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

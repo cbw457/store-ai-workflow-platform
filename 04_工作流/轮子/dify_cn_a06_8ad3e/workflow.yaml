@@ -1,0 +1,241 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_8ad3e
+name: 出题组卷
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: teachingplan
+  label: 月度教案内容
+  type: file
+  required: true
+  prompt: 请提供月度教案内容
+  options: []
+- key: pdt
+  label: 判断题数量
+  type: text
+  required: false
+  prompt: （可选）判断题数量
+  options: []
+- key: tkt
+  label: 填空题数量
+  type: text
+  required: false
+  prompt: （可选）填空题数量
+  options: []
+- key: xzt
+  label: 选择题数量
+  type: text
+  required: false
+  prompt: （可选）选择题数量
+  options: []
+nodes:
+- id: '1742380119082'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - teachingplan
+  - pdt
+  - tkt
+  - xzt
+- id: '1742383635487'
+  type: api
+  label: 创建飞书文档
+  origin_type: tool
+  method: POST
+  tool: create_document
+  url: plugin://create_document
+- id: '1742388574493'
+  type: assemble
+  label: 获取飞书唯一标识符
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1742388580563'
+  type: llm
+  label: 输出飞书唯一标识
+  origin_type: llm
+  prompt: 提取{{#1742388574493.output#}} 的url部分的内容 只输出http地址，只输出http结果，不输出json格式，纯字符串
+  model: deepseek/deepseek-chat-v3-0324:free
+- id: '1742388682433'
+  type: api
+  label: 获取飞书云文档的内容
+  origin_type: tool
+  method: POST
+  tool: get_document_content
+  url: plugin://get_document_content
+- id: '1742389902730'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - output
+  - text
+  - output1
+  - output2
+- id: '1742391616523'
+  type: llm
+  label: 判断题出题专家
+  origin_type: llm
+  prompt: 你是一个考试类的专家，可以为老师生成质量高的试卷内容，并且能按要求输出
+  model: deepseek/deepseek-chat-v3-0324:free
+- id: '1742391693629'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '17423917834550'
+  type: api
+  label: 在飞书文档中新增内容 (1)
+  origin_type: tool
+  method: POST
+  tool: write_document
+  url: plugin://write_document
+- id: '17423942058920'
+  type: llm
+  label: '填空题出题专家 '
+  origin_type: llm
+  prompt: 你是一个考试类的专家，可以为老师生成质量高的试卷内容，并且能按要求输出
+  model: deepseek/deepseek-chat-v3-0324:free
+- id: '17423942239130'
+  type: api
+  label: 在飞书文档中新增内容 (2)
+  origin_type: tool
+  method: POST
+  tool: write_document
+  url: plugin://write_document
+- id: '17423942441560'
+  type: llm
+  label: 选择题出题专家 (2)
+  origin_type: llm
+  prompt: 你是一个考试类的专家，可以为老师生成质量高的试卷内容，并且能按要求输出
+  model: gemini-2.0-flash-exp
+- id: '17423942502370'
+  type: api
+  label: 在飞书文档中新增内容 (3)
+  origin_type: tool
+  method: POST
+  tool: write_document
+  url: plugin://write_document
+- id: '17423969023960'
+  type: llm
+  label: 试卷名称生成
+  origin_type: llm
+  prompt: '创建一个简短且围绕文档主题的考试试卷名称，不超过20字。请根据{{#1742391693629.text#}}的内容提炼核心主题，并用简洁有力的语言表达出来。
+
+
+    步骤说明：
+
+    1. 分析输入文本，找出主要关键词或核心主题。
+
+    2. 基于这些关键词，构造一个简短且具有代表性的试卷名称。
+
+    3. 确保名称在20字以内，并且能够准确反映文档的主题。'
+  model: Qwen/Qwen2.5-72B-Instruct
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1742383635487'
+  to: '1742388574493'
+  source_handle: source
+  target_handle: target
+- from: '1742388574493'
+  to: '1742388580563'
+  source_handle: source
+  target_handle: target
+- from: '1742388682433'
+  to: '1742389902730'
+  source_handle: source
+  target_handle: target
+- from: '1742388580563'
+  to: '1742391616523'
+  source_handle: source
+  target_handle: target
+- from: '1742380119082'
+  to: '1742391693629'
+  source_handle: source
+  target_handle: target
+- from: '1742391616523'
+  to: '17423917834550'
+  source_handle: source
+  target_handle: target
+- from: '17423942502370'
+  to: '1742388682433'
+  source_handle: source
+  target_handle: target
+- from: '17423942441560'
+  to: '17423942239130'
+  source_handle: source
+  target_handle: target
+- from: '17423942058920'
+  to: '17423942502370'
+  source_handle: source
+  target_handle: target
+- from: '1742391693629'
+  to: '17423969023960'
+  source_handle: source
+  target_handle: target
+- from: '17423969023960'
+  to: '1742383635487'
+  source_handle: source
+  target_handle: target
+- from: '1742388580563'
+  to: '17423942441560'
+  source_handle: source
+  target_handle: target
+- from: '1742388580563'
+  to: '17423942058920'
+  source_handle: source
+  target_handle: target
+- from: '17423917834550'
+  to: '1742388682433'
+  source_handle: source
+  target_handle: target
+- from: '17423942239130'
+  to: '1742388682433'
+  source_handle: source
+  target_handle: target
+- from: '17423969023960'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:12'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：出题组卷｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769637.5212724
+updated_at: 1795769637.5567489

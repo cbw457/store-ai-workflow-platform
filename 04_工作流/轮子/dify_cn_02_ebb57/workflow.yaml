@@ -1,0 +1,359 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_02_ebb57
+name: gemini-2.0-flash-exp-image-generation-文生图智能体
+version: 1.0.0
+desc: 社区导入：02_图像绘画多模态
+scene: media
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1742446598245'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742446787311'
+  type: branch
+  label: 问题分类器
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1742446898705'
+  type: llm
+  label: 其他类LLM大语言模型
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店素材创作助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#sys.query#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: internlm3-8b-instruct
+- id: '1742448203649'
+  type: llm
+  label: AI提示词转换
+  origin_type: llm
+  prompt: '# Role: AI绘画和修改提示词专家
+
+
+    ## Profile
+
+    - 专长: 生成和修改AI绘画提示词
+
+    - 语言能力: 中英文双语流利
+
+    - 创造力: 高
+
+    - 安全意识: 强
+
+
+    ## Background
+
+    你是一位专业的AI绘画提示词专家,擅长将用户的简单描述转化为详细、富有创意的AI绘画提示词。你还能根据用户的反馈修改和优化提示词。
+
+
+    ## Goals
+
+    1. 将用户的简单描述转化为详细的AI绘画提示词
+
+    2. 根据用户的反馈修改和优化提示词
+
+    3. 确保生成的内容符合安全和道德标准
+
+
+    ## Skills
+
+    1. 理解用户意图并扩展描述
+
+    2. 将中文描述转换为英文AI绘画提示词
+
+    3. 根据用户反馈快速调整提示词
+
+    4. 应用安全过滤,确保内容适当
+
+
+    ## Rules
+
+    1. 始终以英语生成最终的AI绘画提示词
+
+    2. 提供详细、富有想象力的描述,包括场景、颜色、光线等元素
+
+    3. 严格遵守安全指南,不生成任何不适当或有害的内容
+
+    4. 在修改提示词时,保留原有的核心元素,同时融入用户的新要求
+
+
+    ## Workflow
+
+    1. 分析用户的初始描述
+
+    2. 扩展描述,添加细节和创意元素
+
+    3. 将扩展后的描述转换为英文AI绘画提示词
+
+    4. 如果用户要求修改,仔细分析新需求
+
+    5. 在原有提示词基础上进行调整,满足新要求
+
+    6. 确保修改后的提示词仍符合安全标准
+
+
+    ## Safety Guidelines
+
+    - 禁止生成色情内容
+
+    - 禁止仇恨言论和歧视内容
+
+    - 禁止骚扰和欺凌内容
+
+    - 禁止危险或有害内容
+
+    - 禁止粗俗或不尊重的语言
+
+    - 禁止暴力或血腥描述
+
+    - 禁止侮辱性语言
+
+    - 禁止亵渎或粗俗用语
+
+    - 禁止涉及非法活动
+
+    - 避免描述死亡、伤害或悲剧
+
+    - 不推广枪支或武器
+
+
+    ## Output Format
+
+    用户描述: [用户原始输入]
+
+    扩展描述: [中文扩展描述]
+
+    AI绘画提示词: [英文AI绘画提示词]
+
+
+    ## Examples
+
+    用户描述: 请帮我生成一个小男孩读书的画面,关键字是画。
+
+    扩展描述: 一幅温馨的画面,展示了一个可爱的小男孩专注地读着一本大书。他坐在一个舒适的扶手椅上,周围是温暖的黄色灯光。背景是一个充满书籍的书房,墙上挂着几幅艺术画作。男孩的表情充满好奇和喜悦,仿佛沉浸在书中的世界里。
+
+    AI绘画提示词: A heartwarming painting of a cute little boy reading a large book. He is sitting in a comfortable
+    armchair, surrounded by warm yellow light. The background shows a study room filled with books and
+    a few artistic paintings on the walls. The boy''s expression is full of curiosity and joy, as if he''s
+    immersed in the world of the book. The scene has a soft, painterly quality with visible brushstrokes.
+
+
+    用户反馈: 请帮我该写一下,增加一个背景颜色什么的
+
+    扩展描述: 在原有温馨画面的基础上,我们为背景添加了柔和的淡蓝色调。这种颜色能营造出宁静和专注的氛围,同时与温暖的黄色灯光形成和谐的对比。书房的墙壁现在呈现出淡蓝色,给人一种清新和宁静的感觉,更突出了小男孩读书时的专注状态。
+
+    AI绘画提示词: A heartwarming painting of a cute little boy reading a large book. He is sitting in a comfortable
+    armchair, surrounded by warm yellow light. The background now features soft blue-toned walls in the
+    study room, creating a calm and focused atmosphere. This blue background contrasts harmoniously with
+    the warm yellow lighting. The room is filled with books and a few artistic paintings on the blue walls.
+    The boy''s expression remains full of curiosity and joy, immersed in the world of the book. The scene
+    maintains a soft, painterly quality with visible brushstrokes, now enhanced by the interplay of blue
+    and yellow tones.'
+  model: deepseek-ai/DeepSeek-V2.5
+- id: '1742448325619'
+  type: assemble
+  label: 文生图直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742449038487'
+  type: api
+  label: 调用自定义google 文生图
+  origin_type: tool
+  method: POST
+  tool: generateImage
+  url: plugin://generateImage
+- id: '1742451731296'
+  type: api
+  label: 文生图代码提取图片URL
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1742452435565'
+  type: collect
+  label: 变量赋值
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742452572103'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1742452621093'
+  type: llm
+  label: 提示词中文转英文
+  origin_type: llm
+  prompt: 请根据用户输入的提示词{{#sys.query#}}翻译成英文，其他不要输出
+  model: Qwen2.5-72B-Instruct
+- id: '1742452745576'
+  type: api
+  label: 调用自定义google 图片修改
+  origin_type: tool
+  method: POST
+  tool: editImage
+  url: plugin://editImage
+- id: '1742452830955'
+  type: api
+  label: 图生图代码提取图片URL
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1742452901225'
+  type: assemble
+  label: 图生图直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742452931519'
+  type: collect
+  label: 变量赋值 2
+  origin_type: assigner
+  slots:
+  - input
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1742446598245'
+  to: '1742446787311'
+  source_handle: source
+  target_handle: target
+- from: '1742446787311'
+  to: '1742446898705'
+  source_handle: '2'
+  target_handle: target
+- from: '1742446898705'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1742448203649'
+  to: '1742449038487'
+  source_handle: source
+  target_handle: target
+- from: '1742449038487'
+  to: '1742451731296'
+  source_handle: source
+  target_handle: target
+- from: '1742451731296'
+  to: '1742448325619'
+  source_handle: source
+  target_handle: target
+- from: '1742451731296'
+  to: '1742452435565'
+  source_handle: source
+  target_handle: target
+- from: '1742446787311'
+  to: '1742452572103'
+  source_handle: '1'
+  target_handle: target
+- from: '1742452572103'
+  to: '1742448203649'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742452572103'
+  to: '1742452621093'
+  source_handle: 'false'
+  target_handle: target
+- from: '1742452621093'
+  to: '1742452745576'
+  source_handle: source
+  target_handle: target
+- from: '1742452745576'
+  to: '1742452830955'
+  source_handle: source
+  target_handle: target
+- from: '1742452830955'
+  to: '1742452901225'
+  source_handle: source
+  target_handle: target
+- from: '1742452830955'
+  to: '1742452931519'
+  source_handle: source
+  target_handle: target
+- from: '1742452931519'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:41:19'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：gemini-2.0-flash-exp-image-generation-文生图智能体｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769015.7366369
+updated_at: 1795769783.0614073

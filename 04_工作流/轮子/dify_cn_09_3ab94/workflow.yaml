@@ -1,0 +1,611 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_3ab94
+name: 邮件助手工作流
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input_text
+  label: 邮件内容
+  type: text
+  required: true
+  prompt: 请提供邮件内容
+  options: []
+- key: user_request
+  label: 你想做什么？（总结、回复、代写、润色）
+  type: select
+  required: true
+  prompt: 请提供你想做什么？（总结、回复、代写、润色）
+  options:
+  - 总结
+  - 回复
+  - 代写
+  - 润色
+  - 检查语法
+- key: how_polish
+  label: 想要怎么润色？（可选）
+  type: select
+  required: false
+  prompt: （可选）想要怎么润色？（可选）
+  options:
+  - 提升表达的清晰度
+  - 缩短
+  - 增长
+  - 简化
+  - 以我的语气重写
+nodes:
+- id: '1711511281652'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - input_text
+  - user_request
+  - how_polish
+- id: '1711512802873'
+  type: branch
+  label: 问题分类
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1711512837494'
+  type: branch
+  label: 问题分类
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1711512911454'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512914870'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '<任务> 用我的语气为我回复邮件。 <Email>{{#1711511281652.Input_Text#}}
+
+    <邮件>'
+  model: gpt-3.5-turbo
+- id: '1711512916516'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512924231'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512926020'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512927569'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512929190'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711512930700'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 邮件内容
+
+    - 你想做什么？（总结、回复、代写、润色）
+
+    - 想要怎么润色？（可选）
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{#1711511281652.Input_Text#}}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  model: gpt-3.5-turbo
+- id: '1711513015189'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513017096'
+  type: assemble
+  label: 模板转换 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513018759'
+  type: assemble
+  label: 模板转换 3
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513020857'
+  type: assemble
+  label: 模板转换 4
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513022516'
+  type: assemble
+  label: 模板转换 5
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513024315'
+  type: assemble
+  label: 模板转换 6
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513025732'
+  type: assemble
+  label: 模板转换 7
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513027347'
+  type: assemble
+  label: 模板转换 8
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513029058'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513030924'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513032459'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513034850'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513036356'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513037973'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513039350'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513041219'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: '1711513940609'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '请帮我检查我邮件中的语法错误，并重写成没有语法错误的样子。<Email>{{#1711511281652.Input_Text#}}
+
+    <Result>'
+  model: gpt-3.5-turbo
+- id: '1711513967853'
+  type: assemble
+  label: 模板转换 9
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1711513974643'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - text
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1711511281652'
+  to: '1711512802873'
+  source_handle: source
+  target_handle: target
+- from: '1711512802873'
+  to: '1711512837494'
+  source_handle: '1711512813038'
+  target_handle: target
+- from: '1711512802873'
+  to: '1711512911454'
+  source_handle: '1711512811520'
+  target_handle: target
+- from: '1711512802873'
+  to: '1711512914870'
+  source_handle: '1711512812031'
+  target_handle: target
+- from: '1711512802873'
+  to: '1711512916516'
+  source_handle: '1711512812510'
+  target_handle: target
+- from: '1711512837494'
+  to: '1711512924231'
+  source_handle: '1711512846439'
+  target_handle: target
+- from: '1711512837494'
+  to: '1711512926020'
+  source_handle: '1711512847112'
+  target_handle: target
+- from: '1711512837494'
+  to: '1711512927569'
+  source_handle: '1711512847641'
+  target_handle: target
+- from: '1711512837494'
+  to: '1711512929190'
+  source_handle: '1711512848120'
+  target_handle: target
+- from: '1711512837494'
+  to: '1711512930700'
+  source_handle: '1711512848616'
+  target_handle: target
+- from: '1711512911454'
+  to: '1711513015189'
+  source_handle: source
+  target_handle: target
+- from: '1711512914870'
+  to: '1711513017096'
+  source_handle: source
+  target_handle: target
+- from: '1711512916516'
+  to: '1711513018759'
+  source_handle: source
+  target_handle: target
+- from: '1711512924231'
+  to: '1711513020857'
+  source_handle: source
+  target_handle: target
+- from: '1711512926020'
+  to: '1711513022516'
+  source_handle: source
+  target_handle: target
+- from: '1711512927569'
+  to: '1711513024315'
+  source_handle: source
+  target_handle: target
+- from: '1711512929190'
+  to: '1711513025732'
+  source_handle: source
+  target_handle: target
+- from: '1711512930700'
+  to: '1711513027347'
+  source_handle: source
+  target_handle: target
+- from: '1711513015189'
+  to: '1711513029058'
+  source_handle: source
+  target_handle: target
+- from: '1711513017096'
+  to: '1711513030924'
+  source_handle: source
+  target_handle: target
+- from: '1711513018759'
+  to: '1711513032459'
+  source_handle: source
+  target_handle: target
+- from: '1711513020857'
+  to: '1711513034850'
+  source_handle: source
+  target_handle: target
+- from: '1711513022516'
+  to: '1711513036356'
+  source_handle: source
+  target_handle: target
+- from: '1711513024315'
+  to: '1711513037973'
+  source_handle: source
+  target_handle: target
+- from: '1711513025732'
+  to: '1711513039350'
+  source_handle: source
+  target_handle: target
+- from: '1711513027347'
+  to: '1711513041219'
+  source_handle: source
+  target_handle: target
+- from: '1711512802873'
+  to: '1711513940609'
+  source_handle: '1711513927279'
+  target_handle: target
+- from: '1711513940609'
+  to: '1711513967853'
+  source_handle: source
+  target_handle: target
+- from: '1711513967853'
+  to: '1711513974643'
+  source_handle: source
+  target_handle: target
+- from: '1711513974643'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:26'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：邮件助手工作流｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769632.4678438
+updated_at: 1795769782.6195867

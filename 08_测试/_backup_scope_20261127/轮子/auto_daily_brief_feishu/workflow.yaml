@@ -1,0 +1,99 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto_daily_brief_feishu
+name: 每日营业简报飞书定时推送
+version: 1.0.0
+scene: automation
+industries:
+- all
+status: listed
+desc: 每日营业简报定时推送飞书
+tags:
+- 定时
+- 飞书
+- 简报
+slots:
+- key: store_name
+  label: 门店名称
+  type: text
+  required: true
+  prompt: 哪家门店？
+- key: feishu_webhook
+  label: 飞书机器人
+  type: text
+  required: true
+  prompt: 飞书群机器人的 Webhook 地址
+- key: data_source
+  label: 数据来源
+  type: text
+  required: true
+  prompt: 营业数据从哪取？（如台账/表格路径）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - store_name
+  - feishu_webhook
+  - data_source
+- id: ap1
+  type: api
+  label: 拉取营业数据
+  url: local://knowledge/ledger
+  method: GET
+  note: 从台账读取当日营业数据
+- id: l1
+  type: llm
+  label: 简报生成
+  prompt: '根据当日营业数据生成简报。门店：{{store_name}}，数据：{{data_source}}
+
+    结构：营业额/客流/客单价/异动提醒/明日建议，简洁。'
+- id: ap2
+  type: api
+  label: 推送飞书
+  url: '{{feishu_webhook}}'
+  method: POST
+  note: 发到飞书群
+- id: cr1
+  type: cron
+  label: 每日调度
+  cron: 0 21 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 简报
+edges:
+- from: c1
+  to: ap1
+- from: ap1
+  to: l1
+- from: l1
+  to: ap2
+- from: ap2
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_artifact
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：每日营业简报飞书定时推送｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+created_at: 1795752484.2435558
+updated_at: 1795752484.2664576

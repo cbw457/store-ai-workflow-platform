@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.mkt_campaign_sequence
+name: 活动预热-追单-收尾催单序列定时推送
+version: 1.0.0
+desc: 活动全周期三段式定时推送
+scene: marketing
+scene_name: 营销获客
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/mkt_campaign_sequence
+required_slots:
+- activity
+- product
+- deadline
+- stage
+missing_slots_prompt: 还需要您提供：活动名称、主推商品、截止日期、活动阶段。您补上这些信息我就能继续。
+slots:
+- key: activity
+  label: 活动名称
+  type: text
+  required: true
+  prompt: 这次活动叫什么？
+- key: product
+  label: 主推商品
+  type: text
+  required: true
+  prompt: 主推哪个商品？
+- key: deadline
+  label: 截止日期
+  type: text
+  required: true
+  prompt: 活动哪天截止？
+- key: stage
+  label: 活动阶段
+  type: text
+  required: true
+  prompt: 这次要走哪个阶段？（预热 / 追单 / 收尾）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：活动预热-追单-收尾催单序列定时推送｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 8

@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.auto_repair_quote_notify
+name: 维修报价说明与车主确认
+version: 1.0.0
+desc: 汽修维修报价说明与车主授权确认
+scene: aftersale
+scene_name: 客诉回访
+industries:
+- auto_repair
+status: draft
+source_workflow: 04_工作流/轮子/auto_repair_quote_notify
+required_slots:
+- items
+- parts_cost
+- labor_cost
+missing_slots_prompt: 还需要您提供：维修项目、配件费用、工时费用。您补上这些信息我就能继续。
+slots:
+- key: items
+  label: 维修项目
+  type: text
+  required: true
+  prompt: 要修哪些项目？
+- key: parts_cost
+  label: 配件费用
+  type: text
+  required: true
+  prompt: 配件大概多少钱？
+- key: labor_cost
+  label: 工时费用
+  type: text
+  required: true
+  prompt: 工时大概多少钱？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 汽修
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：维修报价说明与车主确认｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

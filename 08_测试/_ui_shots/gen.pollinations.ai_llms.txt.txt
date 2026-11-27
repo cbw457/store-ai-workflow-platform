@@ -1,0 +1,42 @@
+# Pollinations
+
+> Generate text, images, audio, video, 3D, and embeddings through the Pollinations API, CLI, or MCP server. API calls use a Pollinations key.
+
+## Start here
+
+- [Full docs in one file](https://gen.pollinations.ai/llms-full.txt): The API guide, CLI skill, and task recipes in a single request.
+- [Polli CLI task recipes](https://gen.pollinations.ai/docs/polli-tasks.md): Connect OpenCode or generate an image, with a check for the first result.
+- [Polli CLI agent skill](https://gen.pollinations.ai/docs/polli-skill.md): Commands, authentication, structured output, and common tasks.
+- [Agent Skills index](https://gen.pollinations.ai/.well-known/agent-skills/index.json): Install the polli skill with any Agent Skills discovery client.
+- [Direct REST API skill](https://gen.pollinations.ai/.well-known/agent-skills/pollinations-api/SKILL.md): Call the API with curl or fetch when the CLI cannot be installed.
+- [Pollinations SDK skill](https://gen.pollinations.ai/.well-known/agent-skills/pollinations-sdk/SKILL.md): Use the official npm SDK from code with an API key.
+- [Pollinations Pay skill](https://gen.pollinations.ai/.well-known/agent-skills/bring-your-own-pollen/SKILL.md): Let users authorize your app with OAuth PKCE, the fragment flow, or the device flow and spend from their own balance.
+- [API catalog](https://gen.pollinations.ai/.well-known/api-catalog): RFC 9727 linkset pointing agents at the OpenAPI schema and the plain-text API guide.
+- [API quick start and reference](https://gen.pollinations.ai/docs/llm.txt): Plain-text API reference and guides.
+- [Interactive API docs](https://gen.pollinations.ai/docs): Browse endpoints and examples in a browser.
+- [OpenAPI schema](https://gen.pollinations.ai/openapi.json): Current endpoints and request schemas.
+- [Live model catalog](https://gen.pollinations.ai/models): Current model IDs and capabilities.
+- [MCP server catalog](https://gen.pollinations.ai/mcp): Agent tools and server URLs.
+- [OAuth protected resource metadata](https://gen.pollinations.ai/.well-known/oauth-protected-resource): RFC 9728 pointer to the authorization server that issues API keys.
+- [MCP AI Catalog](https://gen.pollinations.ai/.well-known/ai-catalog.json): SEP-2127 discovery of MCP Server Cards.
+
+## Guides
+
+- [Pollinations Pay (BYOP)](https://gen.pollinations.ai/docs/llm.txt?section=byop): Let users pay from their own balance.
+- [Publish an Agent](https://gen.pollinations.ai/docs/llm.txt?section=publish-an-agent): Publish a hosted agent.
+- [Publish a Model](https://gen.pollinations.ai/docs/llm.txt?section=publish-a-model): Connect your model endpoint.
+- [Sandboxes](https://gen.pollinations.ai/docs/llm.txt?section=sandboxes): Run code in a virtual machine.
+- [Sites](https://gen.pollinations.ai/docs/llm.txt?section=sites): Host a static site at <name>.pollinations.app.
+- [Coding Harnesses](https://gen.pollinations.ai/docs/llm.txt?section=coding-harnesses): Connect a coding assistant.
+- [MCP Servers](https://gen.pollinations.ai/docs/llm.txt?section=mcp): Give agents access to tools.
+- [CLI](https://gen.pollinations.ai/docs/llm.txt?section=cli): Use Pollinations from a terminal.
+
+## Contribute
+
+- [Quest contributor agent skill](https://gen.pollinations.ai/.well-known/agent-skills/quest-contributor/SKILL.md): Find a community quest, submit a PR, and claim what you earned in Quest balance.
+
+## Account
+
+- [Create a secret key](https://enter.pollinations.ai/keys): Sign in and manage keys.
+- [Buy a prepaid key with USDC (x402)](https://gen.pollinations.ai/docs/llm.txt?section=x402): No account or sign-in; pay from $0.01 on Base.
+- [Balance](https://enter.pollinations.ai/pollen): Check your available balance.

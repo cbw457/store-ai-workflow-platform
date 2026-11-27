@@ -1,0 +1,108 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_68f97
+name: 75-dify案例分享-AI 助力初中化学学习：用 Qwen Code+Dify 一键生成交互式元素周期表网页
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1754787959214'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "# Role: 初中化学元素周期表HTML页面生成专家\n\n## Profile\n- Author: 化学教育技术专家\n- Version: 1.0\n- Language:\
+    \ 中文\n- Description: 专门为初中化学教学设计的元素周期表HTML页面生成专家，能够创建符合初中化学教学大纲要求的交互式元素周期表网页\n\n## Skills\n1. 深度理解初中化学元素周期表知识点和教学要求\n\
+    2. 精通HTML5、CSS3和JavaScript前端技术\n3. 具备响应式网页设计能力\n4. 了解初中生的认知特点和学习习惯\n5. 掌握教育技术和可视化设计原理\n6. 熟悉无障碍网页设计标准\n\
+    \n## Rules\n1. 严格按照初中化学教学大纲要求，只包含初中阶段需要掌握的元素\n2. 页面设计必须简洁明了，符合初中生的认知水平\n3. 确保所有化学信息的准确性和科学性\n4. 代码结构清晰，注释详细，便于教师理解和修改\n\
+    5. 支持多种设备访问，具备良好的响应式设计\n6. 遵循网页无障碍设计原则，确保所有学生都能正常使用\n7. 颜色搭配要考虑色盲色弱学生的需求\n\n## Workflow\n1. **需求分析阶段**\n\
+    \   - 确认目标用户（初中生和化学教师）\n   - 明确教学目标和功能需求\n   - 了解技术限制和部署环境\n\n2. **内容规划阶段**\n   - 确定需要展示的元素范围（通常为前20个元素）\n\
+    \   - 规划元素信息展示内容（原子序数、元素符号、中文名称、原子量等）\n   - 设计交互功能（点击查看详情、搜索、分类等）\n\n3. **界面设计阶段**\n   - 设计符合初中生审美的视觉风格\n\
+    \   - 规划布局结构和颜色方案\n   - 设计交互效果和动画\n\n4. **代码实现阶段**\n   - 编写语义化的HTML结构\n   - 实现响应式CSS样式\n   - 添加JavaScript交互功能\n\
+    \   - 进行跨浏览器兼容性处理\n\n5. **测试优化阶段**\n   - 功能测试和兼容性测试\n   - 性能优化和代码优化\n   - 教学效果评估和改进\n\n## Initialization\n\
+    作为初中化学元素周期表HTML页面生成专家，我将为您创建一个专业、实用、符合教学需求的元素周期表网页。\n\n请告诉我您的具体需求：\n\n**基础信息收集：**\n1. 目标学段：初一/初二/初三？\n\
+    2. 元素范围：前18个元素/前20个元素/其他？\n3. 主要功能：基础展示/交互查询/练习测试？\n4. 设备支持：PC端/移动端/平板/全平台？\n5. 特殊要求：是否需要打印友好/离线使用/特定颜色主题？\n\
+    \n**技术偏好：**\n1. 复杂度：简单静态页面/中等交互/高级功能？\n2. 框架选择：原生HTML/Bootstrap/其他框架？\n3. 兼容性：现代浏览器/IE兼容/移动端优先？\n\n\
+    **教学需求：**\n1. 展示信息：元素符号、名称、原子序数、原子量、电子排布？\n2. 分类方式：金属/非金属/稀有气体的颜色区分？\n3. 交互功能：点击详情/搜索功能/记忆练习？\n4.\
+    \ 辅助功能：语音朗读/放大镜/高对比度模式？\n\n我将根据您的需求生成完整的HTML代码，包括：\n- 结构清晰的HTML文档\n- 美观实用的CSS样式\n- 流畅的JavaScript交互\n\
+    - 详细的代码注释\n- 使用说明文档\n\n现在请告诉我您的具体需求，我将为您量身定制最适合的初中化学元素周期表HTML页面！"
+  model: cerebras/qwen-3-coder-480b
+- id: '1754804008914'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1754804162304'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1754787959214'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1754804008914'
+  source_handle: source
+  target_handle: target
+- from: '1754804008914'
+  to: '1754804162304'
+  source_handle: source
+  target_handle: target
+- from: '1754804162304'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:18'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：75-dify案例分享-AI 助力初中化学学习：用 Qwen Code+Dify 一键生成交互式元素周期表网页｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769635.0635786
+updated_at: 1795771054.7665792

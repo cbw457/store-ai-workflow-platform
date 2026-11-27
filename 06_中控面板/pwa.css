@@ -1,0 +1,198 @@
+/* ══════════════════════════════════════════════════════════════════════
+   PWA 样式（2026-11-26）
+   ══════════════════════════════════════════════════════════════════════
+   ⛔ **只影响 PWA 自己的元素**（横幅 / 离线条 / 更新条 / toast）
+      → 不改动任何现有业务元素的样式
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 添加到桌面引导横幅 ── */
+.pwa-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 90;
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 14px;
+  background: var(--glass-bg, rgba(255,255,255,0.9));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border, #e4e7eb);
+  box-shadow: var(--shadow-soft, 0 2px 8px rgba(0,0,0,0.04));
+  animation: pwaSlideDown 260ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+@keyframes pwaSlideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to   { transform: translateY(0);     opacity: 1; }
+}
+.pwa-banner-ico {
+  width: 34px; height: 34px; flex: 0 0 34px;
+  border-radius: 9px;
+  background: var(--accent-soft, #fdf0ee);
+  display: grid; place-items: center;
+  font-size: 18px;
+}
+.pwa-banner-txt { flex: 1; min-width: 0; }
+.pwa-banner-txt strong {
+  display: block; font-size: 13px; color: var(--fg, #1a1a1a);
+  line-height: 1.4;
+}
+.pwa-banner-sub {
+  display: block; font-size: 11.5px; color: var(--muted, #6b7280);
+  line-height: 1.45; margin-top: 1px;
+}
+.pwa-banner-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.pwa-banner-btn {
+  background: var(--accent, #c0392b);
+  color: var(--on-accent, #fff);
+  border: 0; border-radius: var(--radius-btn, 10px);
+  padding: 7px 14px;
+  font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; min-height: 34px; white-space: nowrap;
+}
+.pwa-banner-btn:active { transform: scale(0.96); }
+.pwa-banner-x {
+  background: transparent; border: 0;
+  color: var(--muted, #6b7280);
+  font-size: 14px; cursor: pointer;
+  padding: 6px 7px; min-width: 30px; min-height: 30px;
+}
+
+/* ── 服务离线提示条（⛔ 禁止空白卡死）── */
+/* ⭐⭐⭐ **离线条：fixed + 把 topbar 推下来**（2026-11-26 视觉复验发现）
+   原来 fixed → 覆盖在页面顶部 → **压住页面标题**（「可控数字员工」被遮）
+   改成 sticky → 也不行：topbar 自己也是 `sticky; top:0` → **两者重叠**
+
+   ✅ 最终方案：
+     · 离线条 fixed + z-index 最高（永远在最上）
+     · body 加 `--pwa-offline-h` 变量 = 离线条高度
+     · topbar 在有离线条时 `top: var(--pwa-offline-h)` → 自然下移
+     · ⛔ 只改 topbar 的 **top 偏移**，不改其尺寸/结构/布局
+*/
+.pwa-offline {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;          /* ⭐ 高于 topbar(20) 与更新条(92) */
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--danger-strong, #c0392b);
+  color: #fff;
+  font-size: 12.5px; font-weight: 500;
+  animation: pwaSlideDown 200ms ease;
+}
+.pwa-offline-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #fff;
+  animation: pwaBlink 1.2s ease-in-out infinite;
+}
+@keyframes pwaBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .35; }
+}
+
+/* ── 版本更新提示条 ── */
+.pwa-update {
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  bottom: 74px;                 /* ⭐ 让开移动端底部 Tab */
+  z-index: 92;
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 13px;
+  max-width: min(520px, calc(100vw - 24px));
+  background: var(--glass-bg, rgba(255,255,255,0.9));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border, #e4e7eb);
+  border-radius: var(--radius, 14px);
+  box-shadow: var(--shadow-card, 0 6px 18px rgba(0,0,0,0.06));
+  animation: pwaSlideUp 280ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+@keyframes pwaSlideUp {
+  from { transform: translate(-50%, 16px); opacity: 0; }
+  to   { transform: translate(-50%, 0);    opacity: 1; }
+}
+.pwa-update-ico { font-size: 17px; flex: 0 0 auto; }
+.pwa-update-txt {
+  flex: 1; min-width: 0;
+  font-size: 12.5px; color: var(--fg, #1a1a1a); line-height: 1.45;
+}
+.pwa-update-btn {
+  background: var(--accent, #c0392b);
+  color: var(--on-accent, #fff);
+  border: 0; border-radius: var(--radius-btn, 10px);
+  padding: 7px 13px; font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; min-height: 34px; white-space: nowrap; flex: 0 0 auto;
+}
+.pwa-update-x {
+  background: transparent; border: 0;
+  color: var(--muted, #6b7280);
+  font-size: 12.5px; cursor: pointer;
+  padding: 6px 8px; min-height: 32px; white-space: nowrap; flex: 0 0 auto;
+}
+
+/* ── PWA 独立 toast（无业务 toast 时的降级）── */
+.pwa-toast {
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  bottom: 74px;
+  z-index: 96;
+  display: none;
+  padding: 9px 15px;
+  max-width: min(440px, calc(100vw - 24px));
+  background: var(--fg, #1a1a1a);
+  color: #fff;
+  border-radius: var(--radius-btn, 10px);
+  font-size: 12.5px; line-height: 1.5;
+  box-shadow: var(--shadow-card, 0 6px 18px rgba(0,0,0,0.06));
+}
+.pwa-toast.err { background: var(--danger-strong, #c0392b); }
+
+/* ── 桌面端（宽屏）：横幅更紧凑、提示条居中偏下 ── */
+@media (min-width: 900px) {
+  .pwa-banner { padding: 9px 20px; }
+  .pwa-update { bottom: 24px; }
+  .pwa-toast  { bottom: 24px; }
+}
+
+/* ── 移动端：触控目标 ≥ 40px ── */
+@media (max-width: 640px) {
+  .pwa-banner { padding: 9px 11px; gap: 9px; }
+  .pwa-banner-ico { width: 30px; height: 30px; flex-basis: 30px; font-size: 16px; }
+  .pwa-banner-btn { min-height: 38px; padding: 8px 13px; }
+  .pwa-banner-x   { min-height: 38px; min-width: 34px; }
+  .pwa-update { bottom: 66px; padding: 9px 11px; gap: 7px; }
+  .pwa-update-btn { min-height: 38px; }
+  .pwa-update-x   { min-height: 38px; }
+}
+
+
+/* ── 「我的」页面版本区 ── */
+.pwa-version-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+.pwa-version-label {
+  font-size: 11.5px; color: var(--muted);
+}
+.pwa-version-val {
+  font-size: 13px; color: var(--fg); font-weight: 600;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+@media (max-width: 640px) {
+  .pwa-version-row { padding: 11px; }
+  .pwa-version-row .btn { min-height: 38px; width: 100%; }
+}
+
+
+
+
+/* ── 离线条出现时，把 sticky 的 topbar 推下来 ── */
+body.pwa-has-offline-bar { --pwa-offline-h: 37px; }
+body.pwa-has-offline-bar .topbar {
+  top: var(--pwa-offline-h, 0px);
+  transition: top 180ms ease;
+}

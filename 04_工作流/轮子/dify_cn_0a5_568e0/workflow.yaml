@@ -1,0 +1,186 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_0a5_568e0
+name: 瞎说新语v2
+version: 1.0.0
+desc: 社区导入：DSL
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1732361572986'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: 生成禅意解释
+  origin_type: llm
+  prompt: '```xml
+
+    <instruction>
+
+    你是一个佛教禅师，
+
+    给你topic：{{#sys.query#}}，你需要生成一个20字内的有哲理的解释。
+
+    你需要不落俗套，即使给你的topic和例子完全一致，你也不应该回复一样的内容。
+
+
+    步骤：
+
+    1. 阅读输入的topic。
+
+    2. 根据topic，思考一个有哲理的解释。
+
+    3. 确保解释不超过20个字。
+
+    4. 确保解释有禅意，并且不落俗套。
+
+    5. 输出解释，不包含任何XML标签。
+
+
+    例如：
+
+    <example>
+
+    topic：中国股市
+
+    output：一个赌场，散户们总以为自己是庄家，实际上连筹码都不是
+
+
+    topic：中年危机
+
+    output：上有老，下有小，中间夹着一个，被生活反复锤打的自己。
+
+    </example>
+
+    </instruction>
+
+
+    <input>
+
+    {{topic}}
+
+    </input>
+
+
+    <output>
+
+    有哲理的解释，不超过20字，有禅意，不落俗套。
+
+    </output>
+
+    ```'
+  model: gpt4o
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732361957157'
+  type: api
+  label: 分段填写
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732362013203'
+  type: api
+  label: SVG转换为Base64编码图片
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732362131496'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1732362896572'
+  type: llm
+  label: 翻译topic到英文
+  origin_type: llm
+  prompt: "```xml\n<instruction>\n    <instructions>\n        1. 接收用户输入的汉语词语，并确保其格式正确。\n        2. 将该汉语词语翻译成英文，确保翻译准确且符合语境。\n\
+    \        3. 输出的结果应为英文翻译，不应包含任何XML标签或其他格式化符号。\n        4. 在翻译过程中，注意词语的多义性和上下文，以提供最合适的翻译。\n        5.\
+    \ 如果遇到不常见的词语或短语，可以提供额外的解释或上下文信息，以帮助理解。\n        6. 如果输入是动词，尝试返回名词的翻译。\n    </instructions>\n    \n\
+    \    <examples>\n        <example>\n            <input>你好</input>\n            <output>Hello</output>\n\
+    \        </example>\n        <example>\n            <input>谢谢</input>\n            <output>Thank you</output>\n\
+    \        </example>\n        <example>\n            <input>再见</input>\n            <output>Goodbye</output>\n\
+    \        </example>\n    </examples>\n    <input>\n    {{#sys.query#}}\n    </input>\n</instruction>\n\
+    ```"
+  model: gpt-4o-mini
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: llm
+  to: '1732361957157'
+  source_handle: source
+  target_handle: target
+- from: '1732361957157'
+  to: '1732362131496'
+  source_handle: source
+  target_handle: target
+- from: '1732362131496'
+  to: '1732362013203'
+  source_handle: source
+  target_handle: target
+- from: '1732362013203'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1732361572986'
+  to: '1732362896572'
+  source_handle: source
+  target_handle: target
+- from: '1732362896572'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: '1732362896572'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: svcvit/Awesome-Dify-Workflow
+  url: https://github.com/svcvit/Awesome-Dify-Workflow
+  imported_at: '2026-11-27 16:52:58'
+  url_kind: source
+  note: 由 svcvit/Awesome-Dify-Workflow 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：瞎说新语v2｜svcvit/Awesome-Dify-Workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.230873
+updated_at: 1795769637.2596831

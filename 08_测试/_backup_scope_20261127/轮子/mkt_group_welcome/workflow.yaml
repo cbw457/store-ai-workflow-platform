@@ -1,0 +1,111 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_group_welcome
+name: 社群分层欢迎语（新客/老客/会员）
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 按客户分层自动生成欢迎语
+tags:
+- 社群
+- 欢迎语
+- 分层
+slots:
+- key: customer_type
+  label: 客户类型
+  type: text
+  required: true
+  prompt: 这位是新客、老客还是会员？
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼他/她？
+- key: store_name
+  label: 门店名称
+  type: text
+  required: true
+  prompt: 我们门店叫什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - customer_type
+  - customer_name
+  - store_name
+- id: br1
+  type: branch
+  label: 分层分支
+  branches:
+  - name: 新客
+    condition: '{{customer_type}} == 新客'
+    value: l_new
+    id: l_new
+  - name: 老客
+    condition: '{{customer_type}} == 老客'
+    value: l_old
+    id: l_old
+  - name: 会员
+    condition: '{{customer_type}} == 会员'
+    value: l_vip
+    id: l_vip
+    is_default: true
+- id: l_new
+  type: llm
+  label: 新客欢迎语
+  prompt: 写一条社群新客欢迎语。称呼：{{customer_name}}，门店：{{store_name}}。要求：友好不过度热情，给出1 个自然引导（问需求或给福利）。
+- id: l_old
+  type: llm
+  label: 老客欢迎语
+  prompt: 写一条社群老客欢迎语。称呼：{{customer_name}}，门店：{{store_name}}。要求：有熟人感，表达记得上次消费，带1 个回店理由。
+- id: l_vip
+  type: llm
+  label: 会员欢迎语
+  prompt: 写一条社群会员欢迎语。称呼：{{customer_name}}，门店：{{store_name}}。要求：体现专属感，点出会员权益1 项，克制不推销。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 欢迎语
+edges:
+- from: c1
+  to: br1
+- from: br1
+  to: l_new
+  source_handle: l_new
+- from: br1
+  to: l_old
+  source_handle: l_old
+- from: br1
+  to: l_vip
+  source_handle: l_vip
+- from: l_new
+  to: a1
+- from: l_old
+  to: a1
+- from: l_vip
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：社群分层欢迎语（新客/老客/会员）｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.0792289
+updated_at: 1795752483.1047993

@@ -1,0 +1,242 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_10_b9645
+name: 获取金融投资新闻top10
+version: 1.0.0
+desc: 社区导入：10_搜索资讯
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1739247873118'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: '1739247876689'
+  type: api
+  label: 日期获取
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1739248078699'
+  type: api
+  label: DAILYUPSIDE
+  origin_type: tool
+  method: POST
+  tool: scrape
+  url: plugin://scrape
+- id: '1739248185140'
+  type: api
+  label: EDWARD JONES
+  origin_type: tool
+  method: POST
+  tool: scrape
+  url: plugin://scrape
+- id: '1739248251833'
+  type: llm
+  label: DAILYUPSIDE REPORTER
+  origin_type: llm
+  prompt: '<instructions>
+
+    根据提供的Markdown英文新闻，你的任务是列出新闻并逐一进行总结。
+
+
+    英文行文按照如下格式来提供，其中[Title], [Content], [NewsType]为占位符：
+
+    [NewsType(auto, economics, indicators, inflation)]\n
+
+    # [Title]
+
+    [Content]
+
+    以及
+
+    ## Extra Upside
+
+    - **[Title]:** [Content]
+
+
+    对于每一条新闻，你需要使用以下模板创建中文总结：
+
+
+    标题：xxx
+
+    内容：xxx
+
+    \n\n---\n\n
+
+    标题：xxx
+
+    内容：xxx
+
+
+    标题与内容应该为中文。并且标题应具有吸引力，并涵盖新闻中的三个要素：谁、何时、发生了什么。内容应是对新闻的概括性陈述。
+
+
+    以下是需要遵循的步骤：
+
+
+    1. 阅读提供的Markdown英文新闻。
+
+    2. 剔除最后有“\*”的“新闻”，因为该“新闻”是广告
+
+    2. 识别每条新闻中的关键要素：谁、何时、发生了什么。
+
+    3. 为每条新闻创建一个包含这些关键要素的吸引人的标题。
+
+    4. 撰写一条概括性陈述，总结每条新闻的内容。
+
+    5. 对于内容中提到关键数据、成果、举措或事件以及任何吸引眼的内容，通过markdown bold语法进行重点展示。
+
+
+    请确保你的输出不包含任何XML标签。
+
+    </instructions>'
+  model: deepseek-chat
+- id: '1739248406429'
+  type: llm
+  label: EDWARD JONES REPORTER
+  origin_type: llm
+  prompt: '<instructions>
+
+    根据提供的Markdown英文新闻，你的任务是列出新闻并逐一进行总结。
+
+
+    英文行文按照如下格式来提供，其中[Title], [Content], [NewsType]为占位符：
+
+    **[Date(Thursday, 01/30/2025 a.m.)]**\n\n
+
+    **[Title] –** [Content] ...
+
+
+    对于每一条新闻，你需要使用以下模板创建中文总结：
+
+
+    标题：xxx
+
+    内容：xxx
+
+    \n\n---\n\n
+
+    标题：xxx
+
+    内容：xxx
+
+
+    标题与内容应该为中文。并且标题应具有吸引力，并涵盖新闻中的三个要素：谁、何时、发生了什么。内容应是对新闻的概括性陈述。
+
+
+    以下是需要遵循的步骤：
+
+
+    1. 请选择日期为{{#1739247876689.ejDate#}}的新闻进行阅读，不要阅读日期为其他事件的新闻内容。
+
+    2. 阅读提供的Markdown英文新闻。
+
+    3. 识别每条新闻中的关键要素：谁、何时、发生了什么。
+
+    4. 为每条新闻创建一个包含这些关键要素的吸引人的标题。
+
+    5. 撰写一条概括性陈述，总结每条新闻的内容。
+
+    5. 对于内容中提到关键数据、成果、举措或事件以及任何吸引眼的内容，通过markdown bold语法进行重点展示。
+
+
+    请确保你的输出不包含任何XML标签。
+
+    </instructions>'
+  model: deepseek-chat
+- id: '1739248468102'
+  type: api
+  label: 输出格式整理
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1739248558398'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - output
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1739247873118'
+  to: '1739247876689'
+  source_handle: source
+  target_handle: target
+- from: '1739247876689'
+  to: '1739248078699'
+  source_handle: source
+  target_handle: target
+- from: '1739247876689'
+  to: '1739248185140'
+  source_handle: source
+  target_handle: target
+- from: '1739248078699'
+  to: '1739248251833'
+  source_handle: source
+  target_handle: target
+- from: '1739248185140'
+  to: '1739248406429'
+  source_handle: source
+  target_handle: target
+- from: '1739248251833'
+  to: '1739248468102'
+  source_handle: source
+  target_handle: target
+- from: '1739248406429'
+  to: '1739248468102'
+  source_handle: source
+  target_handle: target
+- from: '1739248468102'
+  to: '1739248558398'
+  source_handle: source
+  target_handle: target
+- from: '1739248558398'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:52'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：获取金融投资新闻top10｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769632.9143586
+updated_at: 1795771047.0478966

@@ -1,0 +1,146 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_66d060
+name: dify_不同类型的异常处理
+version: 1.0.0
+desc: 社区导入：dify_不同类型的异常处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1733909511549'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - input
+- id: answer
+  type: assemble
+  label: Answer
+  origin_type: answer
+  outputs:
+  - result
+- id: '1733909519940'
+  type: api
+  label: HTTP Request
+  origin_type: http-request
+  url: '{{#sys.query#}}'
+  method: GET
+- id: '1733910151008'
+  type: branch
+  label: IF/ELSE
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+- id: '1733910320961'
+  type: assemble
+  label: Answer 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '17339104053230'
+  type: assemble
+  label: Answer (1)
+  origin_type: answer
+  outputs:
+  - result
+- id: '17339104116060'
+  type: assemble
+  label: Answer (2)
+  origin_type: answer
+  outputs:
+  - result
+- id: '17339104173770'
+  type: assemble
+  label: Answer (3)
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1733909511549'
+  to: '1733909519940'
+  source_handle: source
+  target_handle: target
+- from: '1733909519940'
+  to: '1733910151008'
+  source_handle: fail-branch
+  target_handle: target
+- from: '1733910151008'
+  to: answer
+  source_handle: 'true'
+  target_handle: target
+- from: '1733909519940'
+  to: '1733910320961'
+  source_handle: source
+  target_handle: target
+- from: '1733910151008'
+  to: '17339104053230'
+  source_handle: dbb260c8-3f59-46e9-b4ed-b0b5a1a9f49d
+  target_handle: target
+- from: '1733910151008'
+  to: '17339104116060'
+  source_handle: 41c21d2a-3910-4a67-98ba-4a610fa4824d
+  target_handle: target
+- from: '1733910151008'
+  to: '17339104173770'
+  source_handle: 1625a33e-7176-4cc8-a87f-8a436d156536
+  target_handle: target
+- from: '17339104173770'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/不同类型的异常处理.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_不同类型的异常处理.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_不同类型的异常处理｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769685.248155
+updated_at: 1795769685.2757704

@@ -1,0 +1,109 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_12_e98a8
+name: Twitter 账号分析助手
+version: 1.0.0
+desc: 社区导入：12_社交媒体运营
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: id
+  label: ID
+  type: text
+  required: true
+  prompt: 请提供ID
+  options: []
+nodes:
+- id: '1728637656381'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - id
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '分析这个twitter用户的主页：{{#context#}}
+
+    执行以下的指令:
+
+    {{#sys.query#}}'
+  model: llama3.2:latest
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1728637708804'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1728637912028'
+  type: api
+  label: HTTP 请求
+  origin_type: http-request
+  url: https://api.crawlbase.com
+  method: GET
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: llm
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1728637656381'
+  to: '1728637708804'
+  source_handle: source
+  target_handle: target
+- from: '1728637708804'
+  to: '1728637912028'
+  source_handle: source
+  target_handle: target
+- from: '1728637912028'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: '1728637912028'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:49:56'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：Twitter 账号分析助手｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769633.639737
+updated_at: 1795771047.001325

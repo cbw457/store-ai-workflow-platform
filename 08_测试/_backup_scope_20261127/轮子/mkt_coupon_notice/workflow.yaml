@@ -1,0 +1,79 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_coupon_notice
+name: 优惠券发放通知文案生成
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 优惠券发放的群发与私聊两版文案
+tags:
+- 优惠券
+- 通知
+slots:
+- key: coupon
+  label: 优惠券面额/内容
+  type: text
+  required: true
+  prompt: 发什么券？（如 满200减50）
+- key: validity
+  label: 有效期
+  type: text
+  required: true
+  prompt: 券什么时候到期？
+- key: scope
+  label: 适用范围
+  type: text
+  required: true
+  prompt: 哪些项目能用？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - coupon
+  - validity
+  - scope
+- id: l1
+  type: llm
+  label: 通知文案
+  prompt: 写一条优惠券发放通知文案。券：{{coupon}}，有效期：{{validity}}，范围：{{scope}}。要求：简洁突出「省多少钱」，含领取动作引导。
+- id: l2
+  type: llm
+  label: 私聊版文案
+  prompt: 把上面的优惠券通知改写成一对一私聊口吻，更口语、更短。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 群发文案
+  - 私聊文案
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_seo_slug
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：优惠券发放通知文案生成｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+created_at: 1795752483.1573505
+updated_at: 1795752483.178404

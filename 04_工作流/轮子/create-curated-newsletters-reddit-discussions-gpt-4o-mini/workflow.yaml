@@ -1,0 +1,262 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: create-curated-newsletters-reddit-discussions-gpt-4o-mini
+name: create-curated-newsletters-reddit-discussions-gpt-4o-mini
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：create-curated-newsletters-from-reddit-discussions-with-gpt-4o-mini-and-gmail
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: when_clicking_execute_workflow_f11f71
+  type: collect
+  label: When clicking ‘Execute workflow’
+  origin_type: n8n-nodes-base.manualTrigger
+  origin_name: When clicking ‘Execute workflow’
+  type_version: 1
+  slots:
+  - input
+- id: get_many_posts
+  type: api
+  label: Get many posts
+  origin_type: n8n-nodes-base.reddit
+  origin_name: Get many posts
+  type_version: 1
+  url: n8n://reddit
+  method: POST
+- id: set_topic_of_interest
+  type: assemble
+  label: Set topic of interest
+  origin_type: n8n-nodes-base.set
+  origin_name: Set topic of interest
+  type_version: 3.4
+  outputs:
+  - result
+- id: loop_over_items
+  type: branch
+  label: Loop Over Items
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Loop Over Items
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: post
+  type: assemble
+  label: post
+  origin_type: n8n-nodes-base.set
+  origin_name: post
+  type_version: 3.4
+  outputs:
+  - result
+- id: merge
+  type: branch
+  label: Merge
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: clean_comments
+  type: api
+  label: clean comments
+  origin_type: n8n-nodes-base.code
+  origin_name: clean comments
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: merge_comments
+  type: api
+  label: merge comments
+  origin_type: n8n-nodes-base.code
+  origin_name: merge comments
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: merge_summaries
+  type: api
+  label: merge summaries
+  origin_type: n8n-nodes-base.code
+  origin_name: merge summaries
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: create_newsletter
+  type: llm
+  label: create newsletter
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: create newsletter
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：create newsletter（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: summarize_post_comments
+  type: llm
+  label: Summarize post + comments
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Summarize post + comments
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：Summarize post + comments（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: filter_topic_of_interest
+  type: llm
+  label: filter topic of interest
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: filter topic of interest
+  type_version: 1.8
+  prompt: '# 待补全提示词
+
+    # 来源节点：filter topic of interest（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: send_a_message
+  type: api
+  label: Send a message
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Send a message
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: select_top_10_post
+  type: api
+  label: Select Top 10 Post
+  origin_type: n8n-nodes-base.code
+  origin_name: Select Top 10 Post
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: string_to_json
+  type: api
+  label: String to Json
+  origin_type: n8n-nodes-base.code
+  origin_name: String to Json
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: if_topic_of_interest
+  type: branch
+  label: If topic of interest
+  origin_type: n8n-nodes-base.if
+  origin_name: If topic of interest
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: get_post_comments
+  type: api
+  label: Get post comments
+  origin_type: n8n-nodes-base.reddit
+  origin_name: Get post comments
+  type_version: 1
+  url: n8n://reddit
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: post
+  to: get_post_comments
+  source_handle: main
+- from: post
+  to: merge
+  source_handle: main
+- from: merge
+  to: summarize_post_comments
+  source_handle: main
+- from: get_many_posts
+  to: select_top_10_post
+  source_handle: main
+- from: string_to_json
+  to: if_topic_of_interest
+  source_handle: main
+- from: clean_comments
+  to: merge_comments
+  source_handle: main
+- from: merge_comments
+  to: merge
+  source_handle: main
+- from: loop_over_items
+  to: merge_summaries
+  source_handle: main
+- from: loop_over_items
+  to: post
+  source_handle: main
+- from: merge_summaries
+  to: create_newsletter
+  source_handle: main
+- from: get_post_comments
+  to: clean_comments
+  source_handle: main
+- from: create_newsletter
+  to: send_a_message
+  source_handle: main
+- from: select_top_10_post
+  to: set_topic_of_interest
+  source_handle: main
+- from: if_topic_of_interest
+  to: loop_over_items
+  source_handle: main
+- from: set_topic_of_interest
+  to: filter_topic_of_interest
+  source_handle: main
+- from: filter_topic_of_interest
+  to: string_to_json
+  source_handle: main
+- from: summarize_post_comments
+  to: loop_over_items
+  source_handle: main
+- from: when_clicking_execute_workflow_f11f71
+  to: get_many_posts
+  source_handle: main
+- from: get_post_comments
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:31'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：create-curated-newsletters-reddit-discussions-gpt-4o-mini｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.7409575
+updated_at: 1795772186.7760718

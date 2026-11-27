@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: baby_profile_create
+name: 母婴顾客建档与需求梳理
+version: 1.0.0
+scene: store_ops
+industries:
+- baby
+status: listed
+desc: 母婴顾客建档与需求梳理
+tags:
+- 母婴
+- 建档
+- 需求
+slots:
+- key: baby_info
+  label: 宝宝信息
+  type: text
+  required: true
+  prompt: 宝宝多大？性别？
+- key: stage
+  label: 当前阶段
+  type: text
+  required: true
+  prompt: 在哪个阶段？（孕期/新生儿/辅食期）
+- key: needs
+  label: 家长需求
+  type: text
+  required: true
+  prompt: 家长最想解决什么？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - baby_info
+  - stage
+  - needs
+- id: l1
+  type: llm
+  label: 建档梳理
+  prompt: '写母婴顾客建档内容。宝宝：{{baby_info}}，阶段：{{stage}}，需求：{{needs}}。
+
+    输出：宝宝基本信息、阶段关注点、建议关注方向、下次跟进时间建议。**不针对疾病给医疗建议**。'
+- id: l2
+  type: llm
+  label: 建档确认话术
+  prompt: 把建档要点写成一段跟家长确认的话术，问清忌口/过敏/使用习惯。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 建档内容
+  - 确认话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：母婴顾客建档与需求梳理｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 母婴
+created_at: 1795769683.3070347
+updated_at: 1795769683.3285868

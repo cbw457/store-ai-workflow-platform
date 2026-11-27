@@ -1,0 +1,209 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: automate-customer-support-multilingual-chatbot-gpt-5-nano
+name: automate-customer-support-multilingual-chatbot-gpt-5-nano
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：automate-customer-support-with-multilingual-chatbot-using-gpt-5-nano-for-ecommer
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: when_chat_message_received
+  type: collect
+  label: When chat message received
+  origin_type: '@n8n/n8n-nodes-langchain.chatTrigger'
+  origin_name: When chat message received
+  type_version: 1.3
+  slots:
+  - input
+- id: structured_output_parser
+  type: assemble
+  label: Structured Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output Parser
+  type_version: 1.3
+  outputs:
+  - result
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-5-nano'', ''cachedResultName'': ''gpt-5-nano''}'
+- id: split_out
+  type: branch
+  label: Split Out
+  origin_type: n8n-nodes-base.splitOut
+  origin_name: Split Out
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: openai_chat_model2
+  type: llm
+  label: OpenAI Chat Model2
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model2
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model2（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-5-nano'', ''cachedResultName'': ''gpt-5-nano''}'
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: ecommerce_language_prompts
+  type: assemble
+  label: Ecommerce Language Prompts
+  origin_type: n8n-nodes-base.set
+  origin_name: Ecommerce Language Prompts
+  type_version: 3.4
+  outputs:
+  - result
+- id: keep_only_selected_language
+  type: branch
+  label: Keep Only Selected Language
+  origin_type: n8n-nodes-base.merge
+  origin_name: Keep Only Selected Language
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: detect_language
+  type: llm
+  label: Detect Language
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Detect Language
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：Detect Language（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: chat_agent
+  type: llm
+  label: Chat Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Chat Agent
+  type_version: 2.2
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''When chat message received'').item.json.chatInput }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: split_out
+  to: keep_only_selected_language
+  source_handle: main
+- from: simple_memory
+  to: chat_agent
+  source_handle: ai_memory
+- from: detect_language
+  to: keep_only_selected_language
+  source_handle: main
+- from: openai_chat_model
+  to: detect_language
+  source_handle: ai_languageModel
+- from: openai_chat_model2
+  to: chat_agent
+  source_handle: ai_languageModel
+- from: structured_output_parser
+  to: detect_language
+  source_handle: ai_outputParser
+- from: ecommerce_language_prompts
+  to: split_out
+  source_handle: main
+- from: when_chat_message_received
+  to: detect_language
+  source_handle: main
+- from: when_chat_message_received
+  to: ecommerce_language_prompts
+  source_handle: main
+- from: keep_only_selected_language
+  to: chat_agent
+  source_handle: main
+- from: chat_agent
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:54'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：automate-customer-support-multilingual-chatbot-gpt-5-nano｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.6184523
+updated_at: 1795772198.638083

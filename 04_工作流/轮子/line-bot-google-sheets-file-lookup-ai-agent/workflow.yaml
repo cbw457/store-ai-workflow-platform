@@ -1,0 +1,179 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: line-bot-google-sheets-file-lookup-ai-agent
+name: line-bot-google-sheets-file-lookup-ai-agent
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：line-bot-google-sheets-file-lookup-with-ai-agent
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+- key: httpmethod
+  label: httpMethod
+  type: text
+  required: true
+  prompt: 请提供httpMethod
+nodes:
+- id: webhook
+  type: collect
+  label: Webhook
+  origin_type: n8n-nodes-base.webhook
+  origin_name: Webhook
+  type_version: 1
+  slots:
+  - path
+  - httpmethod
+- id: google_sheets_lookup
+  type: api
+  label: Google Sheets Lookup
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Google Sheets Lookup
+  type_version: 1
+  url: n8n://googlesheets
+  method: POST
+- id: if_file_exists
+  type: branch
+  label: IF File Exists
+  origin_type: n8n-nodes-base.if
+  origin_name: IF File Exists
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - path
+
+    - httpMethod
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $json.textinput }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: edit_fields
+  type: assemble
+  label: Edit Fields
+  origin_type: n8n-nodes-base.set
+  origin_name: Edit Fields
+  type_version: 3.4
+  outputs:
+  - result
+- id: http_request_-_found
+  type: api
+  label: HTTP Request - Found
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: HTTP Request - Found
+  type_version: 4.2
+  url: https://api.line.me/v2/bot/message/reply
+  method: POST
+- id: http_request_-_not_found
+  type: api
+  label: HTTP Request - Not Found
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: HTTP Request - Not Found
+  type_version: 4.2
+  url: https://api.line.me/v2/bot/message/reply
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: webhook
+  to: edit_fields
+  source_handle: main
+- from: ai_agent
+  to: google_sheets_lookup
+  source_handle: main
+- from: edit_fields
+  to: ai_agent
+  source_handle: main
+- from: if_file_exists
+  to: http_request_-_found
+  source_handle: main
+- from: openai_chat_model
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: google_sheets_lookup
+  to: if_file_exists
+  source_handle: main
+- from: http_request_-_not_found
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:44'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：line-bot-google-sheets-file-lookup-ai-agent｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.2424188
+updated_at: 1795772198.8575416

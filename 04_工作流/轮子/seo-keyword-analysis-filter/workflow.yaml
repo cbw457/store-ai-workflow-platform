@@ -1,0 +1,318 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: seo-keyword-analysis-filter
+name: seo-keyword-analysis-filter
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：seo-keyword-analysis-and-filter
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: when_clicking_test_workflow_0b6806
+  type: collect
+  label: When clicking ‘Test workflow’
+  origin_type: n8n-nodes-base.manualTrigger
+  origin_name: When clicking ‘Test workflow’
+  type_version: 1
+  slots:
+  - input
+- id: openai_chat_model
+  type: llm
+  label: OpenAI Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-4o-mini'', ''cachedResultName'': ''gpt-4o-mini''}'
+- id: get_the_rule_data
+  type: api
+  label: get the rule data
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: get the rule data
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: transform_the_data
+  type: api
+  label: transform the data
+  origin_type: n8n-nodes-base.extractFromFile
+  origin_name: transform the data
+  type_version: 1
+  url: n8n://extractfromfile
+  method: POST
+- id: data_processing
+  type: assemble
+  label: data processing
+  origin_type: n8n-nodes-base.aggregate
+  origin_name: data processing
+  type_version: 1
+  outputs:
+  - result
+- id: add_a_merge_field
+  type: assemble
+  label: add a merge field
+  origin_type: n8n-nodes-base.set
+  origin_name: add a merge field
+  type_version: 3.4
+  outputs:
+  - result
+- id: get_the_keyword_data
+  type: api
+  label: get the keyword data
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: get the keyword data
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: transform_the_data1
+  type: api
+  label: transform the data1
+  origin_type: n8n-nodes-base.extractFromFile
+  origin_name: transform the data1
+  type_version: 1
+  url: n8n://extractfromfile
+  method: POST
+- id: filter_by_volume_and_kd
+  type: branch
+  label: filter by volume and kd
+  origin_type: n8n-nodes-base.if
+  origin_name: filter by volume and kd
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: add_the_merge_field
+  type: assemble
+  label: add the merge field
+  origin_type: n8n-nodes-base.set
+  origin_name: add the merge field
+  type_version: 3.4
+  outputs:
+  - result
+- id: merge_rule_and_keyword
+  type: branch
+  label: Merge rule and keyword
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge rule and keyword
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: filter_the_keyword_by_normal_rule
+  type: api
+  label: filter the keyword by normal rule
+  origin_type: n8n-nodes-base.code
+  origin_name: filter the keyword by normal rule
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: filter_the_data_for_deep_rule
+  type: branch
+  label: filter the data for deep rule
+  origin_type: n8n-nodes-base.if
+  origin_name: filter the data for deep rule
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: ai_classifier
+  type: branch
+  label: AI Classifier
+  origin_type: '@n8n/n8n-nodes-langchain.textClassifier'
+  origin_name: AI Classifier
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: code_fix_the_ai_analysis
+  type: api
+  label: Code fix the AI analysis
+  origin_type: n8n-nodes-base.code
+  origin_name: Code fix the AI analysis
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: filter_the_right_data
+  type: branch
+  label: Filter the right data
+  origin_type: n8n-nodes-base.filter
+  origin_name: Filter the right data
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: data_formatting
+  type: assemble
+  label: data formatting
+  origin_type: n8n-nodes-base.set
+  origin_name: data formatting
+  type_version: 3.4
+  outputs:
+  - result
+- id: merge_the_filter_catagory
+  type: branch
+  label: Merge the filter catagory
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge the filter catagory
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: merge_with_initial_data
+  type: branch
+  label: Merge with initial data
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge with initial data
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: output_the_results
+  type: api
+  label: output the results
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: output the results
+  type_version: 4.5
+  url: n8n://googlesheets
+  method: POST
+- id: data_processing2
+  type: assemble
+  label: data processing2
+  origin_type: n8n-nodes-base.set
+  origin_name: data processing2
+  type_version: 3.4
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: ai_classifier
+  to: code_fix_the_ai_analysis
+  source_handle: main
+- from: ai_classifier
+  to: data_formatting
+  source_handle: main
+- from: data_formatting
+  to: merge_the_filter_catagory
+  source_handle: main
+- from: data_processing
+  to: add_a_merge_field
+  source_handle: main
+- from: data_processing2
+  to: merge_the_filter_catagory
+  source_handle: main
+- from: openai_chat_model
+  to: ai_classifier
+  source_handle: ai_languageModel
+- from: add_a_merge_field
+  to: merge_rule_and_keyword
+  source_handle: main
+- from: get_the_rule_data
+  to: transform_the_data
+  source_handle: main
+- from: transform_the_data
+  to: data_processing
+  source_handle: main
+- from: add_the_merge_field
+  to: merge_rule_and_keyword
+  source_handle: main
+- from: transform_the_data1
+  to: filter_by_volume_and_kd
+  source_handle: main
+- from: transform_the_data1
+  to: merge_with_initial_data
+  source_handle: main
+- from: get_the_keyword_data
+  to: transform_the_data1
+  source_handle: main
+- from: filter_the_right_data
+  to: merge_the_filter_catagory
+  source_handle: main
+- from: merge_rule_and_keyword
+  to: filter_the_keyword_by_normal_rule
+  source_handle: main
+- from: merge_with_initial_data
+  to: output_the_results
+  source_handle: main
+- from: filter_by_volume_and_kd
+  to: add_the_merge_field
+  source_handle: main
+- from: filter_by_volume_and_kd
+  to: data_processing2
+  source_handle: main
+- from: code_fix_the_ai_analysis
+  to: filter_the_right_data
+  source_handle: main
+- from: merge_the_filter_catagory
+  to: merge_with_initial_data
+  source_handle: main
+- from: filter_the_data_for_deep_rule
+  to: merge_the_filter_catagory
+  source_handle: main
+- from: filter_the_data_for_deep_rule
+  to: ai_classifier
+  source_handle: main
+- from: when_clicking_test_workflow_0b6806
+  to: get_the_keyword_data
+  source_handle: main
+- from: when_clicking_test_workflow_0b6806
+  to: get_the_rule_data
+  source_handle: main
+- from: filter_the_keyword_by_normal_rule
+  to: filter_the_data_for_deep_rule
+  source_handle: main
+- from: data_processing2
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:16'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：seo-keyword-analysis-filter｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.362396
+updated_at: 1795772186.4075425

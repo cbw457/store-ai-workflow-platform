@@ -1,0 +1,74 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_20f_c30e1
+name: 74-dify案例分享-解锁 AI 搜索新玩法：Dify 秘塔搜索工作流搭建教程与效果展示
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_20f_c30e1
+required_slots:
+- slot_22ea1c
+- scope
+- size
+- includesummary
+- includerawcontent
+- concisesnippet
+missing_slots_prompt: 还需要您提供：查询、搜索范围、结果数量、返回精简的原文匹配信息、通过网页的摘要信息进行召回增强、抓取所有来源网页原文。您补上这些信息我就能继续。
+slots:
+- key: slot_22ea1c
+  label: 查询
+  type: text
+  required: true
+  prompt: 请提供查询
+- key: scope
+  label: 搜索范围
+  type: select
+  required: true
+  prompt: 请提供搜索范围
+- key: size
+  label: 结果数量
+  type: select
+  required: true
+  prompt: 请提供结果数量
+- key: page
+  label: 页码
+  type: select
+  required: false
+  prompt: （可选）页码
+- key: includesummary
+  label: 返回精简的原文匹配信息
+  type: select
+  required: true
+  prompt: 请提供返回精简的原文匹配信息
+- key: includerawcontent
+  label: 通过网页的摘要信息进行召回增强
+  type: select
+  required: true
+  prompt: 请提供通过网页的摘要信息进行召回增强
+- key: concisesnippet
+  label: 抓取所有来源网页原文
+  type: select
+  required: true
+  prompt: 请提供抓取所有来源网页原文
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:16'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：74-dify案例分享-解锁 AI 搜索新玩法：Dify 秘塔搜索工作流搭建教程与效果展示｜wwwzhouhui/dify-for-dsl】
+cron: ''
+nodes: 28

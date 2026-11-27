@@ -1,0 +1,49 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.beauty_card_soft_plant
+name: 卡项温和种草沟通话术
+version: 1.0.0
+desc: 卡项温和种草与顾虑化解
+scene: marketing
+scene_name: 营销获客
+industries:
+- beauty
+status: draft
+source_workflow: 04_工作流/轮子/beauty_card_soft_plant
+required_slots:
+- card_name
+- card_content
+- customer_profile
+missing_slots_prompt: 还需要您提供：卡项名称、卡项内容、顾客画像。您补上这些信息我就能继续。
+slots:
+- key: card_name
+  label: 卡项名称
+  type: text
+  required: true
+  prompt: 卡叫什么？
+- key: card_content
+  label: 卡项内容
+  type: text
+  required: true
+  prompt: 包含哪些项目？
+- key: customer_profile
+  label: 顾客画像
+  type: text
+  required: true
+  prompt: 她平时的需求和顾虑？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：卡项温和种草沟通话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

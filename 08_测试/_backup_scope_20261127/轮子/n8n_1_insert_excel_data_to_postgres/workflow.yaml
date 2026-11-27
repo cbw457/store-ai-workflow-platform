@@ -1,0 +1,78 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: n8n_1_insert_excel_data_to_postgres
+name: n8n_1_Insert_Excel_data_to_Postgres
+version: 1.0.0
+scene: document
+industries: []
+status: listed
+desc: 社区导入：n8n_1_Insert_Excel_data_to_Postgres
+tags:
+- 社区导入
+- n8n导入
+- 社区导入
+slots: []
+nodes:
+- id: read_binary_file
+  type: api
+  label: Read Binary File
+  origin_type: n8n-nodes-base.readBinaryFile
+  origin_name: Read Binary File
+  type_version: 1
+  url: n8n://readbinaryfile
+  method: POST
+- id: spreadsheet_file1
+  type: api
+  label: Spreadsheet File1
+  origin_type: n8n-nodes-base.spreadsheetFile
+  origin_name: Spreadsheet File1
+  type_version: 1
+  url: n8n://spreadsheetfile
+  method: POST
+- id: insert_rows1
+  type: api
+  label: Insert Rows1
+  origin_type: n8n-nodes-base.postgres
+  origin_name: Insert Rows1
+  type_version: 1
+  url: n8n://postgres
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: read_binary_file
+  to: spreadsheet_file1
+  source_handle: main
+- from: spreadsheet_file1
+  to: insert_rows1
+  source_handle: main
+- from: insert_rows1
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: zengfr/n8n-workflow-all-templates
+  url: https://github.com/zengfr/n8n-workflow-all-templates/search?q=1_Insert_Excel_data_to_Postgres.json&type=code
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: n8n_1_Insert_Excel_data_to_Postgres.json
+  url_kind: source
+output_provenance: 【来源：n8n_1_Insert_Excel_data_to_Postgres｜zengfr/n8n-workflow-all-templates】
+created_at: 1795752486.8873188
+updated_at: 1795752486.9234326

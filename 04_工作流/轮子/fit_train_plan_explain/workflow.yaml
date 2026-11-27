@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: fit_train_plan_explain
+name: 训练计划制定与动作要领
+version: 1.0.0
+scene: store_ops
+industries:
+- fitness
+status: listed
+desc: 健身训练计划制定与动作要领
+tags:
+- 健身
+- 训练
+- 计划
+slots:
+- key: goal
+  label: 训练目标
+  type: text
+  required: true
+  prompt: 想练什么？
+- key: condition
+  label: 身体状况
+  type: text
+  required: true
+  prompt: 有没有旧伤/基础疾病？
+- key: equip
+  label: 可用器械
+  type: text
+  required: true
+  prompt: 店里有什么器械？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - goal
+  - condition
+  - equip
+- id: l1
+  type: llm
+  label: 训练计划
+  prompt: '制定训练计划。目标：{{goal}}，身体状况：{{condition}}，器械：{{equip}}。
+
+    输出：周计划（训练日/动作组数次数/组间休息）、动作要领与常见错误、强度递进原则、需规避的动作。**有伤病/基础疾病必须建议先就医评估**。'
+- id: l2
+  type: llm
+  label: 计划讲解话术
+  prompt: 把训练计划写成一段教练给会员讲解的话术。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 训练计划
+  - 讲解话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_research_agent
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 健身
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：训练计划制定与动作要领｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 健身
+created_at: 1795769683.4729018
+updated_at: 1795769683.4964917

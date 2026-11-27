@@ -1,0 +1,63 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_06_12e97
+name: 小说故事与角色批量生成（简单并行）
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_06_12e97
+required_slots:
+- novel_style
+- novel_rhythm
+- role_01
+- role_02
+- role_03
+missing_slots_prompt: 还需要您提供：小说风格、小说节奏、角色-1、角色-2、角色-3。您补上这些信息我就能继续。
+slots:
+- key: novel_style
+  label: 小说风格
+  type: text
+  required: true
+  prompt: 请提供小说风格
+- key: novel_rhythm
+  label: 小说节奏
+  type: text
+  required: true
+  prompt: 请提供小说节奏
+- key: role_01
+  label: 角色-1
+  type: text
+  required: true
+  prompt: 请提供角色-1
+- key: role_02
+  label: 角色-2
+  type: text
+  required: true
+  prompt: 请提供角色-2
+- key: role_03
+  label: 角色-3
+  type: text
+  required: true
+  prompt: 请提供角色-3
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:04'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：小说故事与角色批量生成（简单并行）｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 12

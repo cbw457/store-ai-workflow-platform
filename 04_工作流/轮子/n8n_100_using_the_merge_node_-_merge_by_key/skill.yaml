@@ -1,0 +1,33 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.n8n_100_using_the_merge_node_-_merge_by_key
+name: n8n_100_Using_the_Merge_Node_-_Merge_by_Key
+version: 1.0.0
+desc: 社区导入：n8n_100_Using_the_Merge_Node_-_Merge_by_Key
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: draft
+source_workflow: 04_工作流/轮子/n8n_100_using_the_merge_node_-_merge_by_key
+required_slots: []
+missing_slots_prompt: 还需要您提供：（无必填项）。您补上这些信息我就能继续。
+slots: []
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: zengfr/n8n-workflow-all-templates
+  url: https://github.com/zengfr/n8n-workflow-all-templates/search?q=100_Using_the_Merge_Node_-_Merge_by_Key.json&type=code
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: n8n_100_Using_the_Merge_Node_-_Merge_by_Key.json
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：n8n_100_Using_the_Merge_Node_-_Merge_by_Key｜zengfr/n8n-workflow-all-templates】
+cron: ''
+nodes: 7

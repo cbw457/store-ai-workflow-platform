@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.cs_booking_change
+name: 预约改期/取消安抚话术
+version: 1.0.0
+desc: 预约变更的共情与解决方案话术
+scene: aftersale
+scene_name: 客诉回访
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/cs_booking_change
+required_slots:
+- customer_name
+- booking_time
+- reason
+- new_time
+missing_slots_prompt: 还需要您提供：客户称呼、原预约时间、变更原因、新预约时间。您补上这些信息我就能继续。
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: booking_time
+  label: 原预约时间
+  type: text
+  required: true
+  prompt: 原本约的几点？
+- key: reason
+  label: 变更原因
+  type: text
+  required: true
+  prompt: 为什么要改期/取消？
+- key: new_time
+  label: 新预约时间
+  type: text
+  required: true
+  prompt: 改到什么时候？（取消可留空）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：预约改期/取消安抚话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

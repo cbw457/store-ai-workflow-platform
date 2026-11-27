@@ -1,0 +1,101 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_douyin_groupbuy_script
+name: 抖音团购口播脚本+字幕生成
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 团购短视频口播脚本与字幕
+tags:
+- 抖音
+- 团购
+- 口播
+slots:
+- key: store_name
+  label: 门店名称
+  type: text
+  required: true
+  prompt: 门店叫什么名字？
+- key: product
+  label: 团购商品
+  type: text
+  required: true
+  prompt: 这次推哪个团购套餐？
+- key: price
+  label: 团购价
+  type: text
+  required: true
+  prompt: 团购价多少钱？
+- key: duration
+  label: 视频时长
+  type: text
+  required: true
+  prompt: 想做多长的视频？（15秒/30秒/60秒）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - store_name
+  - product
+  - price
+  - duration
+- id: l1
+  type: llm
+  label: 口播脚本
+  prompt: '写一条抖音团购口播脚本。
+
+    门店：{{store_name}}
+
+    商品：{{product}}
+
+    价格：{{price}}
+
+    时长：{{duration}}
+
+    要求：前3 秒必须有钩子（价格或反差），中间讲清值不值，结尾给到店指引。口语化，按口播节奏断句。'
+- id: l2
+  type: llm
+  label: 字幕生成
+  prompt: 把上面口播脚本转成逐句字幕，每行不超过 12 字，标注时间点。突出价格数字。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 口播脚本
+  - 字幕
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：抖音团购口播脚本+字幕生成｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769681.9774482
+updated_at: 1795769682.0020163

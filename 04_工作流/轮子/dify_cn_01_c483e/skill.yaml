@@ -1,0 +1,50 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_01_c483e
+name: 翻译小助手
+version: 1.0.0
+desc: 社区导入：01_翻译语言处理
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_01_c483e
+required_slots:
+- source_str
+- target_language
+missing_slots_prompt: 还需要您提供：需要翻译文本字符串、目标语言。您补上这些信息我就能继续。
+slots:
+- key: source_str
+  label: 需要翻译文本字符串
+  type: text
+  required: true
+  prompt: 请提供需要翻译文本字符串
+- key: target_language
+  label: 目标语言
+  type: select
+  required: true
+  prompt: 请提供目标语言
+- key: style
+  label: 风格
+  type: select
+  required: false
+  prompt: （可选）风格
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:41:04'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：翻译小助手｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 11

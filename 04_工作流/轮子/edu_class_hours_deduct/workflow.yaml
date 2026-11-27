@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: edu_class_hours_deduct
+name: 课时消课与剩余课时核对
+version: 1.0.0
+scene: store_ops
+industries:
+- education
+status: listed
+desc: 教培课时消课与剩余核对
+tags:
+- 教培
+- 消课
+- 课时
+slots:
+- key: student_name
+  label: 学员姓名
+  type: text
+  required: true
+  prompt: 学员叫什么？
+- key: package
+  label: 课程包
+  type: text
+  required: true
+  prompt: 买的什么课包？多少课时？
+- key: used_hours
+  label: 已用课时
+  type: text
+  required: true
+  prompt: 已经上了多少节？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - student_name
+  - package
+  - used_hours
+- id: l1
+  type: llm
+  label: 消课核对
+  prompt: '核对课时消课情况。学员：{{student_name}}，课包：{{package}}，已用：{{used_hours}}。
+
+    输出：已用/剩余课时、是否超出、下次建议。**只按给的数据算**，不确定就标注「需核对」。'
+- id: l2
+  type: llm
+  label: 家长同步话术
+  prompt: 把消课情况写成一条给家长的同步消息，客观、简洁，带上下次安排建议。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 消课核对
+  - 家长同步
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 教培
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：课时消课与剩余课时核对｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 教培
+created_at: 1795769682.9901075
+updated_at: 1795769683.011977

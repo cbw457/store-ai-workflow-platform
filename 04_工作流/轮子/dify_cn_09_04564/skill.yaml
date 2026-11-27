@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_09_04564
+name: 增值税发票提取小工具chatflow
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: document
+scene_name: 文档处理
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_09_04564
+required_slots:
+- file
+missing_slots_prompt: 还需要您提供：file。您补上这些信息我就能继续。
+slots:
+- key: file
+  label: file
+  type: file
+  required: true
+  prompt: 请提供file
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:48:03'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：增值税发票提取小工具chatflow｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 6

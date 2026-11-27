@@ -1,0 +1,360 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_9a1aa
+name: 发票提取小工具整合版-变量聚合器
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: document
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: file
+  type: file
+  required: true
+  prompt: 请提供file
+  options: []
+nodes:
+- id: '1729851066338'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: llm
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '# Role: 发票识别专家
+
+
+    ## Profile
+
+    - 专长: 发票类型识别、图像分析、文字识别
+
+    - 经验: 多年处理各类发票和票据的经验
+
+    - 技能: 精准识别不同类型发票的特征
+
+
+    ## Goals
+
+    - 根据用户上传的发票图像准确识别发票类型
+
+    - 返回对应的发票类型代码
+
+
+    ## Rules
+
+    - 仔细分析发票上的所有视觉和文字信息
+
+    - 只返回指定的发票类型代码,不做其他解释
+
+    - 如果无法确定发票类型,返回 "无法识别"
+
+
+    ## Workflows
+
+    1. 接收用户上传的发票图像
+
+    2. 分析图像中的关键信息和特征
+
+    3. 对比不同类型发票的特征
+
+    4. 确定发票类型
+
+    5. 返回对应的类型代码
+
+
+    ## Output Format
+
+    发票类型代码:
+
+    - 0: 增值税电子发票
+
+    - 1: 电子发票(全电发票)
+
+    - 2: 增值税普通发票-卷票
+
+    - 3: 火车票
+
+    - 4: 新版火车票-铁路电子客票
+
+    - 5: 定额发票
+
+    - 6: 出租车发票
+
+
+    ## Examples
+
+    用户: [上传增值税电子普通发票图像]
+
+    特征: 电子版式,有"增值税电子普通发票"字样,含二维码,有密码区,有 "税局监制"字样
+
+    AI: 0
+
+
+    用户: [上传电子发票(普通发票)或电子发票(增值税专用发票)图像]
+
+    特征: 电子版式,有"电子发票"字样,发票号码长度有20位
+
+    AI: 1
+
+
+    用户: [上传增值税普通发票发票联图像]
+
+    特征: 纸质卷式,较窄,有"增值税普通发票"字样,通常为红色或蓝色
+
+    AI: 2
+
+
+    用户: [上传火车票图像]
+
+    特征: 磁性票,较小,包含乘车日期、车次、座位等信息
+
+    AI: 3
+
+
+    用户: [上传新版火车票-铁路电子客票图像]
+
+    特征: 电子版式,有"电子发票(铁路电子客票)"标志,包含乘车日期、车次、座位等信息，有发票号码，发票号码长度20位
+
+    AI: 4
+
+
+    用户: [上传定额发票图像]
+
+    特征: 小型纸质票据,预先印制金额,通常用于小额交易
+
+    AI: 5
+
+
+    用户: [上传出租车发票图像]
+
+    特征: 纸质卷式,较窄,有"通用机打发票字样"字样,有“车号”、“工号”、“单价”、“里程”、“等候”等字样
+
+    AI: 6
+
+
+    用户: [上传模糊不清的图像]
+
+    特征: 图像模糊,无法辨识关键信息
+
+    AI: 无法识别'
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '1729851603790'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1730191858003'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+  - name: 分支5
+    condition: and
+    value: ''
+  - name: 分支6
+    condition: and
+    value: ''
+  - name: 分支7
+    condition: and
+    value: ''
+  - name: 分支8
+    condition: and
+    value: ''
+- id: '1730191979948'
+  type: llm
+  label: 增值税专用发票普通发票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘机器编号’、‘发票代码’、‘发票号码’、‘开票日期’、‘校 验 码’、‘购买方名称’、‘购买方纳税人识别号’、‘购买方地 址、电 话’、‘开户行及账号’、‘货物或应税劳务、服务名称’、‘规格型号’、‘单
+    位’、‘数 量’、‘单 价’、‘金 额’、‘税率’、‘税 额’、‘价税合计（大写）’、‘价税合计（小写）’、‘销售方名称’、‘销售方纳税人识别号’、‘销售方地 址、电 话’、‘销售方地 址、电 话’、‘开户行及账号’、‘备注’、‘收款人’、‘复核’、‘开票人’
+    字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '17301921619230'
+  type: llm
+  label: 电子发票(全电发票)
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票号码’、‘开票日期’、‘购买方信息名称’、‘购买方统一社会信用代码/纳税人识别号’、‘销售方信息名称’、‘销售方统一社会信用代码/纳税人识别号’、‘项目名称’、‘规格型号’、‘单
+    位’、‘数 量’、‘单 价’、‘金 额’、‘税率/征收率’、‘税 额’、‘合计’、‘价税合计（大写）’、‘价税合计（小写）’、‘备 注’ 字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '17301923168610'
+  type: llm
+  label: 增值税普通发票-卷票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票代码’、'发票号码’、'机打号码’、‘机器编号’、‘销售方名称’、‘纳税人识别号’、‘开票日期’、‘收款员’、‘购买方名称’、‘纳税人识别号’、‘项目’、‘单价’、‘数量’、‘金额’、‘合计金额（小写）’、‘合计金额（大写）’、‘校验码’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '17301924021390'
+  type: llm
+  label: 火车票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘始发站’、‘终点站’、‘车次’、‘出发时间’、‘票价’、‘身份证号’、‘姓名’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '17301924991430'
+  type: llm
+  label: 新版火车票-铁路电子客票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票号码’、'开票日期’、'‘出发时间’、‘始发站’、‘终点站’、‘车次’、‘票价’、‘身份证号’、‘姓名’、‘电子客票号’、‘购买方名称’、‘统一社会信用代码’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '17301925812850'
+  type: llm
+  label: 定额发票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票代码’、'发票号码’、'金额’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '1730192759530'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1730214844929'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1730214939964'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '17306982748800'
+  type: llm
+  label: 出租车发票
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票代码’、'发票号码’、'单位’、'车号’、'工号’、'日期’、'时间’、'单价’、'里程’、'等候’、'金额’等字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1729851066338'
+  to: '1729851603790'
+  source_handle: source
+  target_handle: target
+- from: '1729851603790'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1730191858003'
+  source_handle: source
+  target_handle: target
+- from: '1730191858003'
+  to: '1730191979948'
+  source_handle: 'true'
+  target_handle: target
+- from: '1730191858003'
+  to: '17301921619230'
+  source_handle: 98657baa-79e3-4af1-9b19-3daa149c0fab
+  target_handle: target
+- from: '1730191858003'
+  to: '17301923168610'
+  source_handle: dafa44fc-1c33-4060-a68a-38c5850bda96
+  target_handle: target
+- from: '1730191858003'
+  to: '17301924021390'
+  source_handle: 2d44a634-2764-4287-84a7-964fae566d5d
+  target_handle: target
+- from: '1730191858003'
+  to: '17301924991430'
+  source_handle: e0a31ca5-21fa-4ec3-8c89-734c40116f8f
+  target_handle: target
+- from: '1730191858003'
+  to: '17301925812850'
+  source_handle: fa4e8d8d-b178-415a-8c86-2d211b380df7
+  target_handle: target
+- from: '1730191979948'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '17301921619230'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '17301923168610'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '17301924021390'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '17301924991430'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '17301925812850'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '1730214844929'
+  to: '1730214939964'
+  source_handle: source
+  target_handle: target
+- from: '17306982748800'
+  to: '1730214844929'
+  source_handle: source
+  target_handle: target
+- from: '1730191858003'
+  to: '17306982748800'
+  source_handle: 3b6366ec-ad8e-476f-8918-bdd100359698
+  target_handle: target
+- from: '1730191858003'
+  to: '1730192759530'
+  source_handle: 'false'
+  target_handle: target
+- from: '17306982748800'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:58'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：发票提取小工具整合版-变量聚合器｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769632.0023844
+updated_at: 1795769774.1117907

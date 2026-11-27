@@ -1,0 +1,43 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.doc_polish_multi
+name: 文本润色多版本输出
+version: 1.0.0
+desc: 文本润色与多版本对照输出
+scene: document
+scene_name: 文档处理
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/doc_polish_multi
+required_slots:
+- content
+- style
+missing_slots_prompt: 还需要您提供：原文、目标风格。您补上这些信息我就能继续。
+slots:
+- key: content
+  label: 原文
+  type: text
+  required: true
+  prompt: 要润色的原文
+- key: style
+  label: 目标风格
+  type: text
+  required: true
+  prompt: 想要什么风格？（专业/亲和/简洁/活泼）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_seo_slug
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：文本润色多版本输出｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+cron: ''
+nodes: 5

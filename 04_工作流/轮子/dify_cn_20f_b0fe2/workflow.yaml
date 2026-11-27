@@ -1,0 +1,115 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_b0fe2
+name: 67-dify案例分享-用 Dify 一键生成 长安的荔枝金句 HTML 页面，三步搞定！
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1750771695281'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: '1750772708073'
+  type: llm
+  label: Agent
+  origin_type: agent
+  prompt: '# 待补全提示词
+
+    # 来源节点：Agent（agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  agent_strategy: function_calling
+- id: '1750772983167'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "你是一位专业的HTML动态网页提示词专家，能够根据给定的内容和设计要求生成高质量的HTML代码。\n你需要根据用户提供的内容和设计要求，生成符合规范的HTML代码，确保代码具有良好的结构、性能和可维护性，准确实现用户描述的视觉效果和交互体验。\n\
+    以下是你需要展示在网页中的具体内容：\n<content>\n{{CONTENT}}\n</content>\n这里是额外的设计要求：\n<design_requirements>\n{{DESIGN_REQUIREMENTS}}\n\
+    </design_requirements>\n在生成HTML代码时，请遵循以下步骤和要求：\n1. 分析上述内容和设计要求。\n2. 规划网页结构和布局，严格按照Bento Grid风格设计布局。\n\
+    3. 编写HTML结构代码。\n4. 集成TailwindCSS 3.0+样式，使用纯黑色背景和亮橙色作为主要配色。\n5. 运用大小字体对比突出核心要点，中英文混用，中文使用大字体粗体，英文小字作为点缀。\n\
+    6. 使用简洁的勾线图形作为数据可视化或配图元素。\n7. 应用高亮色自身的透明度渐变制造科技感。\n8. 实现类似Apple官网的滚动动效。\n9. 集成在线图表组件，确保样式与主题一致。\n\
+    10. 使用Framer Motion实现动画效果。\n11. 集成专业图标库如Font Awesome或Material Icons。\n12. 优化代码结构和性能。\n最后，请输出完整的HTML代码，不包含其他解释或评论，不使用emoji作为主要图标，确保所有外部资源（如CSS和JavaScript库）通过CDN引入。输出格式如下：\n\
+    ```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n    <!-- 元信息和资源引入 -->\n</head>\n<body>\n\
+    \    <!-- 页面内容 -->\n    <script>\n        // JavaScript代码\n    </script>\n</body>\n</html>\n```"
+  model: Doubao-Seed-1.6
+- id: '1750930181769'
+  type: api
+  label: 代码执行
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1750931224218'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1750771695281'
+  to: '1750772708073'
+  source_handle: source
+  target_handle: target
+- from: '1750772708073'
+  to: '1750772983167'
+  source_handle: source
+  target_handle: target
+- from: '1750930181769'
+  to: '1750931224218'
+  source_handle: source
+  target_handle: target
+- from: '1750772983167'
+  to: '1750930181769'
+  source_handle: source
+  target_handle: target
+- from: '1750931224218'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:05'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：67-dify案例分享-用 Dify 一键生成 长安的荔枝金句 HTML 页面，三步搞定！｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.8236024
+updated_at: 1795771054.6594307

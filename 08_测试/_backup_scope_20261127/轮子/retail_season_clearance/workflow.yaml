@@ -1,0 +1,98 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: retail_season_clearance
+name: 换季上新/清仓文案
+version: 1.0.0
+scene: marketing
+industries:
+- retail
+status: listed
+desc: 换季上新与清仓两类文案
+tags:
+- 零售
+- 换季
+- 清仓
+slots:
+- key: action
+  label: 动作类型
+  type: text
+  required: true
+  prompt: 上新还是清仓？
+- key: items
+  label: 商品范围
+  type: text
+  required: true
+  prompt: 涉及哪些商品？
+- key: discount
+  label: 折扣/优惠
+  type: text
+  required: true
+  prompt: 怎么优惠？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - action
+  - items
+  - discount
+- id: br1
+  type: branch
+  label: 上新/清仓分支
+  branches:
+  - name: 上新
+    condition: '{{action}} == 上新'
+    value: l1
+    id: l1
+  - name: 清仓
+    condition: '{{action}} == 清仓'
+    value: l2
+    id: l2
+    is_default: true
+- id: l1
+  type: llm
+  label: 上新文案
+  prompt: 写换季上新文案。商品：{{items}}，优惠：{{discount}}。要求：讲清为什么值得现在买，突出上新而非清仓。
+- id: l2
+  type: llm
+  label: 清仓文案
+  prompt: 写清仓文案。商品：{{items}}，优惠：{{discount}}。要求：给出明确的价格吸引力与时限，坦率不遮掩。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 文案
+edges:
+- from: c1
+  to: br1
+- from: br1
+  to: l1
+  source_handle: l1
+- from: br1
+  to: l2
+  source_handle: l2
+- from: l1
+  to: a1
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：换季上新/清仓文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.8755744
+updated_at: 1795752483.9257972

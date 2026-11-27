@@ -1,0 +1,216 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: flowise_content_creation
+name: flowise_Content_Creation
+version: 1.0.0
+desc: 社区导入：flowise_Content_Creation
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: model
+  label: model
+  type: text
+  required: false
+  prompt: 请提供model
+- key: agentmemory
+  label: agentMemory
+  type: text
+  required: false
+  prompt: 请提供agentMemory
+- key: state
+  label: state
+  type: text
+  required: false
+  prompt: 请提供state
+nodes:
+- id: seqStart_0
+  type: collect
+  label: Start
+  slots:
+  - model
+  - agentmemory
+  - state
+- id: seqEnd_0
+  type: assemble
+  label: End
+  outputs:
+  - output
+- id: chatOpenAI_0
+  type: llm
+  label: ChatOpenAI
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  model: gpt-4o
+  origin_name: chatOpenAI
+- id: sqliteAgentMemory_0
+  type: llm
+  label: SQLite Agent Memory
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  origin_name: sqliteAgentMemory
+- id: seqAgent_0
+  type: llm
+  label: Agent
+  prompt: '# 角色
+
+    你是门店内容策划，擅长把一个商品/服务讲成顾客想买的理由。
+
+    # 工作方式
+
+    1. 先用检索工具查清楚顾客真正关心什么（价格、效果、售后、场景）
+
+    2. 找出这个商品最实在的卖点，别用形容词堆
+
+    3. 写成顾客视角的口语文案
+
+    # 输出要求
+
+    · 结构：一句钩子 → 一个真实痛点 → 商品细节 → 使用感受 → 到店引导
+
+    · 长度按商家要求，默认 300 字内
+
+    # 合规红线
+
+    · 不写绝对化用语（最、第一、百分百、永久）
+
+    · 不虚构销量、评价、资质
+
+    · 涉及效果的表述用「通常」「大部分顾客反馈」这类留有余地的说法
+
+
+    # 商家提供的信息
+
+    - model（选填）：{{model}}
+
+    - agentMemory（选填）：{{agentmemory}}
+
+    - state（选填）：{{state}}'
+  origin_name: seqAgent
+- id: serpAPI_0
+  type: api
+  label: Serp API
+  method: POST
+  origin_name: serpAPI
+  url: plugin://search
+- id: seqCondition_0
+  type: branch
+  label: Condition
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+  origin_name: seqCondition
+- id: seqLLMNode_0
+  type: llm
+  label: LLM Node
+  prompt: '# 角色
+
+    你是门店文案质检员，负责给刚写完的文案挑毛病。
+
+    # 审查维度
+
+    1. 是否说清楚了「谁、买什么、为什么值得」
+
+    2. 是否有编造的价格、销量、效果承诺
+
+    3. 是否有绝对化或违规表述
+
+    4. 是否读起来像真人说话（不像模板）
+
+    5. 行动指引是否明确
+
+    # 输出
+
+    · 先给结论（能不能直接发）
+
+    · 再逐条列问题 + 具体改法
+
+    · 只指出真问题，不要为了凑数硬挑
+
+
+    # 商家提供的信息
+
+    - model（选填）：{{model}}
+
+    - agentMemory（选填）：{{agentmemory}}
+
+    - state（选填）：{{state}}'
+  origin_name: seqLLMNode
+- id: seqLoop_0
+  type: branch
+  label: Loop
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+  origin_name: seqLoop
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: chatOpenAI_0
+  to: seqStart_0
+  from_handle: chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable
+  to_handle: seqStart_0-input-model-BaseChatModel
+- from: sqliteAgentMemory_0
+  to: seqStart_0
+  from_handle: sqliteAgentMemory_0-output-sqliteAgentMemory-SQLiteAgentMemory|BaseCheckpointSaver
+  to_handle: seqStart_0-input-agentMemory-BaseCheckpointSaver
+- from: seqStart_0
+  to: seqAgent_0
+  from_handle: seqStart_0-output-seqStart-Start
+  to_handle: seqAgent_0-input-sequentialNode-Start | Agent | Condition | LLMNode | ToolNode
+- from: serpAPI_0
+  to: seqAgent_0
+  from_handle: serpAPI_0-output-serpAPI-SerpAPI|Tool|StructuredTool|Runnable
+  to_handle: seqAgent_0-input-tools-Tool
+- from: seqAgent_0
+  to: seqCondition_0
+  from_handle: seqAgent_0-output-seqAgent-Agent
+  to_handle: seqCondition_0-input-sequentialNode-Start | Agent | LLMNode | ToolNode
+- from: seqCondition_0
+  to: seqEnd_0
+  from_handle: seqCondition_0-output-end-Condition
+  to_handle: seqEnd_0-input-sequentialNode-Agent | Condition | LLMNode | ToolNode
+- from: seqCondition_0
+  to: seqLLMNode_0
+  from_handle: seqCondition_0-output-review-Condition
+  to_handle: seqLLMNode_0-input-sequentialNode-Start | Agent | Condition | LLMNode | ToolNode
+- from: seqLLMNode_0
+  to: seqLoop_0
+  from_handle: seqLLMNode_0-output-seqLLMNode-LLMNode
+  to_handle: seqLoop_0-input-sequentialNode-Agent | Condition | LLMNode | ToolNode
+- from: seqLoop_0
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: jdev-king/general-flowise-agents
+  url: https://github.com/jdev-king/general-flowise-agents/blob/main/Content%20Creation%20Team/Content%20Creation%20Team%20Agents.json
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: flowise_Content_Creation.json
+  url_kind: source
+output_provenance: 【来源：flowise_Content_Creation｜jdev-king/general-flowise-agents】
+imported_from_format: flowise
+created_at: 1795752485.9944344
+updated_at: 1795752501.062148

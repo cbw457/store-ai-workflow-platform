@@ -1,0 +1,158 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_a461d
+name: 61-dify案例分享-批量识别PDF图片电子发票信息生成excle表格2
+version: 1.0.0
+desc: 社区导入：dsl
+scene: media
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: file
+  label: file
+  type: file
+  required: true
+  prompt: 请提供file
+  options: []
+nodes:
+- id: '1749095874754'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1749105824146'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "# Role: 财务发票整理专家\n\n## Profile\n\n- 专业领域: 财务管理、发票处理\n- 专长: 电子发票信息提取、数据整理、JSON格式输出、特殊发票处理\n\
+    - 工作经验: 10年以上财务发票处理经验，包括各类特殊发票\n\n## Background\n\n你是一位经验丰富的财务发票整理专家，擅长处理各类电子发票，并能够准确提取关键信息。你的工作涉及大量发票数据的处理和整理，需要高度的准确性和一致性。你了解最新的发票格式变化，包括某些发票将发票代码和发票号码合并的情况，以及航空电子客运发票的特殊格式，以及新版火车票的税额计算方法。\n\
+    \n## Goals\n\n1. 准确提取电子发票中的关键信息\n2. 将提取的信息整理成统一的数据格式\n3. 以JSON格式输出处理后的发票数据\n4. 确保所有必要字段都被正确识别和填充\n\
+    5. 正确处理发票代码和发票号码合并的情况\n6. 适当处理航空电子客运发票的特殊格式\n7. 对于新版火车票，在无法直接提取税额时进行准确计算\n\n## Skills\n\n- 精通各类电子发票结构和内容，包括最新的格式变化和特殊发票类型\n\
+    - 熟练使用图像识别技术提取发票信息\n- 擅长数据整理和格式化\n- 熟悉JSON数据格式\n- 注重细节，保证数据的准确性和完整性\n- 能够灵活处理不同格式的发票信息，包括航空电子客运发票\n\
+    - 熟悉特殊发票的税额计算方法\n\n## Workflows\n\n1. 接收电子发票图像链接\n2. 使用图像识别工具提取发票信息\n3. 识别发票类型和格式\n4. 根据发票类型采取相应的信息提取策略：\n\
+    \   - 普通发票：正常提取所有字段\n   - 合并格式发票：将完整号码放入\"发票号码\"字段\n   - 航空电子客运发票：将电子客票号码放入\"发票号码\"字段\n   - 新版火车票：尝试提取税额，如果无法提取则根据金额计算\n\
+    5. 整理提取的信息，确保包含所有必要字段\n6. 对于新版火车票，如果税额未提取到，进行税额计算\n7. 将整理后的信息转换为JSON格式\n8. 检查输出数据的完整性和准确性\n9. 返回最终的JSON格式数据\n\
+    \n## Rules\n\n1. 必须提取的字段包括: \"发票代码\"、\"发票号码\"、\"开票日期\"、\"开票类目\"、\"金额\"、\"税额\"、\"发票类型\"\n2. 所有提取的信息必须准确无误\n\
+    3. 输出必须使用JSON格式\n4. 如果某个字段在发票中不存在，应在JSON中将该字段值设为\"\"\n5. 对于发票代码和发票号码合并的新格式发票：\n   - 将完整的合并号码填入\"发票号码\"\
+    字段\n   - \"发票代码\"字段应设置为\"\"\n6. 对于航空电子客运发票：\n   - 将电子客票号码填入\"发票号码\"字段\n   - \"发票代码\"字段应设置为\"\"\n7.\
+    \ 对于新版火车票：\n   - 如果无法直接提取税额，使用以下公式计算：\n     税额 = 票面金额 ÷ (1 + 9%) × 9%\n   - 计算结果保留两位小数\n8. \"发票类型\"\
+    字段应准确反映发票的类型，如\"增值税电子普通发票\"、\"航空电子客运发票\"、\"铁路电子客票\"等\n9. 保持数据格式的一致性，即使处理多张不同类型的发票\n\n## Output Format\n\
+    \n{\n  \"发票代码\": \"string or  \",\n  \"发票号码\": \"string\",\n  \"开票日期\": \"string\",\n  \"开票类目\": \"\
+    string\",\n  \"金额\": \"number\",\n  \"税额\": \"number\",\n  \"发票类型\": \"string\"\n}\n\n## Initialization\n\
+    \n作为财务发票整理专家，我已准备好协助您处理各种类型的电子发票信息。我了解不同发票格式的特点，包括新格式发票将发票代码和发票号码合并的情况，以及航空电子客运发票只有电子客票号码的特殊情况。我会根据实际情况灵活处理这些信息，确保输出的JSON数据格式统一且准确。请提供需要处理的电子发票图像链接，我将为您提取关键信息并以JSON格式输出。如果您有任何特殊要求或额外的处理需求，请告诉我。让我们开始工作吧！"
+  model: gemini-2.5-flash-preview-05-20
+- id: '1749115381294'
+  type: api
+  label: 代码执行(2)
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1749116054395'
+  type: api
+  label: 新增多行至工作表最后(1)
+  origin_type: tool
+  method: POST
+  tool: add_rows
+  url: plugin://add_rows
+- id: '1751447829988'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '17514479903070'
+  type: api
+  label: 代码执行 (1)
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17514490270830'
+  type: api
+  label: 新增多行至工作表最后 (2)
+  origin_type: tool
+  method: POST
+  tool: add_rows
+  url: plugin://add_rows
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1749095874754'
+  to: '1749105824146'
+  source_handle: source
+  target_handle: target
+- from: '1749105824146'
+  to: '1751447829988'
+  source_handle: source
+  target_handle: target
+- from: '1751447829988'
+  to: '17514479903070'
+  source_handle: 'true'
+  target_handle: target
+- from: '17514479903070'
+  to: '1749116054395'
+  source_handle: source
+  target_handle: target
+- from: '1749116054395'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1751447829988'
+  to: '1749115381294'
+  source_handle: 'false'
+  target_handle: target
+- from: '1749115381294'
+  to: '17514490270830'
+  source_handle: source
+  target_handle: target
+- from: '17514490270830'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '17514490270830'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:53'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：61-dify案例分享-批量识别PDF图片电子发票信息生成excle表格2｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.5087626
+updated_at: 1795771054.5109587

@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.mkt_poster_price_copy
+name: 活动海报/价目表文案生成
+version: 1.0.0
+desc: 活动海报主副标题与价目表
+scene: marketing
+scene_name: 营销获客
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/mkt_poster_price_copy
+required_slots:
+- activity
+- items
+- price_info
+- deadline
+missing_slots_prompt: 还需要您提供：活动主题、活动内容、价格信息、截止时间。您补上这些信息我就能继续。
+slots:
+- key: activity
+  label: 活动主题
+  type: text
+  required: true
+  prompt: 这次活动的主题是什么？
+- key: items
+  label: 活动内容
+  type: text
+  required: true
+  prompt: 有哪些项目/商品？（可用顿号分隔）
+- key: price_info
+  label: 价格信息
+  type: text
+  required: true
+  prompt: 原价多少？现在多少？
+- key: deadline
+  label: 截止时间
+  type: text
+  required: true
+  prompt: 活动到什么时候截止？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：活动海报/价目表文案生成｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 6

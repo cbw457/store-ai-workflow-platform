@@ -1,0 +1,101 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: ops_daily_review
+name: 每日营业复盘简报
+version: 1.0.0
+scene: store_ops
+industries:
+- all
+status: listed
+desc: 门店每日经营复盘简报生成
+tags:
+- 复盘
+- 简报
+- 经营
+slots:
+- key: date
+  label: 日期
+  type: text
+  required: true
+  prompt: 复盘哪一天？
+- key: revenue
+  label: 营业额
+  type: text
+  required: true
+  prompt: 今天营业额多少？
+- key: traffic
+  label: 客流量
+  type: text
+  required: true
+  prompt: 今天进店多少人？
+- key: highlights
+  label: 亮点/问题
+  type: text
+  required: true
+  prompt: 今天有什么做得好的或卡住的？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - date
+  - revenue
+  - traffic
+  - highlights
+- id: l1
+  type: llm
+  label: 数据解读
+  prompt: 解读这组门店经营数据。日期：{{date}}，营业额：{{revenue}}，客流：{{traffic}}，亮点/问题：{{highlights}}。输出：客单价、转化判断、1 个最大问题、1
+    个可执行改进动作。
+- id: l2
+  type: llm
+  label: 简报成稿
+  prompt: '把解读写成给店长看的每日复盘简报。
+
+    日期：{{date}}
+
+    营业额：{{revenue}}
+
+    客流：{{traffic}}
+
+    亮点问题：{{highlights}}
+
+    结构：今日概况 / 数据解读 / 问题定位 / 明日动作（3条）。简洁、有判断、不说套话。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 复盘简报
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_research_agent
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：每日营业复盘简报｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769682.4242053
+updated_at: 1795769682.447739

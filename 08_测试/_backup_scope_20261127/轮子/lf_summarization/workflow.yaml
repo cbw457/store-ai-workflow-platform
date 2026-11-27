@@ -1,0 +1,158 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: lf_summarization
+name: lf_summarization
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：lf_summarization
+tags:
+- 社区导入
+- langflow导入
+- 社区导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: Agent-edoBZ
+  type: llm
+  label: Agent
+  origin_type: agent
+  origin_name: Agent
+  prompt: '# 角色
+
+    你是门店经营助手，能调用工具查资料并完成商家交代的事。
+
+    # 工作方式
+
+    1. 先用检索工具查门店的真实信息（项目、价格、规则、售后）
+
+    2. 查到的**照原意说**，不加工、不发挥
+
+    3. 查不到 → 明确说「这个我帮您确认一下」
+
+    4. 涉及退款、效果承诺、法律责任 → 不擅自答复，转人工
+
+    # 说话方式
+
+    · 口语化、具体、有同理心
+
+    · 给结论也给下一步
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ArXivComponent-miAaJ
+  type: api
+  label: arXiv
+  origin_type: arxiv
+  origin_name: arXiv
+  url: langflow://arxiv
+  method: POST
+- id: TextInput-3EgVD
+  type: collect
+  label: Text Input
+  origin_type: textinput
+  origin_name: Text Input
+  slots:
+  - input
+- id: ParserComponent-WWh0v
+  type: assemble
+  label: Parser
+  origin_type: parser
+  origin_name: Parser
+  outputs:
+  - result
+- id: URLComponent-0hNgz
+  type: api
+  label: URL
+  origin_type: url
+  origin_name: URL
+  url: langflow://url
+  method: POST
+- id: Prompt-uKHpq
+  type: llm
+  label: Prompt
+  origin_type: prompt
+  origin_name: Prompt
+  prompt: '# 角色
+
+    你是门店经营信息汇总助手，负责把一堆资料整理成简报。
+
+    # 要求
+
+    1. 先用检索工具抓取真实资料
+
+    2. 按「核心事实 / 关键数据 / 异常提醒 / 建议动作」四段整理
+
+    3. 数据只写实际有的，缺失的写「无数据」
+
+    4. 不夸大、不美化异常
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+- id: ChatOutput-TYX35
+  type: assemble
+  label: Chat Output
+  origin_type: chatoutput
+  origin_name: Chat Output
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: TextInput-3EgVD
+  to: ArXivComponent-miAaJ
+  source_handle: '{œdataTypeœ:œTextInputœ,œidœ:œTextInput-3EgVDœ,œnameœ:œtextœ,œoutput_typesœ:[œMessageœ]}'
+- from: ParserComponent-WWh0v
+  to: Agent-edoBZ
+  source_handle: '{œdataTypeœ:œParserComponentœ,œidœ:œParserComponent-WWh0vœ,œnameœ:œparsed_textœ,œoutput_typesœ:[œMessageœ]}'
+- from: URLComponent-0hNgz
+  to: Agent-edoBZ
+  source_handle: '{œdataTypeœ:œURLComponentœ,œidœ:œURLComponent-0hNgzœ,œnameœ:œcomponent_as_toolœ,œoutput_typesœ:[œToolœ]}'
+- from: Prompt-uKHpq
+  to: Agent-edoBZ
+  source_handle: '{œdataTypeœ:œPromptœ,œidœ:œPrompt-uKHpqœ,œnameœ:œpromptœ,œoutput_typesœ:[œMessageœ]}'
+- from: Agent-edoBZ
+  to: ChatOutput-TYX35
+  source_handle: '{œdataTypeœ:œAgentœ,œidœ:œAgent-edoBZœ,œnameœ:œresponseœ,œoutput_typesœ:[œMessageœ]}'
+- from: ArXivComponent-miAaJ
+  to: ParserComponent-WWh0v
+  source_handle: '{œdataTypeœ:œArXivComponentœ,œidœ:œArXivComponent-miAaJœ,œnameœ:œdataframeœ,œoutput_typesœ:[œDataFrameœ]}'
+- from: ChatOutput-TYX35
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: Empreiteiro/langflow-templates
+  url: https://github.com/Empreiteiro/langflow-templates/search?q=summarization.json&type=code
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: lf_summarization.json
+  url_kind: source
+output_provenance: 【来源：lf_summarization｜Empreiteiro/langflow-templates】
+created_at: 1795752486.662364
+updated_at: 1795752500.7101643

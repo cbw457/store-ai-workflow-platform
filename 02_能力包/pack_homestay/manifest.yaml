@@ -1,0 +1,16 @@
+id: pack.homestay
+name: 民宿 / 旅宿包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 房态日历与超卖检测、渠道分销对账、淡旺季定价参考
+icon: "🏡"
+requires: feat.pack_homestay
+agents: []
+provides:
+  - homestay.room_availability
+  - homestay.channel_settlement
+  - homestay.season_pricing
+depends: []
+min_platform: "1.0"
+homepage: ""

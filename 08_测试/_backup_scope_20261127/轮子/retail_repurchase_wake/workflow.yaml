@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: retail_repurchase_wake
+name: 老客复购唤醒消息
+version: 1.0.0
+scene: marketing
+industries:
+- retail
+status: listed
+desc: 老客复购周期唤醒消息
+tags:
+- 零售
+- 复购
+- 唤醒
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: last_product
+  label: 上次购买
+  type: text
+  required: true
+  prompt: 上次买了什么？
+- key: cycle_days
+  label: 复购周期
+  type: text
+  required: true
+  prompt: 一般多久会回购？
+- key: current_promo
+  label: 当前活动
+  type: text
+  required: true
+  prompt: 现在有什么活动？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - customer_name
+  - last_product
+  - cycle_days
+  - current_promo
+- id: l1
+  type: llm
+  label: 唤醒文案
+  prompt: 写一条老客复购唤醒消息。客户：{{customer_name}}，上次买：{{last_product}}，复购周期：{{cycle_days}}，活动：{{current_promo}}。要求：像朋友提醒（补货/换季），自然带出活动，不生硬推销。
+- id: cr1
+  type: cron
+  label: 唤醒调度
+  cron: 0 10 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 唤醒文案
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: cr1
+- from: cr1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：老客复购唤醒消息｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752483.9675586
+updated_at: 1795752483.9906034

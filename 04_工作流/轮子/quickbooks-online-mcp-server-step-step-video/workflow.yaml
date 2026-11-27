@@ -1,0 +1,129 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: quickbooks-online-mcp-server-step-step-video
+name: quickbooks-online-mcp-server-step-step-video
+version: 1.0.0
+scene: media
+industries: []
+status: listed
+desc: 社区导入：quickbooks-online-mcp-server-step-by-step-video
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: public
+  label: public
+  type: text
+  required: true
+  prompt: 请提供public
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+nodes:
+- id: public_chat_trigger
+  type: collect
+  label: Public Chat Trigger
+  origin_type: '@n8n/n8n-nodes-langchain.chatTrigger'
+  origin_name: Public Chat Trigger
+  type_version: 1.1
+  slots:
+  - public
+- id: ai_agent_orchestrator
+  type: llm
+  label: AI Agent Orchestrator
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent Orchestrator
+  type_version: 2
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Agent Orchestrator（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: llm_-_openai_chat_gpt-4_1-mini
+  type: llm
+  label: LLM - OpenAI Chat (gpt-4.1-mini)
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: LLM - OpenAI Chat (gpt-4.1-mini)
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：LLM - OpenAI Chat (gpt-4.1-mini)（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-4.1-mini''}'
+- id: mcp_server_-_claude_desktop_bridge
+  type: collect
+  label: MCP Server - Claude Desktop Bridge
+  origin_type: '@n8n/n8n-nodes-langchain.mcpTrigger'
+  origin_name: MCP Server - Claude Desktop Bridge
+  type_version: 2
+  slots:
+  - path
+- id: ai_tool_-_qbo_customers
+  type: api
+  label: AI Tool - QBO Customers
+  origin_type: n8n-nodes-base.quickbooksTool
+  origin_name: AI Tool - QBO Customers
+  type_version: 1
+  url: n8n://quickbookstool
+  method: POST
+- id: mcp_client_tool
+  type: api
+  label: MCP Client Tool
+  origin_type: '@n8n/n8n-nodes-langchain.mcpClientTool'
+  origin_name: MCP Client Tool
+  type_version: 1
+  url: n8n://mcpclienttool
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: mcp_client_tool
+  to: ai_agent_orchestrator
+  source_handle: ai_tool
+- from: public_chat_trigger
+  to: ai_agent_orchestrator
+  source_handle: main
+- from: ai_tool_-_qbo_customers
+  to: mcp_server_-_claude_desktop_bridge
+  source_handle: ai_tool
+- from: llm_-_openai_chat_gpt-4_1-mini
+  to: ai_agent_orchestrator
+  source_handle: ai_languageModel
+- from: mcp_client_tool
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:36:18'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：quickbooks-online-mcp-server-step-step-video｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772188.1529515
+updated_at: 1795772188.1847446

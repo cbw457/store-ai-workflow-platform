@@ -1,0 +1,431 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_06_3f977
+name: 文章仿写-单图_多图自动搭配
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: url
+  label: 目标文章链接
+  type: text
+  required: true
+  prompt: 请提供目标文章链接
+  options: []
+- key: clean_img
+  label: 是否去除图片
+  type: number
+  required: true
+  prompt: 请提供是否去除图片
+  options: []
+- key: single_img
+  label: 单图仿写
+  type: number
+  required: true
+  prompt: 请提供单图仿写
+  options: []
+nodes:
+- id: '1718957126125'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1718967141318'
+  type: api
+  label: 本地爬虫
+  origin_type: tool
+  method: POST
+  tool: localScrape
+  url: plugin://localScrape
+- id: '17190386712500'
+  type: collect
+  label: 留图-原文内容抽取
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '17190400701430'
+  type: collect
+  label: 不留图-原文内容抽取
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1719040099490'
+  type: branch
+  label: 是否清除图片
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719040452162'
+  type: llm
+  label: 仿写
+  origin_type: llm
+  prompt: '你是一位专业的文字工作者，你可以胜任各种领域的文章仿写，请你对以下提供的参考文章进行仿写并排版。
+
+
+    ### 排版和仿写需求
+
+    1.请确保生成的文章符合编辑规范，不要包含明显的标题、正文、结论等字眼
+
+    2.请尽可能遵循文本描述的客观事实信息，不要胡编乱造
+
+    3.请不要包含：”首先“，”其次“，”再次“，”总的来说“等段落衔接词，尽量确保行文通顺自然。
+
+    4.请遵循文本内容的写作风格和用词。
+
+    5.请确认排版信息符合markdown规范。
+
+    6.请不要添加文章以外的多余信息，如落款、出处、来源、发布时间、作者、编辑等。
+
+    7.请保留原文图片排版并以markdown格式输出
+
+
+    ### 参考文章内容：
+
+    - 标题：{{#17190386712500.title#}}
+
+    - 内容：{{#17190386712500.content#}}
+
+
+
+
+    '
+  model: deepseek-chat
+- id: '1719043735320'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719046777534'
+  type: collect
+  label: 段落拆分-关键词生成
+  origin_type: parameter-extractor
+  slots:
+  - url
+  - clean_img
+  - single_img
+- id: '1719046938333'
+  type: branch
+  label: 迭代
+  origin_type: iteration
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1719047399639'
+  type: assemble
+  label: 结束 2
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719051705186'
+  type: api
+  label: 字段拆分
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719052020538'
+  type: api
+  label: imageSearch
+  origin_type: tool
+  method: POST
+  tool: imageSearch
+  url: plugin://imageSearch
+- id: '1719052032351'
+  type: llm
+  label: 仿写配图
+  origin_type: llm
+  prompt: '你是一位专业的文字工作者，你可以胜任各种领域的文章仿写，请你对以下提供的参考文章进行仿写并排版。
+
+
+    ### 约束条件
+
+    1.请确保生成的文章符合编辑规范，不要包含明显的标题、正文、结论等字眼
+
+    2.请分析该段落是否需要配图，如果需要请输出仿写后的段落后接配图信息,如果是单段落请将配图放置余段落前，配图信息只需要输出markdown格式的图片
+
+    3.请尽可能遵循文本描述的客观事实信息，不要胡编乱造
+
+    4.请遵循文本内容的写作风格和用词，输出的段落请尽量确保行文通顺自然
+
+    5.请确认排版信息符合markdown规范。
+
+    6.请不要添加文章以外的多余信息，如落款、出处、来源、发布时间、作者、编辑等。
+
+    ### 参考文章内容：
+
+    - 标题：{{#17190400701430.title#}}
+
+
+
+    - 图片：{{#1719052020538.text#}}
+
+
+
+
+    - 是否单段落：{{#1719062922068.single_section#}}
+
+
+
+    - 内容：{{#1719051705186.section#}}
+
+
+
+
+
+
+
+
+    '
+  model: deepseek-chat
+- id: '1719054341069'
+  type: assemble
+  label: 输出完整文章
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1719057591382'
+  type: branch
+  label: 是否单图仿写
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719057705571'
+  type: llm
+  label: 单图仿写配图
+  origin_type: llm
+  prompt: '你是一位专业的文字工作者，你可以胜任各种领域的文章仿写，请你对以下提供的参考文章进行仿写并排版。
+
+    ### 约束条件
+
+    1.请确保生成的文章符合编辑规范，不要包含明显的标题、正文、结论等字眼
+
+    2.请选择一张图片作为文章的封面图，配图放在正文开始，以markdown格式输出
+
+    3.请尽可能遵循文本描述的客观事实信息，不要胡编乱造
+
+    4.请遵循文本内容的写作风格和用词，输出的段落请尽量确保行文通顺自然
+
+    5.请确认排版信息符合markdown规范。
+
+    6.请不要添加文章以外的多余信息，如落款、出处、来源、发布时间、作者、编辑等
+
+    7.请注意你仿写的这篇文章会正式出版，请遵循内容编辑规范，避免出现文章无关的内容和草稿、标注等。
+
+
+    ### 参考文章内容：
+
+    - 标题：{{#17190400701430.title#}}
+
+
+
+    - 图片：{{#1719057860526.text#}}
+
+
+
+
+    - 内容：{{#17190400701430.content#}}
+
+
+
+
+
+    ### 输出格式
+
+    ```
+
+    文章标题
+
+    封面图
+
+    仿写内容
+
+    ```
+
+
+    '
+  model: deepseek-chat
+- id: '1719057860526'
+  type: api
+  label: imageSearch
+  origin_type: tool
+  method: POST
+  tool: imageSearch
+  url: plugin://imageSearch
+- id: '1719058363432'
+  type: assemble
+  label: 结束 3
+  origin_type: end
+  outputs:
+  - answer
+- id: '1719061181576'
+  type: api
+  label: 爬虫结果
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1719061373860'
+  type: branch
+  label: 爬取结果判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1719061473923'
+  type: assemble
+  label: 模板转换 2
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1719061487614'
+  type: assemble
+  label: 结束 4
+  origin_type: end
+  outputs:
+  - result
+- id: '1719062922068'
+  type: api
+  label: 是否单段落
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1718957126125'
+  to: '1718967141318'
+  source_handle: source
+  target_handle: target
+- from: '1719040099490'
+  to: '17190386712500'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719046777534'
+  to: '1719046938333'
+  source_handle: source
+  target_handle: target
+- from: '17190386712500'
+  to: '1719040452162'
+  source_handle: source
+  target_handle: target
+- from: '1719051705186'
+  to: '1719052020538'
+  source_handle: source
+  target_handle: target
+- from: '1719052020538'
+  to: '1719052032351'
+  source_handle: source
+  target_handle: target
+- from: '1719046938333'
+  to: '1719054341069'
+  source_handle: source
+  target_handle: target
+- from: '1719054341069'
+  to: '1719047399639'
+  source_handle: source
+  target_handle: target
+- from: '1719040099490'
+  to: '17190400701430'
+  source_handle: 'true'
+  target_handle: target
+- from: '17190400701430'
+  to: '1719057591382'
+  source_handle: source
+  target_handle: target
+- from: '1719057591382'
+  to: '1719057860526'
+  source_handle: 'true'
+  target_handle: target
+- from: '1719057860526'
+  to: '1719057705571'
+  source_handle: source
+  target_handle: target
+- from: '1719057705571'
+  to: '1719058363432'
+  source_handle: source
+  target_handle: target
+- from: '1719040452162'
+  to: '1719043735320'
+  source_handle: source
+  target_handle: target
+- from: '1718967141318'
+  to: '1719061181576'
+  source_handle: source
+  target_handle: target
+- from: '1719061181576'
+  to: '1719061373860'
+  source_handle: source
+  target_handle: target
+- from: '1719061373860'
+  to: '1719040099490'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719061373860'
+  to: '1719061473923'
+  source_handle: 'true'
+  target_handle: target
+- from: '1719061473923'
+  to: '1719061487614'
+  source_handle: source
+  target_handle: target
+- from: '1719057591382'
+  to: '1719062922068'
+  source_handle: 'false'
+  target_handle: target
+- from: '1719062922068'
+  to: '1719046777534'
+  source_handle: source
+  target_handle: target
+- from: '1719062922068'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:12'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：文章仿写-单图_多图自动搭配｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769016.8944962
+updated_at: 1795769773.9481597

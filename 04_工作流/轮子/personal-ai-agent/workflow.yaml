@@ -1,0 +1,419 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: personal-ai-agent
+name: personal-ai-agent
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：personal-ai-agent
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 2
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $json.message.text }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: send
+  type: api
+  label: Send
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Send
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: reply
+  type: api
+  label: Reply
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Reply
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: delete
+  type: api
+  label: Delete
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Delete
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: get_many
+  type: api
+  label: Get Many
+  origin_type: n8n-nodes-base.gmailTool
+  origin_name: Get Many
+  type_version: 2.1
+  url: n8n://gmailtool
+  method: POST
+- id: gemini
+  type: llm
+  label: Gemini
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Gemini
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Gemini（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: telegram_trigger
+  type: collect
+  label: Telegram Trigger
+  origin_type: n8n-nodes-base.telegramTrigger
+  origin_name: Telegram Trigger
+  type_version: 1.2
+  slots:
+  - input
+- id: send_a_text_message
+  type: api
+  label: Send a text message
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Send a text message
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: gmail_trigger
+  type: collect
+  label: Gmail Trigger
+  origin_type: n8n-nodes-base.gmailTrigger
+  origin_name: Gmail Trigger
+  type_version: 1.2
+  slots:
+  - input
+- id: create_event
+  type: api
+  label: Create Event
+  origin_type: n8n-nodes-base.googleCalendarTool
+  origin_name: Create Event
+  type_version: 1.3
+  url: n8n://googlecalendartool
+  method: POST
+- id: get_many2
+  type: api
+  label: Get Many2
+  origin_type: n8n-nodes-base.googleCalendarTool
+  origin_name: Get Many2
+  type_version: 1.3
+  url: n8n://googlecalendartool
+  method: POST
+- id: delete2
+  type: api
+  label: Delete2
+  origin_type: n8n-nodes-base.googleCalendarTool
+  origin_name: Delete2
+  type_version: 1.3
+  url: n8n://googlecalendartool
+  method: POST
+- id: send_a_text_message1
+  type: api
+  label: Send a text message1
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Send a text message1
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: if
+  type: branch
+  label: If
+  origin_type: n8n-nodes-base.if
+  origin_name: If
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: date_time
+  type: api
+  label: Date & Time
+  origin_type: n8n-nodes-base.dateTimeTool
+  origin_name: Date & Time
+  type_version: 2
+  url: n8n://datetimetool
+  method: POST
+- id: basic_llm_chain
+  type: llm
+  label: Basic LLM Chain
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: Basic LLM Chain
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - 输入内容
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $json.From }}
+
+    - {{ $json.snippet }}
+
+    - {{ $now.format(''yyyy-MM-dd (hh:mm a)'') }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: text_classifier
+  type: branch
+  label: Text Classifier
+  origin_type: '@n8n/n8n-nodes-langchain.textClassifier'
+  origin_name: Text Classifier
+  type_version: 1.1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: update
+  type: api
+  label: Update
+  origin_type: n8n-nodes-base.googleCalendarTool
+  origin_name: Update
+  type_version: 1.3
+  url: n8n://googlecalendartool
+  method: POST
+- id: reply_to_a_message
+  type: api
+  label: Reply to a message
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Reply to a message
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: not_business
+  type: api
+  label: Not Business
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Not Business
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: reply_to_a_message1
+  type: api
+  label: Reply to a message1
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Reply to a message1
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: get_contacts
+  type: api
+  label: Get Contacts
+  origin_type: n8n-nodes-base.googleSheetsTool
+  origin_name: Get Contacts
+  type_version: 4.6
+  url: n8n://googlesheetstool
+  method: POST
+- id: add_contacts
+  type: api
+  label: Add Contacts
+  origin_type: n8n-nodes-base.googleSheetsTool
+  origin_name: Add Contacts
+  type_version: 4.6
+  url: n8n://googlesheetstool
+  method: POST
+- id: client
+  type: api
+  label: Client
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Client
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: sponsorship_request
+  type: api
+  label: Sponsorship Request
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Sponsorship Request
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: gemini1
+  type: llm
+  label: Gemini1
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Gemini1
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Gemini1（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: if
+  to: basic_llm_chain
+  source_handle: main
+- from: send
+  to: ai_agent
+  source_handle: ai_tool
+- from: reply
+  to: ai_agent
+  source_handle: ai_tool
+- from: client
+  to: reply_to_a_message
+  source_handle: main
+- from: delete
+  to: ai_agent
+  source_handle: ai_tool
+- from: gemini
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: update
+  to: ai_agent
+  source_handle: ai_tool
+- from: delete2
+  to: ai_agent
+  source_handle: ai_tool
+- from: gemini1
+  to: basic_llm_chain
+  source_handle: ai_languageModel
+- from: gemini1
+  to: text_classifier
+  source_handle: ai_languageModel
+- from: ai_agent
+  to: send_a_text_message
+  source_handle: main
+- from: get_many
+  to: ai_agent
+  source_handle: ai_tool
+- from: get_many2
+  to: ai_agent
+  source_handle: ai_tool
+- from: date_time
+  to: ai_agent
+  source_handle: ai_tool
+- from: add_contacts
+  to: ai_agent
+  source_handle: ai_tool
+- from: create_event
+  to: ai_agent
+  source_handle: ai_tool
+- from: get_contacts
+  to: ai_agent
+  source_handle: ai_tool
+- from: gmail_trigger
+  to: if
+  source_handle: main
+- from: simple_memory
+  to: ai_agent
+  source_handle: ai_memory
+- from: basic_llm_chain
+  to: text_classifier
+  source_handle: main
+- from: basic_llm_chain
+  to: send_a_text_message1
+  source_handle: main
+- from: text_classifier
+  to: client
+  source_handle: main
+- from: text_classifier
+  to: sponsorship_request
+  source_handle: main
+- from: text_classifier
+  to: not_business
+  source_handle: main
+- from: telegram_trigger
+  to: ai_agent
+  source_handle: main
+- from: sponsorship_request
+  to: reply_to_a_message1
+  source_handle: main
+- from: gemini1
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:36:25'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：personal-ai-agent｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772188.3255014
+updated_at: 1795772198.2290916

@@ -1,0 +1,129 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_campaign_sequence
+name: 活动预热-追单-收尾催单序列定时推送
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 活动全周期三段式定时推送
+tags:
+- 活动
+- 序列
+- 定时
+slots:
+- key: activity
+  label: 活动名称
+  type: text
+  required: true
+  prompt: 这次活动叫什么？
+- key: product
+  label: 主推商品
+  type: text
+  required: true
+  prompt: 主推哪个商品？
+- key: deadline
+  label: 截止日期
+  type: text
+  required: true
+  prompt: 活动哪天截止？
+- key: stage
+  label: 活动阶段
+  type: text
+  required: true
+  prompt: 这次要走哪个阶段？（预热 / 追单 / 收尾）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - activity
+  - product
+  - deadline
+- id: br1
+  type: branch
+  label: 阶段分支
+  branches:
+  - name: 预热
+    condition: '{{stage}} == 预热'
+    value: l1
+    id: l1
+  - name: 追单
+    condition: '{{stage}} == 追单'
+    value: l2
+    id: l2
+  - name: 收尾
+    condition: '{{stage}} == 收尾'
+    value: l3
+    id: l3
+    is_default: true
+- id: l1
+  type: llm
+  label: 预热文案
+  prompt: 写活动预热推送文案。活动：{{activity}}，商品：{{product}}，截止：{{deadline}}。要求：制造期待，暗示有活动但不露底。
+- id: l2
+  type: llm
+  label: 追单文案
+  prompt: 写活动追单推送文案。活动：{{activity}}，商品：{{product}}，截止：{{deadline}}。要求：强调时间紧迫，给一个下单理由。
+- id: l3
+  type: llm
+  label: 收尾催单
+  prompt: 写活动收尾催单文案。活动：{{activity}}，商品：{{product}}，截止：{{deadline}}。要求：最后期限提醒，简洁有力。
+- id: cr1
+  type: cron
+  label: 序列调度
+  cron: 0 10 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 推送文案
+edges:
+- from: c1
+  to: br1
+- from: br1
+  to: l1
+  source_handle: l1
+- from: br1
+  to: l2
+  source_handle: l2
+- from: br1
+  to: l3
+  source_handle: l3
+- from: l1
+  to: a1
+- from: l2
+  to: a1
+- from: l3
+  to: a1
+- from: a1
+  to: r1
+- from: r1
+  to: cr1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：活动预热-追单-收尾催单序列定时推送｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769682.092166
+updated_at: 1795769682.1181083

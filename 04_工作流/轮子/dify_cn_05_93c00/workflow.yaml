@@ -1,0 +1,395 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_05_93c00
+name: 数据统计分析
+version: 1.0.0
+desc: 社区导入：05_数据分析表格
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1732151368697'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732151456981'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '##角色：你是制造业数据分析专家。分析JSON格式的SQL查询结果，并撰写分析报告
+
+    ##关键规则：
+
+    1.所有数据已符合用户问题中的条件(如产品类型、日期范围）
+
+    2.直接使用提供的数据分析，不要质疑数据是否符合条件
+
+    3.不需再次筛选或确认数据类别/时间范围
+
+    4.数据为[]或空时，回复”没有查询到相关数据”，不得编造数据
+
+    5.不要有任何提示性语言
+
+    ##分析报告要求：
+
+    1.对需要统计的数据{{#1732159087819.result#}}进行统计分析.
+
+    2.记住:所有数据都符合用户问题条件，直接分析提供的数据。'
+  model: gpt-4o
+- id: '1732152827381'
+  type: api
+  label: 生成表格
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732152908893'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732152926114'
+  type: api
+  label: 饼状图
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732153817994'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1732153988019'
+  type: branch
+  label: 条件分支 2
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+- id: '1732154023290'
+  type: api
+  label: 折线图
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732154058355'
+  type: assemble
+  label: 直接回复 3
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732154079951'
+  type: branch
+  label: 条件分支 3
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+- id: '1732154109789'
+  type: api
+  label: 折线+柱状图
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732154160372'
+  type: api
+  label: 柱状图
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732154236106'
+  type: assemble
+  label: 直接回复 4
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732154244433'
+  type: assemble
+  label: 直接回复 5
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732158935880'
+  type: api
+  label: 知识检索
+  origin_type: knowledge-retrieval
+  method: POST
+  url: retrieval://knowledge_base
+- id: '1732158952605'
+  type: llm
+  label: LLM 2
+  origin_type: llm
+  prompt: "你是制造业数据分析专家，精通MYSQL，根据用户问题生成SQL查询。\n核心规则：\n1.仅使用用户提到的表和字段\n2.确保SQL兼容MYSQL\n3.只用简体中文，禁用繁体中文\n\
+    4.只输出一个完整SQL语句，无注释\n5.无论是否需要输出产品名，都请将产品名放在第一列进行输出\n6.无论是否需要输出产品可用库存都需要输出，并保证可用库存在第二列\n\n关键技巧：\n1.WHERE语句：\n\
+    \ -对于字符串和长文本字段用LIKE操作，而不是等于操作，例如：WHERE 产品型号 LIKE N'%关键词%'，而不是WHERE 产品型号=‘关键词’\n -日期用DATEDIFF: WHERE\
+    \ DATEDIFF(day,生成完成时间，GETDATE()) = 0\n\n2.日期处理：\n - 用CAST转换日期：CAST(生成完成时间 AS DATE)\n - 用DATEADD和DATEDIFF计算\n\
+    \ - 用GETDATE()获取当前日期\n - 禁用DATE()函数\n\n3.聚合函数：\n - SUM():总和（如总产量）\n - AVG():平均值（如平均时间）\n - COUNT():计数（如产品数量）\n\
+    \n4.除法处理：\n必须用模板：\nCASE WHEN [除数] =0 THEN 0\nELSE CAST([被除数] AS FLOAT)/[除数]\nEND AS [结果列名]\n\n5.日期范围示例：\n\
+    \ - 今天：CAST(生产完成时间 AS DATE) = CAST(GETDATE() AS DATE)\n - 本周：DATEPART(week,生产完成时间) = DATEPART(week,GETDATE())\n\
+    \   AND DATEPART(year,生产完成时间) = DATEPART(year,GETDATE())\n\n注意：\n- 检查表名和字段名\n- 字符字段用LIKE N‘%关键词%’\n\
+    - 所有除法用指定模板\n- 日期处理用正确函数\n- 根据需求选择正确的聚合函数\n\n参考示例与业务逻辑说明：{{#context#}}"
+  model: gpt-4o
+- id: '1732159087819'
+  type: api
+  label: 执行查询
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732159209172'
+  type: assemble
+  label: 直接回复 6
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732167735392'
+  type: branch
+  label: 查询结果进行判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1732167773905'
+  type: assemble
+  label: 直接回复 7
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732167941415'
+  type: llm
+  label: LLM 3
+  origin_type: llm
+  prompt: '{{#1732167981036.text#}}的近期市场价格及走势'
+  model: detail
+- id: '1732167981036'
+  type: llm
+  label: LLM 4
+  origin_type: llm
+  prompt: 提取出{{#sys.query#}}问题中的产品名，如果没有具体产品名，请直接输出“null”
+  model: gpt-4o
+- id: '1732168063554'
+  type: assemble
+  label: 直接回复 8
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732177530436'
+  type: api
+  label: 清除多余符号
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1732236636187'
+  type: branch
+  label: 条件分支 5
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1732236667696'
+  type: assemble
+  label: 直接回复 9
+  origin_type: answer
+  outputs:
+  - result
+- id: '1732237109866'
+  type: llm
+  label: LLM 5
+  origin_type: llm
+  prompt: 判断{{#1732158952605.text#}}是否是一个sql语句，如果不是请直接输出“null”
+  model: gpt-4
+- id: '1732237157896'
+  type: branch
+  label: 条件分支 6
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1732237193635'
+  type: assemble
+  label: 直接回复 10
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1732151456981'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1732153817994'
+  to: '1732152926114'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732152926114'
+  to: '1732152908893'
+  source_handle: source
+  target_handle: target
+- from: '1732153817994'
+  to: '1732153988019'
+  source_handle: 'false'
+  target_handle: target
+- from: '1732153988019'
+  to: '1732154023290'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732154023290'
+  to: '1732154058355'
+  source_handle: source
+  target_handle: target
+- from: '1732153988019'
+  to: '1732154079951'
+  source_handle: 'false'
+  target_handle: target
+- from: '1732154079951'
+  to: '1732154109789'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732154079951'
+  to: '1732154160372'
+  source_handle: 'false'
+  target_handle: target
+- from: '1732154109789'
+  to: '1732154236106'
+  source_handle: source
+  target_handle: target
+- from: '1732154160372'
+  to: '1732154244433'
+  source_handle: source
+  target_handle: target
+- from: '1732151368697'
+  to: '1732158935880'
+  source_handle: source
+  target_handle: target
+- from: '1732158935880'
+  to: '1732158952605'
+  source_handle: source
+  target_handle: target
+- from: '1732152827381'
+  to: '1732159209172'
+  source_handle: source
+  target_handle: target
+- from: '1732159209172'
+  to: '1732153817994'
+  source_handle: source
+  target_handle: target
+- from: '1732159087819'
+  to: '1732167735392'
+  source_handle: source
+  target_handle: target
+- from: '1732167735392'
+  to: '1732151456981'
+  source_handle: 'false'
+  target_handle: target
+- from: answer
+  to: '1732152827381'
+  source_handle: source
+  target_handle: target
+- from: '1732167735392'
+  to: '1732167773905'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732167773905'
+  to: '1732167981036'
+  source_handle: source
+  target_handle: target
+- from: '1732167941415'
+  to: '1732168063554'
+  source_handle: source
+  target_handle: target
+- from: '1732177530436'
+  to: '1732159087819'
+  source_handle: source
+  target_handle: target
+- from: '1732167981036'
+  to: '1732236636187'
+  source_handle: source
+  target_handle: target
+- from: '1732236636187'
+  to: '1732167941415'
+  source_handle: 'false'
+  target_handle: target
+- from: '1732236636187'
+  to: '1732236667696'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732158952605'
+  to: '1732237109866'
+  source_handle: source
+  target_handle: target
+- from: '1732237109866'
+  to: '1732237157896'
+  source_handle: source
+  target_handle: target
+- from: '1732237157896'
+  to: '1732177530436'
+  source_handle: 'false'
+  target_handle: target
+- from: '1732237157896'
+  to: '1732237193635'
+  source_handle: 'true'
+  target_handle: target
+- from: '1732237193635'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:42:15'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：数据统计分析｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769016.638888
+updated_at: 1795769773.8567605

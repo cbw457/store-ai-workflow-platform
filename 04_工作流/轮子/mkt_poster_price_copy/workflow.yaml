@@ -1,0 +1,117 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: mkt_poster_price_copy
+name: 活动海报/价目表文案生成
+version: 1.0.0
+scene: marketing
+industries:
+- all
+status: listed
+desc: 活动海报主副标题与价目表
+tags:
+- 海报
+- 价目表
+- 活动
+slots:
+- key: activity
+  label: 活动主题
+  type: text
+  required: true
+  prompt: 这次活动的主题是什么？
+- key: items
+  label: 活动内容
+  type: text
+  required: true
+  prompt: 有哪些项目/商品？（可用顿号分隔）
+- key: price_info
+  label: 价格信息
+  type: text
+  required: true
+  prompt: 原价多少？现在多少？
+- key: deadline
+  label: 截止时间
+  type: text
+  required: true
+  prompt: 活动到什么时候截止？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - activity
+  - items
+  - price_info
+  - deadline
+- id: l1
+  type: llm
+  label: 主文案
+  prompt: '为活动海报写主文案。
+
+    主题：{{activity}}
+
+    内容：{{items}}
+
+    价格：{{price_info}}
+
+    截止：{{deadline}}
+
+    要求：一句话主标题（8字内）+ 一句副标题 + 利益点3 条。'
+- id: l2
+  type: llm
+  label: 价目表整理
+  prompt: '把活动内容整理成清晰价目表文案。
+
+    内容：{{items}}
+
+    价格：{{price_info}}
+
+    要求：每个项目一行，名称简洁，价格醒目，标注原价与现价。'
+- id: i1
+  type: image
+  label: 海报底图
+  slot: image_poster
+  save_to_assets: true
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 主文案
+  - 价目表
+  - 海报
+edges:
+- from: c1
+  to: l1
+- from: c1
+  to: l2
+- from: l1
+  to: i1
+- from: l2
+  to: a1
+- from: i1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：活动海报/价目表文案生成｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769682.0122004
+updated_at: 1795769682.0380225

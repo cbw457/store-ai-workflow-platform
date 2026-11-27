@@ -1,0 +1,109 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_4dd2e
+name: excel表格提取+echarts展示
+version: 1.0.0
+desc: 社区导入：dsl
+scene: document
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: 文件名
+  type: file
+  required: true
+  prompt: 请提供文件名
+  options: []
+nodes:
+- id: '1740472103530'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1740472111460'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1740473717276'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: "你是一个文档提取专家，请根据用户上传文档内容{{#1740472111460.text#}}提取该表格里面的数据返回json格式数据。\n其中内容格式‘上证指数日线行情’、‘open’、‘high’、‘low’、‘close’、‘volume’字段返回信息，返回的结果信息以json格式返回\n\
+    \ 返回数据格式如下：\n{\n\"上证指数日线行情\": [\n{\n\"date\": \"2025-02-19 00:00:00\",\n\"open\": 3320.78,\n\"high\"\
+    : 3352.09,\n\"low\": 3320.58,\n\"close\": 3351.54,\n\"volume\": 50291300000\n},\n{\n\"date\": \"2025-02-20\
+    \ 00:00:00\",\n\"open\": 3347.59,\n\"high\": 3355.56,\n\"low\": 3338.03,\n\"close\": 3350.78,\n\"\
+    volume\": 50435700000\n}\n]\n}\n"
+  model: deepseek-ai/DeepSeek-V2.5
+- id: '1740476771273'
+  type: api
+  label: erchart代码转换生成
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1740472103530'
+  to: '1740472111460'
+  source_handle: source
+  target_handle: target
+- from: '1740472111460'
+  to: '1740473717276'
+  source_handle: source
+  target_handle: target
+- from: '1740473717276'
+  to: '1740476771273'
+  source_handle: source
+  target_handle: target
+- from: '1740476771273'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1740476771273'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:35'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：excel表格提取+echarts展示｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769635.4326572
+updated_at: 1795769635.4587586

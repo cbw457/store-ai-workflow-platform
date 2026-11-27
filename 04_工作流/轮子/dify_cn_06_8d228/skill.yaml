@@ -1,0 +1,45 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_06_8d228
+name: 长篇故事生成（迭代）
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: listed
+source_workflow: 04_工作流/轮子/dify_cn_06_8d228
+required_slots:
+- article_title
+- article_outline
+missing_slots_prompt: 还需要您提供：文章标题、文章内容。您补上这些信息我就能继续。
+slots:
+- key: article_title
+  label: 文章标题
+  type: text
+  required: true
+  prompt: 请提供文章标题
+- key: article_outline
+  label: 文章内容
+  type: text
+  required: true
+  prompt: 请提供文章内容
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:32'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：长篇故事生成（迭代）｜dzh-gitcode/dify-workflows】
+cron: ''
+nodes: 9

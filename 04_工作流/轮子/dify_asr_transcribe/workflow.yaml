@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_asr_transcribe
+name: dify_ASR_Transcribe
+version: 1.0.0
+desc: 社区导入：dify_ASR_Transcribe
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: audio_input
+  label: audio_input
+  type: text
+  required: true
+  prompt: 请提供audio_input
+  options: []
+nodes:
+- id: '1741345375666'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - audio_input
+- id: '1741345382082'
+  type: api
+  label: TranscribeASR
+  origin_type: tool
+  method: POST
+  tool: transcribe_asr
+  url: plugin://transcribe_asr
+- id: '1741345386260'
+  type: assemble
+  label: End
+  origin_type: end
+  outputs:
+  - text
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1741345375666'
+  to: '1741345382082'
+  source_handle: source
+  target_handle: target
+- from: '1741345382082'
+  to: '1741345386260'
+  source_handle: source
+  target_handle: target
+- from: '1741345386260'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/ASR_Transcribe.yml
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: dify_ASR_Transcribe.yml
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：dify_ASR_Transcribe｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769684.6640005
+updated_at: 1795769684.6887522

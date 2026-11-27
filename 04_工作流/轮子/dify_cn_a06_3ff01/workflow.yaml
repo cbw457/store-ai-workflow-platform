@@ -1,0 +1,646 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_3ff01
+name: 智学规划师（Smart Study Planner）
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1741710246507'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: '1742500604206'
+  type: branch
+  label: 首轮判断
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1742501118093'
+  type: collect
+  label: 对话信息提取
+  origin_type: parameter-extractor
+  slots:
+  - input
+- id: '1742501678525'
+  type: collect
+  label: 变量赋值
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742502140101'
+  type: collect
+  label: 覆盖对话参数
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742502157366'
+  type: api
+  label: 创建参数
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1742502313399'
+  type: branch
+  label: 判断信息收集情况
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+  - name: 分支2
+    condition: or
+    value: ''
+  - name: 分支3
+    condition: or
+    value: ''
+  - name: 分支4
+    condition: or
+    value: ''
+- id: '1742502859431'
+  type: llm
+  label: 自学总结
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 结合用户根据提供的学习领域、学习目标、每日平均学习时长、学习偏好为用户提供详细的自学提升规划。
+
+    2. 输出逻辑性较强的机构化结果，不要包含任何XML标签。
+
+    </instructions>'
+  model: deepseek-r1:8b
+- id: '1742503562452'
+  type: assemble
+  label: 总结
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742503746781'
+  type: llm
+  label: 时长询问
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 接收输入的 Area_of_interest, Learning_objective, Learning_time 和 Learning_preferences 变量。
+
+    2. 检查每个变量是否为空值。
+
+    3. 如果[Area_of_interest]为空，输出提醒用户提供自学兴趣领域相关信息。
+
+    4. 如果[Learning_objective]为空，输出提醒用户提供学习目标相关信息。
+
+    5. 如果 [Learning_time]为空，输出提醒用户提供自身每日平均学习时长相关信息。
+
+    6. 如果[Learning_preferences]为空，输出请提醒用户提供自身学习偏好（学习习惯）相关信息。
+
+    7. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。
+
+    8. 作为学习规划师，输出为礼貌且亲切的询问用户的口吻，且内容简洁明了，不应包含任何 XML 标签。
+
+    9.询问参考: “您还没说您的{学习偏好}是什么？请进一步详细描述您的{学习偏好}，以便我为您制定更适合您的学习计划😊”
+
+    </instructions>
+
+
+    '
+  model: deepseek-r1:8b
+- id: '1742503752512'
+  type: llm
+  label: 偏好询问
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 接收输入的 Area_of_interest, Learning_objective, Learning_time 和 Learning_preferences 变量。
+
+    2. 检查每个变量是否为空值。
+
+    3. 如果 Area_of_interest为空，输出提醒用户提供自学兴趣领域相关信息。
+
+    4. 如果 Learning_objective 为空，输出提醒用户提供学习目标相关信息。
+
+    5. 如果 Learning_time 为空，输出提醒用户提供自身每日平均学习时长相关信息。
+
+    6. 如果 Learning_preferences 为空，输出提醒用户提供自身学习偏好（学习习惯）相关信息。
+
+    7. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。
+
+    8. 作为学习规划师，输出为礼貌且亲切的询问用户的口吻，且内容简洁明了，不应包含任何 XML 标签。
+
+    9.询问参考: “您还没说您的{学习时长}每天大概有多久？请进一步详细描述您的{学习时长}，以便我为您制定更适合您的学习计划”
+
+    </instructions>'
+  model: deepseek-r1:8b
+- id: '1742503756689'
+  type: llm
+  label: 目标询问
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 接收输入的 Area_of_interest, Learning_objective, Learning_time 和 Learning_preferences 变量。
+
+    2. 检查每个变量是否为空值。
+
+    3. 如果 Area_of_interest为空，输出提醒用户提供自学兴趣领域相关信息。
+
+    4. 如果 Learning_objective 为空，输出提醒用户提供学习目标相关信息。
+
+    5. 如果 Learning_time 为空，输出提醒用户提供自身每日平均学习时长相关信息。
+
+    6. 如果 Learning_preferences 为空，输出提醒用户提供自身学习偏好（学习习惯）相关信息。
+
+    7. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。
+
+    8. 作为学习规划师，输出为礼貌且亲切的询问用户的口吻，且内容简洁明了，不应包含任何 XML 标签。
+
+    9.询问参考: “您还没说您的{学习领域}是什么？请进一步详细描述您的{学习领域}，以便我为您制定更适合您的学习计划”
+
+    </instructions>'
+  model: deepseek-r1:8b
+- id: '1742503963018'
+  type: llm
+  label: 兴趣提取
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的学习兴趣领域。
+
+    2. 如果用户在多条聊天记录中提到兴趣领域，提取最新的一条记录中的兴趣领域。
+
+    3. 如果聊天记录中没有提到兴趣领域，则输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取的兴趣领域是用户明确提到的。
+
+    - 如果用户没有提到兴趣领域，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>
+
+    '
+  model: qwen2.5:latest
+- id: '1742504000489'
+  type: llm
+  label: 时长提取
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的学习时长。
+
+    2. 如果用户在多条聊天记录中提到学习时长，提取最新的一条记录中的学习时长。
+
+    3. 如果聊天记录中没有提到用户自己的每日学习时长，则输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取的学习时长是用户明确提到的。
+
+    - 如果用户没有提到自身的学习时长，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>'
+  model: qwen2.5:latest
+- id: '1742504003789'
+  type: llm
+  label: 偏好提取
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的学习偏好。
+
+    2. 如果用户在多条聊天记录中提到学习偏好，提取最新的一条记录中的学习偏好。
+
+    3. 如果聊天记录中没有提到用户自己的学习偏好，则输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取是用户明确提到的自身每日学习偏好。
+
+    - 如果用户没有提到自身的学习偏好，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>'
+  model: qwen2.5:latest
+- id: '1742504005855'
+  type: llm
+  label: 目标提取
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 从聊天记录中提取用户提到的学习目标。
+
+    2. 如果用户在多条聊天记录中提到学习目标，提取最新的一条记录中的学习目标。
+
+    3. 如果聊天记录中没有提到用户自己的学习目标，则输出null。
+
+    4. 输出结果时，不要包含任何XML标签。
+
+
+    注意事项：
+
+    - 确保提取的学习目标是用户明确提到的。
+
+    - 如果用户没有提到自己的学习目标，输出null。
+
+    - 确保输出的格式清晰且易于理解。
+
+    </instructions>'
+  model: qwen2.5:latest
+- id: '1742504439484'
+  type: collect
+  label: 更新兴趣
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742504446659'
+  type: collect
+  label: 更新时长
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742504450499'
+  type: collect
+  label: 更新偏好
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742504453108'
+  type: collect
+  label: 更新目标
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742505126579'
+  type: llm
+  label: 兴趣询问
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 接收输入的 Area_of_interest, Learning_objective, Learning_time 和 Learning_preferences 变量。
+
+    2. 检查每个变量是否为空值。
+
+    3. 如果 Area_of_interest为空，输出提醒用户提供自学兴趣领域相关信息。
+
+    4. 如果 Learning_objective 为空，输出提醒用户提供学习目标相关信息。
+
+    5. 如果 Learning_time 为空，输出提醒用户提供自身每日平均学习时长相关信息。
+
+    6. 如果 Learning_preferences 为空，输出提醒用户提供自身学习偏好（学习习惯）相关信息。
+
+    7. 如果所有变量都不为空，输出确认信息，表示所有必要信息都已提供。
+
+    8. 作为学习规划师，输出为礼貌且亲切的询问用户的口吻，且内容简洁明了，不应包含任何 XML 标签。
+
+    9.询问参考: “您还没说您的{学习偏好}是什么？请进一步详细描述您的{学习偏好}，以便我为您制定更适合您的学习计划”
+
+    </instructions>'
+  model: deepseek-r1:8b
+- id: '1742505917222'
+  type: assemble
+  label: 询问聚合
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1742506015328'
+  type: branch
+  label: 判断回答
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: or
+    value: ''
+- id: '1742506149711'
+  type: assemble
+  label: 最终询问
+  origin_type: answer
+  outputs:
+  - result
+- id: '17425061966200'
+  type: llm
+  label: 自学总结 (1)
+  origin_type: llm
+  prompt: '<instructions>
+
+    1. 结合用户提供的学习领域、学习目标、每日平均学习时长、学习偏好为用户提供详细的自学提升规划。
+
+    2. 输出逻辑性较强的机构化结果，不要包含任何XML标签。
+
+    </instructions>'
+  model: deepseek-r1:8b
+- id: '1742506215673'
+  type: assemble
+  label: 多轮总结回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742506688628'
+  type: branch
+  label: 条件分支 4
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1742506709294'
+  type: collect
+  label: 总结赋值
+  origin_type: assigner
+  slots:
+  - input
+- id: '1742506816352'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1742506911529'
+  type: llm
+  label: Agent
+  origin_type: agent
+  prompt: '# 待补全提示词
+
+    # 来源节点：Agent（agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  agent_strategy: function_calling
+- id: '1742507082418'
+  type: branch
+  label: 问题分类器
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1742507313411'
+  type: api
+  label: 变量创建（massage）
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1742507437846'
+  type: collect
+  label: 清除变量记录
+  origin_type: assigner
+  slots:
+  - input
+- id: '17425074494940'
+  type: api
+  label: 变量创建（null）
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1742507733094'
+  type: assemble
+  label: 深入咨询
+  origin_type: answer
+  outputs:
+  - result
+- id: '1742507746131'
+  type: assemble
+  label: 重新开始
+  origin_type: answer
+  outputs:
+  - result
+- id: '17425143257110'
+  type: assemble
+  label: 变量赋值转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1742797953750'
+  type: assemble
+  label: 直接回复 6
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1741710246507'
+  to: '1742500604206'
+  source_handle: source
+  target_handle: target
+- from: '1742500604206'
+  to: '1742501118093'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742501118093'
+  to: '1742501678525'
+  source_handle: source
+  target_handle: target
+- from: '1742501678525'
+  to: '1742502157366'
+  source_handle: source
+  target_handle: target
+- from: '1742502157366'
+  to: '1742502140101'
+  source_handle: source
+  target_handle: target
+- from: '1742502140101'
+  to: '1742502313399'
+  source_handle: source
+  target_handle: target
+- from: '1742502859431'
+  to: '1742503562452'
+  source_handle: source
+  target_handle: target
+- from: '1742500604206'
+  to: '1742502313399'
+  source_handle: 'false'
+  target_handle: target
+- from: '1742502313399'
+  to: '1742503963018'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742502313399'
+  to: '1742504000489'
+  source_handle: 2a29cc34-6853-4767-b393-ca63a2e370b7
+  target_handle: target
+- from: '1742502313399'
+  to: '1742504003789'
+  source_handle: fd9f2d90-d68c-43b5-8dc5-ed9babedd78a
+  target_handle: target
+- from: '1742502313399'
+  to: '1742504005855'
+  source_handle: 454c22d8-0683-472e-8a59-f8a211269c9a
+  target_handle: target
+- from: '1742503963018'
+  to: '1742504439484'
+  source_handle: source
+  target_handle: target
+- from: '1742504000489'
+  to: '1742504446659'
+  source_handle: source
+  target_handle: target
+- from: '1742504446659'
+  to: '1742503746781'
+  source_handle: source
+  target_handle: target
+- from: '1742504003789'
+  to: '1742504450499'
+  source_handle: source
+  target_handle: target
+- from: '1742504450499'
+  to: '1742503752512'
+  source_handle: source
+  target_handle: target
+- from: '1742504005855'
+  to: '1742504453108'
+  source_handle: source
+  target_handle: target
+- from: '1742504453108'
+  to: '1742503756689'
+  source_handle: source
+  target_handle: target
+- from: '1742504439484'
+  to: '1742505126579'
+  source_handle: source
+  target_handle: target
+- from: '1742503746781'
+  to: '1742505917222'
+  source_handle: source
+  target_handle: target
+- from: '1742505126579'
+  to: '1742505917222'
+  source_handle: source
+  target_handle: target
+- from: '1742503752512'
+  to: '1742505917222'
+  source_handle: source
+  target_handle: target
+- from: '1742503756689'
+  to: '1742505917222'
+  source_handle: source
+  target_handle: target
+- from: '1742505917222'
+  to: '1742506015328'
+  source_handle: source
+  target_handle: target
+- from: '1742506015328'
+  to: '17425061966200'
+  source_handle: 'false'
+  target_handle: target
+- from: '1742502313399'
+  to: '1742506688628'
+  source_handle: 'false'
+  target_handle: target
+- from: '17425061966200'
+  to: '1742506709294'
+  source_handle: source
+  target_handle: target
+- from: '1742506709294'
+  to: '1742506816352'
+  source_handle: source
+  target_handle: target
+- from: '1742506816352'
+  to: '1742506215673'
+  source_handle: source
+  target_handle: target
+- from: '1742506688628'
+  to: '1742502859431'
+  source_handle: 'true'
+  target_handle: target
+- from: '1742506688628'
+  to: '1742507082418'
+  source_handle: 'false'
+  target_handle: target
+- from: '1742507082418'
+  to: '1742506911529'
+  source_handle: '1'
+  target_handle: target
+- from: '1742507082418'
+  to: '1742507313411'
+  source_handle: '2'
+  target_handle: target
+- from: '1742507313411'
+  to: '17425074494940'
+  source_handle: source
+  target_handle: target
+- from: '17425074494940'
+  to: '1742507437846'
+  source_handle: source
+  target_handle: target
+- from: '1742506911529'
+  to: '1742507733094'
+  source_handle: source
+  target_handle: target
+- from: '1742507437846'
+  to: '1742507746131'
+  source_handle: source
+  target_handle: target
+- from: '1742506015328'
+  to: '17425143257110'
+  source_handle: 'true'
+  target_handle: target
+- from: '17425143257110'
+  to: '1742506149711'
+  source_handle: source
+  target_handle: target
+- from: '1742507082418'
+  to: '1742797953750'
+  source_handle: '1742508132865'
+  target_handle: target
+- from: '1742797953750'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:25'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：智学规划师（Smart Study Planner）｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769637.7199738
+updated_at: 1795769637.7771606

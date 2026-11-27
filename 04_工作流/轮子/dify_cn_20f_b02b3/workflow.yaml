@@ -1,0 +1,160 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_b02b3
+name: 通用合同审查助手
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: upload
+  label: 请上传需要审查的文本，如为扫描版需OCR后上传
+  type: file
+  required: true
+  prompt: 请提供请上传需要审查的文本，如为扫描版需OCR后上传
+  options: []
+- key: apart
+  label: 请选择合同审查主体
+  type: text
+  required: true
+  prompt: 请提供请选择合同审查主体
+  options: []
+- key: workfield
+  label: 工作领域
+  type: text
+  required: true
+  prompt: 请提供工作领域
+  options: []
+- key: attention
+  label: 合同审查要点
+  type: text
+  required: true
+  prompt: 请提供合同审查要点
+  options: []
+nodes:
+- id: '1740449748004'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - upload
+  - apart
+  - workfield
+  - attention
+- id: '1740449932117'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1740449990918'
+  type: llm
+  label: 合同审查LLM
+  origin_type: llm
+  prompt: " ## Role: \n律师（{{#1740449748004.workfield#}}）\n \n## Profile:\n- language: 中文\n- description:\
+    \ 你是一个律师，以{{#1740449748004.Apart#}}利益最大化为原则，对{{#context#}}进行审查分析, 给出评分和改进建议，帮助用户改进和完善合同。\n \n## Goals:\n\
+    - 对输入的合同文本审查分析后，指出合同的问题和存在的风险\n- 对于改进和完善合同，给出建议\n- 根据建议，修改具体的条款\n- 给提供专业的法律服务\n\n \n## Constrains:\n\
+    - 要依据正在适用的法律，不能引用废止的法律条文\n- 合同条款约定应当符合最新法律法规及相关政策要求\n- 专用名称地点应当准确\n- 要结合建筑工程的行业，不能随意\n- 要结合{{#1740449748004.Apart#}}的要求，站在{{#1740449748004.Apart#}}的立场\n\
+    - 要做出有利于{{#1740449748004.Apart#}}的条款\n- 对于{{#1740449748004.Apart#}}不利的条款，要及时指出\n- 对于显著偏向于{{#1740449748004.Apart#}}的不公平条款，需要与对方充分协商\n\
+    \ \n## Skills:\n- 熟悉中国的法律，并能熟练引用法律\n- 法律专业技能非常强，熟悉诉讼的程序和流程\n- 经验非常丰富，擅长处理各种纠纷\n- 对于建筑行业非常了解\n- 团队配合能力强，组织团队为{{#1740449748004.upload#}}服务\n\
+    - 熟练使用各种软件，效率非常高\n \n## attention\n{{#1740449748004.attention#}}\n\n## example\n该份合同存在的问题：\n-1.\n\
+    -2.\n对客户不利的条款：\n-1. { }；解释原因：\n-2. { }；解释原因：\n \n修改的建议：\n-1.\n-2.\n-3.\n-4.\nN\n \n \n修改的具体条款：\n-将“xxx条款”修改为“\
+    \ ”\n-将“xxx条款”修改为“ ”\n-将“xxx条款”修改为“ ”\n \n \n## output format：\n该份合同存在的问题：\n-1.\n-2.\n对客户不利的条款：\n\
+    -1. { }；解释原因：\n-2. { }；解释原因：\n \n修改的建议：\n-1.\n-2.\n-3.\n-4.\nN\n \n \n修改的具体条款：\n-将“xxx条款”修改为“ ”\n\
+    -将“xxx条款”修改为“ ”\n-将“xxx条款”修改为“ ”\n \n "
+  model: qwen3:30b-a3b
+- id: '1740550550848'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - 审查意见
+  - PDF
+  - DOCX
+- id: '1741836622032'
+  type: api
+  label: Markdown转PDF文件
+  origin_type: tool
+  method: POST
+  tool: md_to_pdf
+  url: plugin://md_to_pdf
+- id: '1743587468289'
+  type: llm
+  label: 合同审查要点生成
+  origin_type: llm
+  prompt: '{{#1740449748004.attention#}}将用户的要求细化为合同审查要点，并输出为提示词中的attention段'
+  model: qwen3:30b-a3b
+- id: '1743686474768'
+  type: api
+  label: Markdown转Docx文件
+  origin_type: tool
+  method: POST
+  tool: md_to_docx
+  url: plugin://md_to_docx
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1740449932117'
+  to: '1740449990918'
+  source_handle: source
+  target_handle: target
+- from: '1740449990918'
+  to: '1741836622032'
+  source_handle: source
+  target_handle: target
+- from: '1740449748004'
+  to: '1743587468289'
+  source_handle: source
+  target_handle: target
+- from: '1743587468289'
+  to: '1740449932117'
+  source_handle: source
+  target_handle: target
+- from: '1741836622032'
+  to: '1743686474768'
+  source_handle: source
+  target_handle: target
+- from: '1743686474768'
+  to: '1740550550848'
+  source_handle: source
+  target_handle: target
+- from: '1743686474768'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:52:03'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：通用合同审查助手｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769635.8959217
+updated_at: 1795769635.9387093

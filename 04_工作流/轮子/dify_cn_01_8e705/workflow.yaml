@@ -1,0 +1,86 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_01_8e705
+name: 中英文翻译工作流-AI辅助生成
+version: 1.0.0
+desc: 社区导入：01_翻译语言处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: text
+  label: 待翻译文本
+  type: text
+  required: true
+  prompt: 请提供待翻译文本
+  options: []
+nodes:
+- id: '1729851066338'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - text
+- id: '1729851066339'
+  type: llm
+  label: 翻译处理
+  origin_type: llm
+  prompt: "你是一个专业的翻译助手，负责中英文互译。请遵循以下规则：\n1. 自动识别输入语言，如果是中文则翻译成英文，如果是英文则翻译成中文\n2. 保持原文的语气和风格\n3. 确保翻译准确、自然、地道\n\
+    4. 对于专业术语要准确把握\n5. 如果遇到不确定的内容，在翻译后用括号标注说明\n6. 输出格式：\n   原文：[原始文本]\n   译文：[翻译结果]\n"
+  model: gpt-3.5-turbo
+- id: '1729851066340'
+  type: assemble
+  label: 翻译结果
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1729851066338'
+  to: '1729851066339'
+  source_handle: source
+  target_handle: target
+- from: '1729851066339'
+  to: '1729851066340'
+  source_handle: source
+  target_handle: target
+- from: '1729851066340'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:40:43'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：中英文翻译工作流-AI辅助生成｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769015.1139128
+updated_at: 1795769773.4031825

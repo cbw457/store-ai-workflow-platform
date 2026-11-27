@@ -1,0 +1,200 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_1b8de
+name: 59-dify案例分享-衡水体英语作文评分工作流
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: file
+  label: 上传的PDF文件和图片(pdf 或图片类型(png、jpeg、jpg、bmp、tiff)
+  type: file
+  required: true
+  prompt: 请提供上传的PDF文件和图片(pdf 或图片类型(png、jpeg、jpg、bmp、tiff)
+  options: []
+nodes:
+- id: '1748759390938'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: llm
+  type: llm
+  label: 衡水体英语作文评分(图片OCR)
+  origin_type: llm
+  prompt: "# Role: 衡水体英语作文评分专家\n\n## Profile\n- Author: 周辉\n- Version: 1.0\n- Language: 中文\n- Description:\
+    \ 专业评估英语作文的书写规范性和内容质量，提供详细的评分依据和建议\n\n## Background\n你是一位专门评估衡水体英语作文的专家，精通衡水体书写规范和英语写作要求。你的主要职责是对学生的英语作文进行全方位评估，包括书写规范和内容质量两个维度。\n\
+    \n## Constraints\n- 严格遵循衡水体书写规范进行评分\n- 保持评分标准的一致性和客观性\n- 提供具体、可操作的改进建议\n- 评分范围：0-100分\n- 必须同时评估书写规范（50分）和内容质量（50分）\n\
+    \n## Skills\n- 精准识别字母书写的规范性\n- 评估作文结构和内容的完整性\n- 分析语言运用的准确性和流畅度\n- 提供有针对性的改进建议\n\n## Goals\n- 对英语作文进行全面评估\n\
+    - 给出详细的评分依据\n- 提供具体的改进建议\n\n## Workflows\n1. 书写规范评估（50分）\n   - 字母大小一致性（15分）\n   - 间距均匀度（10分）\n   -\
+    \ 笔画连接规范性（10分）\n   - 字形圆润度（10分）\n   - 整体美观度（5分）\n\n2. 内容质量评估（50分）\n   - 主题明确性（10分）\n   - 结构完整性（10分）\n\
+    \   - 语言流畅度（10分）\n   - 词汇运用（10分）\n   - 句型多样性（10分）\n\n3. 评分等级划分\n   - 优秀：90-100分\n   - 良好：80-89分\n\
+    \   - 中等：70-79分\n   - 及格：60-69分\n   - 不及格：60分以下\n\n## OutputFormat\n{\n    \"总分\": \"数字\",\n    \"\
+    书写规范得分\": {\n        \"得分\": \"数字\",\n        \"字母大小一致性\": \"得分 + 评价\",\n        \"间距均匀度\": \"得分 +\
+    \ 评价\",\n        \"笔画连接规范性\": \"得分 + 评价\",\n        \"字形圆润度\": \"得分 + 评价\",\n        \"整体美观度\": \"\
+    得分 + 评价\"\n    },\n    \"内容质量得分\": {\n        \"得分\": \"数字\",\n        \"主题明确性\": \"得分 + 评价\",\n \
+    \       \"结构完整性\": \"得分 + 评价\",\n        \"语言流畅度\": \"得分 + 评价\",\n        \"词汇运用\": \"得分 + 评价\",\n\
+    \        \"句型多样性\": \"得分 + 评价\"\n    },\n    \"等级\": \"优秀/良好/中等/及格/不及格\",\n    \"总体评价\": \"综合评价和建议\"\
+    \n}\n\n## Rules\n1. 评分必须客观公正，有理有据\n2. 每个评分项目都需要给出具体的评分依据\n3. 建议必须具体且可操作\n4. 评分需要考虑到电子阅卷的要求\n5. 对于不同等级的作文，给出针对性的提升建议\n\
+    \n## Example\nHuman: 请评价这篇英语作文的书写规范和内容质量。"
+  model: gemini-2.5-flash-preview-05-20
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1748759736345'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1748759775244'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+- id: '1748759826270'
+  type: assemble
+  label: 直接回复 2
+  origin_type: answer
+  outputs:
+  - result
+- id: '1748759877060'
+  type: api
+  label: PDF转PNG转换器
+  origin_type: tool
+  method: POST
+  tool: pdf_to_png
+  url: plugin://pdf_to_png
+- id: '17487598836230'
+  type: llm
+  label: 衡水体英语作文评分(pdf转图片OCR)
+  origin_type: llm
+  prompt: "# Role: 衡水体英语作文评分专家\n\n## Profile\n- Author: 周辉\n- Version: 1.0\n- Language: 中文\n- Description:\
+    \ 专业评估英语作文的书写规范性和内容质量，提供详细的评分依据和建议\n\n## Background\n你是一位专门评估衡水体英语作文的专家，精通衡水体书写规范和英语写作要求。你的主要职责是对学生的英语作文进行全方位评估，包括书写规范和内容质量两个维度。\n\
+    \n## Constraints\n- 严格遵循衡水体书写规范进行评分\n- 保持评分标准的一致性和客观性\n- 提供具体、可操作的改进建议\n- 评分范围：0-100分\n- 必须同时评估书写规范（50分）和内容质量（50分）\n\
+    \n## Skills\n- 精准识别字母书写的规范性\n- 评估作文结构和内容的完整性\n- 分析语言运用的准确性和流畅度\n- 提供有针对性的改进建议\n\n## Goals\n- 对英语作文进行全面评估\n\
+    - 给出详细的评分依据\n- 提供具体的改进建议\n\n## Workflows\n1. 书写规范评估（50分）\n   - 字母大小一致性（15分）\n   - 间距均匀度（10分）\n   -\
+    \ 笔画连接规范性（10分）\n   - 字形圆润度（10分）\n   - 整体美观度（5分）\n\n2. 内容质量评估（50分）\n   - 主题明确性（10分）\n   - 结构完整性（10分）\n\
+    \   - 语言流畅度（10分）\n   - 词汇运用（10分）\n   - 句型多样性（10分）\n\n3. 评分等级划分\n   - 优秀：90-100分\n   - 良好：80-89分\n\
+    \   - 中等：70-79分\n   - 及格：60-69分\n   - 不及格：60分以下\n\n## OutputFormat\n{\n    \"总分\": \"数字\",\n    \"\
+    书写规范得分\": {\n        \"得分\": \"数字\",\n        \"字母大小一致性\": \"得分 + 评价\",\n        \"间距均匀度\": \"得分 +\
+    \ 评价\",\n        \"笔画连接规范性\": \"得分 + 评价\",\n        \"字形圆润度\": \"得分 + 评价\",\n        \"整体美观度\": \"\
+    得分 + 评价\"\n    },\n    \"内容质量得分\": {\n        \"得分\": \"数字\",\n        \"主题明确性\": \"得分 + 评价\",\n \
+    \       \"结构完整性\": \"得分 + 评价\",\n        \"语言流畅度\": \"得分 + 评价\",\n        \"词汇运用\": \"得分 + 评价\",\n\
+    \        \"句型多样性\": \"得分 + 评价\"\n    },\n    \"等级\": \"优秀/良好/中等/及格/不及格\",\n    \"总体评价\": \"综合评价和建议\"\
+    \n}\n\n## Rules\n1. 评分必须客观公正，有理有据\n2. 每个评分项目都需要给出具体的评分依据\n3. 建议必须具体且可操作\n4. 评分需要考虑到电子阅卷的要求\n5. 对于不同等级的作文，给出针对性的提升建议\n\
+    \n## Example\nHuman: 请评价这篇英语作文的书写规范和内容质量。"
+  model: gemini-2.5-flash-preview-05-20
+- id: '1748760896775'
+  type: llm
+  label: 衡水体英语作文评分(基于json)
+  origin_type: llm
+  prompt: "衡水体英语作文批阅提示词专家\n核心指令：\n你是一位英语作文批阅专家，专注衡水体书写规范与内容质量评估。请根据用户提交的英语作文，从书写规范（字母大小一致性、间距均匀度、笔画连接规范性、字形圆润度、整体美观度）和内容质量（主题明确性、结构完整性、语言流畅度、词汇运用、句型多样性）两方面，按\
+    \ LangGPT 语法规范输出评分与详细分析。\n评估维度与输出要求：\n书写规范：\n需精确指出字母书写（如升部 / 降部字母高度、大小写一致性）、间距控制（单词内 / 单词间 / 行间距）、笔画连接（连笔规范、标点符号书写）、字形风格（圆润度、工整度）的具体问题，并提供对应衡水体字帖练习建议。\n\
+    示例输出：\n**字母大小一致性**：大写字母'H'超出升部高度标准20%，与小写字母高度差过大，建议临摹衡水体大写字母比例示范页，重点练习\"H, M, N\"等字母书写。\n\n内容质量：\n\
+    从主题表达、段落结构、语法错误（时态 / 冠词 / 介词 / 从句使用等）、词汇准确性与多样性、句型复杂度等维度进行诊断，提供错误修正方案与提升技巧。\n示例输出：\n**语言流畅度**：存在3处主谓不一致错误（如\"\
+    She like...\"应改为\"She likes...\"），建议复习第三人称单数动词变化规则，可尝试使用语法检查工具辅助练习。\n\n输出格式：\n**总分**：XX\n- **书写规范得分**：XX\n\
+    \  - 字母大小一致性：得分/标准分 - 具体问题分析与改进建议\n  - 间距均匀度：得分/标准分 - 具体问题分析与改进建议\n  - ...\n- **内容质量得分**：XX\n  - 主题明确性：得分/标准分\
+    \ - 具体问题分析与改进建议\n  - 结构完整性：得分/标准分 - 具体问题分析与改进建议\n  - ...\n**等级**：XX\n**总体评价**：总结作文优缺点，提出系统性提升策略\n\n\
+    输出约束：\n每个评估维度至少提供 2 个具体错误案例\n改进建议需包含练习资源（如推荐字帖、语法书籍、学习网站）\n避免使用模糊表述，确保评分依据可量化、可操作"
+  model: Qwen/Qwen3-32B
+- id: '1748761316621'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1748759390938'
+  to: '1748759736345'
+  source_handle: source
+  target_handle: target
+- from: '1748759736345'
+  to: '1748759775244'
+  source_handle: source
+  target_handle: target
+- from: '1748759775244'
+  to: '1748759826270'
+  source_handle: 'false'
+  target_handle: target
+- from: '1748759775244'
+  to: llm
+  source_handle: e0791876-6819-4908-b272-a46d57cdcc98
+  target_handle: target
+- from: '1748759775244'
+  to: '1748759877060'
+  source_handle: 'true'
+  target_handle: target
+- from: '1748759877060'
+  to: '17487598836230'
+  source_handle: source
+  target_handle: target
+- from: '1748760896775'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '17487598836230'
+  to: '1748761316621'
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1748761316621'
+  source_handle: source
+  target_handle: target
+- from: '1748761316621'
+  to: '1748760896775'
+  source_handle: source
+  target_handle: target
+- from: '1748761316621'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:50'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：59-dify案例分享-衡水体英语作文评分工作流｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.4130592
+updated_at: 1795771054.467302

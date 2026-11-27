@@ -1,0 +1,218 @@
+/* ══════════════════════════════════════════════════════════════════════
+   双主题体系（2026-11-25 严格两套）
+   ══════════════════════════════════════════════════════════════════════
+   ⛔⛔⛔ **铁律**
+      · **只有两套主题**：`default`（主题A）/ `industry`（主题B）
+      · **其余行业主题不开发、不渲染、不预留样式**
+      · 主题**只换**：色值 / 质感 / 阴影 / 毛玻璃 / 圆角 / 纹理 / 动效参数
+      · 主题**绝不动**：DOM 结构 / 页面布局 / 组件位置 / 间距 / 层级 / Tab 结构
+      · 切换 = 改 `data-theme` 属性 → **纯 CSS，零 JS 渲染差异**
+      · 所有视觉值走 CSS Variable，**禁止硬编码**
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────
+   主题A｜系统主流默认主题
+   商务 · 极简 · 干净 · 高效 · 低饱和 · 高信息密度 · 稳重克制
+   ───────────────────────────────────────────────────────────────── */
+[data-theme="default"] {
+  /* 色值 */
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --card: #ffffff;
+  --surface-alt: #fcfcfd;
+  --fg: #1a1a1a;
+  --muted: #4a4a4a;
+  --faint: #b5b5b5;
+  --border: #e4e7eb;
+  --accent: #c0392b;
+  --accent-soft: #fdf0ee;
+  --accent-border: #f3ccc6;
+  --on-accent: #ffffff;
+  --btn-primary-hover: #a93226;
+  --danger-strong: #c0392b;
+  --svc-hover-border: #f0d8d4;
+  --input-bg: #ffffff;
+  --bubble-bot: #ffffff;
+
+  /* 状态 */
+  --ok: #16794c; --ok-soft: #e9f7f0; --ok-border: #c6e9d8; --ok-text: #0f6b43;
+  --warn: #b45309; --warn-soft: #fef6e7; --warn-border: #f5d9a8; --warn-text: #8a3f06;
+  --danger: #b91c1c; --danger-soft: #fdeceb; --danger-border: #f2c9c6; --danger-text: #a83c38;
+  --info-text: #1d4ed8; --info-soft: #e8eefc;
+  --neutral-soft: #f1f3f5; --neutral-text: #6b7280;
+
+  /* 圆角（固定） */
+  --radius: 14px;
+  --radius-btn: 10px;
+  --radius-modal: 16px;
+  --radius-sm: 8px;
+
+  /* 阴影（固定） */
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.06);
+  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-nav: 0 1px 4px rgba(0, 0, 0, 0.05);
+
+  /* 毛玻璃（仅顶部导航 / 弹窗 / Toast；85% + 18px） */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-blur: blur(18px);
+
+  /* 动效（短 · 稳 · 快） */
+  --dur: 180ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --press-scale: 0.96;
+
+  /* 纹理（无） */
+  --texture: none;
+  --glow: none;
+  --hero-pattern: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   主题B｜行业高级质感主题
+   高级通透 · 轻磨砂 · 柔光质感 · 干净年轻化 · 轻奢商务 · 柔和呼吸感
+   ───────────────────────────────────────────────────────────────── */
+[data-theme="industry"] {
+  /* 色值（主色由行业包注入覆盖 --accent） */
+  --bg: #faf8f6;
+  --panel: #fffdfc;
+  --card: rgba(255, 255, 255, 0.72);
+  --surface-alt: rgba(255, 255, 255, 0.55);
+  --fg: #3d3239;
+  --muted: #8b7d85;
+  --faint: #b9adb2;
+  --border: rgba(185, 160, 155, 0.22);
+  --accent: #b98a86;
+  --accent-soft: rgba(185, 138, 134, 0.12);
+  --accent-border: rgba(185, 138, 134, 0.30);
+  --on-accent: #ffffff;
+  --btn-primary-hover: #a87b77;
+  --danger-strong: #b5645f;
+  --svc-hover-border: rgba(185, 138, 134, 0.26);
+  --input-bg: rgba(255, 255, 255, 0.78);
+  --bubble-bot: rgba(255, 255, 255, 0.80);
+
+  /* 状态（更柔 · 更浅 · 更通透） */
+  --ok: #5c8374; --ok-soft: rgba(92, 131, 116, 0.12);
+  --ok-border: rgba(92, 131, 116, 0.26); --ok-text: #4a6d60;
+  --warn: #b08a5a; --warn-soft: rgba(176, 138, 90, 0.13);
+  --warn-border: rgba(176, 138, 90, 0.26); --warn-text: #8f6f45;
+  --danger: #b5645f; --danger-soft: rgba(181, 100, 95, 0.12);
+  --danger-border: rgba(181, 100, 95, 0.26); --danger-text: #9a5049;
+  --info-text: #7d8fa8; --info-soft: rgba(125, 143, 168, 0.13);
+  --neutral-soft: rgba(185, 173, 178, 0.16); --neutral-text: #8b7d85;
+
+  /* 圆角（统一加高） */
+  --radius: 16px;
+  --radius-btn: 12px;
+  --radius-modal: 18px;
+  --radius-sm: 10px;
+
+  /* 阴影（更柔 · 更浅 · 更通透） */
+  --shadow-card: 0 8px 26px rgba(120, 92, 86, 0.07);
+  --shadow-soft: 0 3px 10px rgba(120, 92, 86, 0.05);
+  --shadow-nav: 0 2px 12px rgba(120, 92, 86, 0.06);
+
+  /* 毛玻璃 */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-blur: blur(18px);
+
+  /* 动效（更柔和 · 回弹更细腻） */
+  --dur: 260ms;
+  --ease: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --press-scale: 0.97;
+
+  /* 柔光氛围（低饱和渐变打底；无光斑/无过重滤镜） */
+  --texture: none;
+  --glow: radial-gradient(1200px 500px at 12% -8%,
+            rgba(185, 138, 134, 0.10), transparent 62%);
+  --hero-pattern: radial-gradient(680px 260px at 88% 12%,
+            rgba(185, 138, 134, 0.16), transparent 66%);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   组件差异（两套主题仅参数不同，逻辑一致）
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 导航栏：A 纯白干净 · 弱阴影 / B 毛玻璃通透 · 柔光悬浮 */
+[data-theme="industry"] .topbar {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-nav);
+}
+[data-theme="default"] .topbar {
+  background: var(--panel);
+  box-shadow: var(--shadow-nav);
+}
+
+/* 卡片：A 纯白实底硬商务 / B 磨砂通透柔光 */
+[data-theme="industry"] .card {
+  background: var(--card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-card);
+  border-color: var(--border);
+}
+[data-theme="default"] .card {
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+/* 按钮：A 扎实填充 / B 轻微通透 hover + 柔和回弹 */
+[data-theme="industry"] .btn {
+  transition: transform var(--dur) var(--ease),
+              background var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+[data-theme="industry"] .btn:hover {
+  background: var(--surface-alt);
+}
+[data-theme="industry"] .btn:active { transform: scale(var(--press-scale)); }
+[data-theme="default"] .btn:active { transform: scale(var(--press-scale)); }
+
+/* Tab：A 细下划线稳重 / B 加粗柔边 + 轻微背景填充 */
+[data-theme="industry"] .tab.active {
+  border-bottom-width: 2.5px;
+  border-bottom-color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+[data-theme="industry"] .sub-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* 弹窗 / Toast：A 标准白底 / B 毛玻璃磨砂 */
+[data-theme="industry"] .task-modal-box {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-card);
+}
+
+/* 空状态：A 极简干净 / B 高级柔和 */
+[data-theme="industry"] .placeholder {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* 全局柔光氛围（仅 B；无光斑、无过重滤镜） */
+/* DECOR_BLOCK_START —— 装饰层：定位/尺寸不改变布局（只做背景层） */
+[data-theme="industry"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--glow);
+}
+
+/* Hero 区纹理（A 无 / B 柔光） */
+[data-theme="industry"] .home-hero {
+  background-image: var(--hero-pattern);
+}
+[data-theme="default"] .home-hero {
+  background-image: none;
+}
+/* DECOR_BLOCK_END */

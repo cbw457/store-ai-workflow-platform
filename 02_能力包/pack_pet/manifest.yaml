@@ -1,0 +1,16 @@
+id: pack.pet
+name: 宠物生活包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 宠物档案与体况、洗护驱虫周期提醒、寄养笼位与工位
+icon: "🐾"
+requires: feat.pack_pet
+agents: []
+provides:
+  - pet.profile
+  - pet.cycle
+  - pet.boarding
+depends: []
+min_platform: "1.0"
+homepage: ""

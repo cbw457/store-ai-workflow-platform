@@ -1,0 +1,418 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: create-structured-notion-workspaces-notes-voice-gemini-gpt
+name: create-structured-notion-workspaces-notes-voice-gemini-gpt
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：create-structured-notion-workspaces-from-notes-voice-using-gemini-gpt
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: set_done
+  type: api
+  label: Set Done
+  origin_type: n8n-nodes-base.notion
+  origin_name: Set Done
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: openai_chat_model4
+  type: llm
+  label: OpenAI Chat Model4
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: OpenAI Chat Model4
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：OpenAI Chat Model4（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: structured_output_parser4
+  type: assemble
+  label: Structured Output Parser4
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output Parser4
+  type_version: 1.2
+  outputs:
+  - result
+- id: create_row
+  type: api
+  label: Create Row
+  origin_type: n8n-nodes-base.notion
+  origin_name: Create Row
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: report_page_generator
+  type: llm
+  label: Report Page Generator
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: Report Page Generator
+  type_version: 1.5
+  prompt: '# 待补全提示词
+
+    # 来源节点：Report Page Generator（@n8n/n8n-nodes-langchain.chainLlm）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: get_existing_row
+  type: api
+  label: Get Existing Row
+  origin_type: n8n-nodes-base.notion
+  origin_name: Get Existing Row
+  type_version: 2.2
+  url: n8n://notion
+  method: POST
+- id: generate_request_id
+  type: api
+  label: Generate Request ID
+  origin_type: n8n-nodes-base.crypto
+  origin_name: Generate Request ID
+  type_version: 1
+  url: n8n://crypto
+  method: POST
+- id: content_analyzer_llm
+  type: llm
+  label: Content Analyzer LLM
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: Content Analyzer LLM
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：Content Analyzer LLM（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: content_analysis_parser
+  type: assemble
+  label: Content Analysis Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Content Analysis Parser
+  type_version: 1.2
+  outputs:
+  - result
+- id: structure_generator_llm
+  type: llm
+  label: Structure Generator LLM
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: Structure Generator LLM
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：Structure Generator LLM（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: structure_parser
+  type: assemble
+  label: Structure Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structure Parser
+  type_version: 1.2
+  outputs:
+  - result
+- id: database_structure_generator
+  type: llm
+  label: Database Structure Generator
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: Database Structure Generator
+  type_version: 1.5
+  prompt: '# 待补全提示词
+
+    # 来源节点：Database Structure Generator（@n8n/n8n-nodes-langchain.chainLlm）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: create_sample_pages
+  type: api
+  label: Create Sample Pages
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Create Sample Pages
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: llm_smart_mapping
+  type: llm
+  label: LLM Smart Mapping
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: LLM Smart Mapping
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：LLM Smart Mapping（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: parse_llm_response
+  type: api
+  label: Parse LLM Response
+  origin_type: n8n-nodes-base.code
+  origin_name: Parse LLM Response
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Agent（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: loop_over_items
+  type: branch
+  label: Loop Over Items
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Loop Over Items
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: split_out
+  type: branch
+  label: Split Out
+  origin_type: n8n-nodes-base.splitOut
+  origin_name: Split Out
+  type_version: 1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: google_vertex_chat_model2
+  type: llm
+  label: Google Vertex Chat Model2
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleVertex'
+  origin_name: Google Vertex Chat Model2
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Vertex Chat Model2（@n8n/n8n-nodes-langchain.lmChatGoogleVertex）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: data_formatter2
+  type: assemble
+  label: Data Formatter2
+  origin_type: n8n-nodes-base.set
+  origin_name: Data Formatter2
+  type_version: 3.4
+  outputs:
+  - result
+- id: prepare_notion_data1
+  type: api
+  label: Prepare Notion Data1
+  origin_type: n8n-nodes-base.code
+  origin_name: Prepare Notion Data1
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: create_notion_database4
+  type: api
+  label: Create Notion Database4
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Create Notion Database4
+  type_version: 4.2
+  url: n8n://httprequest
+  method: POST
+- id: edit_fields
+  type: assemble
+  label: Edit Fields
+  origin_type: n8n-nodes-base.set
+  origin_name: Edit Fields
+  type_version: 3.4
+  outputs:
+  - result
+- id: content_analyzer
+  type: llm
+  label: Content Analyzer
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: Content Analyzer
+  type_version: 2.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：Content Analyzer（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: google_drive_trigger
+  type: collect
+  label: Google Drive Trigger
+  origin_type: n8n-nodes-base.googleDriveTrigger
+  origin_name: Google Drive Trigger
+  type_version: 1
+  slots:
+  - input
+- id: analyze_image
+  type: llm
+  label: Analyze image
+  origin_type: '@n8n/n8n-nodes-langchain.googleGemini'
+  origin_name: Analyze image
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Analyze image（@n8n/n8n-nodes-langchain.googleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: download_file
+  type: api
+  label: Download file
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Download file
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: if
+  type: branch
+  label: If
+  origin_type: n8n-nodes-base.if
+  origin_name: If
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: transcribe_a_recording
+  type: llm
+  label: Transcribe a recording
+  origin_type: '@n8n/n8n-nodes-langchain.googleGemini'
+  origin_name: Transcribe a recording
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Transcribe a recording（@n8n/n8n-nodes-langchain.googleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: if
+  to: analyze_image
+  source_handle: main
+- from: if
+  to: transcribe_a_recording
+  source_handle: main
+- from: ai_agent
+  to: parse_llm_response
+  source_handle: main
+- from: split_out
+  to: loop_over_items
+  source_handle: main
+- from: create_row
+  to: get_existing_row
+  source_handle: main
+- from: edit_fields
+  to: generate_request_id
+  source_handle: main
+- from: analyze_image
+  to: edit_fields
+  source_handle: main
+- from: download_file
+  to: if
+  source_handle: main
+- from: data_formatter2
+  to: prepare_notion_data1
+  source_handle: main
+- from: loop_over_items
+  to: set_done
+  source_handle: main
+- from: loop_over_items
+  to: create_sample_pages
+  source_handle: main
+- from: content_analyzer
+  to: database_structure_generator
+  source_handle: main
+- from: get_existing_row
+  to: content_analyzer
+  source_handle: main
+- from: structure_parser
+  to: database_structure_generator
+  source_handle: ai_outputParser
+- from: llm_smart_mapping
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: openai_chat_model4
+  to: report_page_generator
+  source_handle: ai_languageModel
+- from: parse_llm_response
+  to: split_out
+  source_handle: main
+- from: create_sample_pages
+  to: loop_over_items
+  source_handle: main
+- from: generate_request_id
+  to: report_page_generator
+  source_handle: main
+- from: content_analyzer_llm
+  to: content_analyzer
+  source_handle: ai_languageModel
+- from: google_drive_trigger
+  to: download_file
+  source_handle: main
+- from: prepare_notion_data1
+  to: create_notion_database4
+  source_handle: main
+- from: report_page_generator
+  to: create_row
+  source_handle: main
+- from: transcribe_a_recording
+  to: edit_fields
+  source_handle: main
+- from: content_analysis_parser
+  to: content_analyzer
+  source_handle: ai_outputParser
+- from: create_notion_database4
+  to: ai_agent
+  source_handle: main
+- from: structure_generator_llm
+  to: database_structure_generator
+  source_handle: ai_languageModel
+- from: google_vertex_chat_model2
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: structured_output_parser4
+  to: report_page_generator
+  source_handle: ai_outputParser
+- from: database_structure_generator
+  to: data_formatter2
+  source_handle: main
+- from: transcribe_a_recording
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:34'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：create-structured-notion-workspaces-notes-voice-gemini-gpt｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.8813174
+updated_at: 1795772186.9322426

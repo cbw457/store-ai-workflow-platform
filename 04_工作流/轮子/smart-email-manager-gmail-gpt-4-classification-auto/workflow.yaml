@@ -1,0 +1,435 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: smart-email-manager-gmail-gpt-4-classification-auto
+name: smart-email-manager-gmail-gpt-4-classification-auto
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：smart-email-manager-with-gmail-gpt-4-classification-auto-responses
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: simple
+  label: simple
+  type: text
+  required: true
+  prompt: 请提供simple
+nodes:
+- id: auto-fixing_output_parser
+  type: assemble
+  label: Auto-fixing Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserAutofixing'
+  origin_name: Auto-fixing Output Parser
+  type_version: 1
+  outputs:
+  - result
+- id: structured_output_parser
+  type: assemble
+  label: Structured Output Parser
+  origin_type: '@n8n/n8n-nodes-langchain.outputParserStructured'
+  origin_name: Structured Output Parser
+  type_version: 1.2
+  outputs:
+  - result
+- id: check_for_attachments
+  type: branch
+  label: Check for Attachments
+  origin_type: n8n-nodes-base.if
+  origin_name: Check for Attachments
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: email_trigger
+  type: collect
+  label: Email_Trigger
+  origin_type: n8n-nodes-base.gmailTrigger
+  origin_name: Email_Trigger
+  type_version: 1
+  slots:
+  - simple
+- id: get_conversation_thread
+  type: api
+  label: Get Conversation Thread
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Get Conversation Thread
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: get_latest_message_id
+  type: assemble
+  label: Get Latest Message ID
+  origin_type: n8n-nodes-base.limit
+  origin_name: Get Latest Message ID
+  type_version: 1
+  outputs:
+  - result
+- id: get_latest_message_content
+  type: api
+  label: Get Latest Message Content
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Get Latest Message Content
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: ai_email_classifier
+  type: llm
+  label: AI Email Classifier
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: AI Email Classifier
+  type_version: 1.5
+  prompt: '# 角色
+
+    你是门店内容策划助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - simple
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''Get Latest Message Content'').item.json.textAsHtml }}
+
+    - {{ $(''Get Latest Message Content'').item.json.subject }}
+
+    - {{ $(''Get Latest Message Content'').item.json.headers.from }}
+
+    - {{ $(''Get Latest Message Content'').item.json.headers.date }}
+
+    - {{ $(''Email_Trigger'').item.binary ? true : false }}
+
+    - {{ JSON.stringify($(''Get User Labels'').all(), null, 2) }}
+
+    - {{ $(''Email_Trigger'').item.json.labelIds }}
+
+    - {{ $(''Email_Trigger'').item.json.textAsHtml }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: smart_action_router
+  type: branch
+  label: Smart Action Router
+  origin_type: n8n-nodes-base.switch
+  origin_name: Smart Action Router
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: aggregate_label_ids
+  type: assemble
+  label: Aggregate Label IDs
+  origin_type: n8n-nodes-base.aggregate
+  origin_name: Aggregate Label IDs
+  type_version: 1
+  outputs:
+  - result
+- id: ai_response_generator
+  type: llm
+  label: AI Response Generator
+  origin_type: '@n8n/n8n-nodes-langchain.chainLlm'
+  origin_name: AI Response Generator
+  type_version: 1.4
+  prompt: '# 角色
+
+    你是门店信息归类助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - simple
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''Email_Trigger'').item.json.subject }}
+
+    - {{ $(''Email_Trigger'').item.json.textAsHtml }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: upload_to_google_drive
+  type: api
+  label: Upload to Google Drive
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Upload to Google Drive
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: create_draft_response
+  type: api
+  label: Create Draft Response
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Create Draft Response
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: assign_classification_label
+  type: api
+  label: Assign Classification Label
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Assign Classification Label
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: mark_as_processed
+  type: api
+  label: Mark as Processed
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Mark as Processed
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: send_urgent_alert
+  type: api
+  label: Send Urgent Alert
+  origin_type: n8n-nodes-base.telegram
+  origin_name: Send Urgent Alert
+  type_version: 1.2
+  url: n8n://telegram
+  method: POST
+- id: check_existing_attachments
+  type: api
+  label: Check Existing Attachments
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Check Existing Attachments
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: check_if_file_exists
+  type: branch
+  label: Check if File Exists
+  origin_type: n8n-nodes-base.if
+  origin_name: Check if File Exists
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: merge_attachment_data
+  type: branch
+  label: Merge Attachment Data
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge Attachment Data
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: process_one_by_one
+  type: branch
+  label: Process One by One
+  origin_type: n8n-nodes-base.splitInBatches
+  origin_name: Process One by One
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: get_all_gmail_labels
+  type: api
+  label: Get All Gmail Labels
+  origin_type: n8n-nodes-base.gmail
+  origin_name: Get All Gmail Labels
+  type_version: 2.1
+  url: n8n://gmail
+  method: POST
+- id: filter_user_labels
+  type: branch
+  label: Filter User Labels
+  origin_type: n8n-nodes-base.if
+  origin_name: Filter User Labels
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: get_user_labels
+  type: assemble
+  label: Get User Labels
+  origin_type: n8n-nodes-base.aggregate
+  origin_name: Get User Labels
+  type_version: 1
+  outputs:
+  - result
+- id: ai_language_model
+  type: llm
+  label: AI Language Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatOpenAi'
+  origin_name: AI Language Model
+  type_version: 1.2
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Language Model（@n8n/n8n-nodes-langchain.lmChatOpenAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''gpt-4o-mini''}'
+- id: get_specific_file_types
+  type: api
+  label: Get Specific File Types
+  origin_type: n8n-nodes-base.function
+  origin_name: Get Specific File Types
+  type_version: 1
+  url: n8n://function
+  method: POST
+- id: get_all_attachments
+  type: api
+  label: Get All Attachments
+  origin_type: n8n-nodes-base.function
+  origin_name: Get All Attachments
+  type_version: 1
+  url: n8n://function
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: email_trigger
+  to: process_one_by_one
+  source_handle: main
+- from: get_user_labels
+  to: ai_email_classifier
+  source_handle: main
+- from: ai_language_model
+  to: ai_email_classifier
+  source_handle: ai_languageModel
+- from: ai_language_model
+  to: auto-fixing_output_parser
+  source_handle: ai_languageModel
+- from: ai_language_model
+  to: ai_response_generator
+  source_handle: ai_languageModel
+- from: mark_as_processed
+  to: process_one_by_one
+  source_handle: main
+- from: filter_user_labels
+  to: get_user_labels
+  source_handle: main
+- from: process_one_by_one
+  to: get_conversation_thread
+  source_handle: main
+- from: ai_email_classifier
+  to: smart_action_router
+  source_handle: main
+- from: aggregate_label_ids
+  to: mark_as_processed
+  source_handle: main
+- from: aggregate_label_ids
+  to: assign_classification_label
+  source_handle: main
+- from: get_all_attachments
+  to: check_existing_attachments
+  source_handle: main
+- from: get_all_attachments
+  to: merge_attachment_data
+  source_handle: main
+- from: smart_action_router
+  to: ai_response_generator
+  source_handle: main
+- from: smart_action_router
+  to: check_for_attachments
+  source_handle: main
+- from: smart_action_router
+  to: send_urgent_alert
+  source_handle: main
+- from: smart_action_router
+  to: aggregate_label_ids
+  source_handle: main
+- from: check_if_file_exists
+  to: merge_attachment_data
+  source_handle: main
+- from: get_all_gmail_labels
+  to: filter_user_labels
+  source_handle: main
+- from: ai_response_generator
+  to: create_draft_response
+  source_handle: main
+- from: check_for_attachments
+  to: get_all_attachments
+  source_handle: main
+- from: get_latest_message_id
+  to: get_latest_message_content
+  source_handle: main
+- from: merge_attachment_data
+  to: upload_to_google_drive
+  source_handle: main
+- from: get_conversation_thread
+  to: get_latest_message_id
+  source_handle: main
+- from: structured_output_parser
+  to: auto-fixing_output_parser
+  source_handle: ai_outputParser
+- from: auto-fixing_output_parser
+  to: ai_email_classifier
+  source_handle: ai_outputParser
+- from: check_existing_attachments
+  to: check_if_file_exists
+  source_handle: main
+- from: get_latest_message_content
+  to: get_all_gmail_labels
+  source_handle: main
+- from: get_all_attachments
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:36:22'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：smart-email-manager-gmail-gpt-4-classification-auto｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772188.2548735
+updated_at: 1795772198.2936618

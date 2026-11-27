@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: baby_product_recommend
+name: 母婴商品选购推荐话术
+version: 1.0.0
+scene: marketing
+industries:
+- baby
+status: listed
+desc: 母婴商品选购推荐与对比说明
+tags:
+- 母婴
+- 选购
+- 推荐
+slots:
+- key: baby_stage
+  label: 宝宝情况
+  type: text
+  required: true
+  prompt: 宝宝多大？
+- key: category
+  label: 商品类目
+  type: text
+  required: true
+  prompt: 想买什么？（奶瓶/纸尿裤/辅食）
+- key: budget
+  label: 预算
+  type: text
+  required: true
+  prompt: 预算多少？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - baby_stage
+  - category
+  - budget
+- id: l1
+  type: llm
+  label: 选购推荐
+  prompt: '写母婴商品选购推荐话术。宝宝：{{baby_stage}}，类目：{{category}}，预算：{{budget}}。
+
+    输出：选购要点（按年龄阶段）、推荐理由（讲适用场景而非吹品牌）、需要避开的坑、替代方案。'
+- id: l2
+  type: llm
+  label: 对比说明
+  prompt: 把选购要点写成一段给家长的对比说明话术，便于店员口头讲解。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 选购推荐
+  - 对比话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 母婴
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：母婴商品选购推荐话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 母婴
+created_at: 1795769683.362721
+updated_at: 1795769683.3861778

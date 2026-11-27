@@ -1,0 +1,16 @@
+id: pack.retail
+name: 便利店 / 商超包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 临期分级与折扣建议、门店坪效与转化、SKU 精简建议
+icon: "🏪"
+requires: feat.pack_retail
+agents: []
+provides:
+  - retail.expiry_discount
+  - retail.store_efficiency
+  - retail.sku_optimizer
+depends: []
+min_platform: "1.0"
+homepage: ""

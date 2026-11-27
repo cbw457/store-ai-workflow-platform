@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.beauty_pre_op_notice
+name: 皮肤管理术前告知文案
+version: 1.0.0
+desc: 皮肤管理术前告知与知情确认
+scene: store_ops
+scene_name: 门店运营
+industries:
+- beauty
+status: draft
+source_workflow: 04_工作流/轮子/beauty_pre_op_notice
+required_slots:
+- project
+- customer_name
+- skin_issue
+missing_slots_prompt: 还需要您提供：项目名称、顾客称呼、肤质问题。您补上这些信息我就能继续。
+slots:
+- key: project
+  label: 项目名称
+  type: text
+  required: true
+  prompt: 做什么项目？
+- key: customer_name
+  label: 顾客称呼
+  type: text
+  required: true
+  prompt: 怎么称呼她？
+- key: skin_issue
+  label: 肤质问题
+  type: text
+  required: true
+  prompt: 她目前的皮肤问题是什么？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 美业
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：皮肤管理术前告知文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

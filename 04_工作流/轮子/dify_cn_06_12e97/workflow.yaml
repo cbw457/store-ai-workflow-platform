@@ -1,0 +1,297 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_06_12e97
+name: 小说故事与角色批量生成（简单并行）
+version: 1.0.0
+desc: 社区导入：06_内容创作文案
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: novel_style
+  label: 小说风格
+  type: text
+  required: true
+  prompt: 请提供小说风格
+  options: []
+- key: novel_rhythm
+  label: 小说节奏
+  type: text
+  required: true
+  prompt: 请提供小说节奏
+  options: []
+- key: role_01
+  label: 角色-1
+  type: text
+  required: true
+  prompt: 请提供角色-1
+  options: []
+- key: role_02
+  label: 角色-2
+  type: text
+  required: true
+  prompt: 请提供角色-2
+  options: []
+- key: role_03
+  label: 角色-3
+  type: text
+  required: true
+  prompt: 请提供角色-3
+  options: []
+nodes:
+- id: '1724834305994'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - novel_style
+  - novel_rhythm
+  - role_01
+  - role_02
+  - role_03
+- id: llm
+  type: llm
+  label: 基调设定
+  origin_type: llm
+  prompt: '你是一名专业的小说写手，现在根据用户输入的信息，补全小说的大致世界观。
+
+
+    输出的格式请遵循：
+
+
+    {小说世界观基调}
+
+
+    '
+  model: claude-3-5-sonnet-20240620
+- id: answer
+  type: assemble
+  label: 最终的小说故事
+  origin_type: answer
+  outputs:
+  - result
+- id: '1724835696571'
+  type: llm
+  label: 角色-1
+  origin_type: llm
+  prompt: '你现在是一名专业的小说人物塑造专家，请你根据以下小说世界观：
+
+    <{{#llm.text#}}>
+
+
+    根据用户输入的角色要求 <{{#1724834305994.role_01#}}>，按照以下格式补全这个角色的基本信息：
+
+
+    `
+
+    姓名：
+
+    物种：
+
+    性别：
+
+    毛发颜色：
+
+    角色偏好：
+
+    角色能力：
+
+    `
+
+
+    注意：
+
+    你塑造的角色需要符合小说的世界观。'
+  model: claude-3-5-sonnet-20240620
+- id: '1724836594623'
+  type: llm
+  label: 角色-2
+  origin_type: llm
+  prompt: '你现在是一名专业的小说人物塑造专家，请你根据以下小说世界观：
+
+    <{{#llm.text#}}>
+
+
+    根据用户输入的角色要求 <{{#1724834305994.role_02#}}>，按照以下格式补全这个角色的基本信息：
+
+
+    `
+
+    姓名：
+
+    物种：
+
+    性别：
+
+    毛发颜色：
+
+    角色偏好：
+
+    角色能力：
+
+    `
+
+
+    注意：
+
+    你塑造的角色需要符合小说的世界观。'
+  model: claude-3-5-sonnet-20240620
+- id: '1724836650906'
+  type: llm
+  label: 角色-3
+  origin_type: llm
+  prompt: '你现在是一名专业的小说人物塑造专家，请你根据以下小说世界观：
+
+    <{{#llm.text#}}>
+
+
+    根据用户输入的角色要求 <{{#1724834305994.role_03#}}>，按照以下格式补全这个角色的基本信息：
+
+
+    `
+
+    姓名：
+
+    物种：
+
+    性别：
+
+    毛发颜色：
+
+    角色偏好：
+
+    角色能力：
+
+    `
+
+
+    注意：
+
+    你塑造的角色需要符合小说的世界观。'
+  model: claude-3-5-sonnet-20240620
+- id: '1724836774572'
+  type: llm
+  label: 小说内容补全
+  origin_type: llm
+  prompt: '你是一个小说剧情专家，根据用户输入的小说基调和角色人物，为他们编写一个符合 {{#1724834305994.novel_style#}} 风格的故事
+
+
+    最后输出的内容遵循以下格式：
+
+
+    <小说题目>
+
+    <小说剧情>
+
+    <小说结尾>
+
+
+    编写小说剧情的时候可以任意挑选一个角色作为主角，然后以第一人称进行撰写。书写小说的时候文风要自然，故事要详细。中间可以加一些诙谐幽默的内容。'
+  model: claude-3-5-sonnet-20240620
+- id: '1724838137187'
+  type: api
+  label: 角色 1 插画
+  origin_type: tool
+  method: POST
+  tool: dalle3
+  url: plugin://dalle3
+- id: '17248381424170'
+  type: api
+  label: 角色 2 插画
+  origin_type: tool
+  method: POST
+  tool: dalle3
+  url: plugin://dalle3
+- id: '17248381430980'
+  type: api
+  label: 角色 3 插画
+  origin_type: tool
+  method: POST
+  tool: dalle3
+  url: plugin://dalle3
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1724834305994'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1724835696571'
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1724836594623'
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1724836650906'
+  source_handle: source
+  target_handle: target
+- from: '1724836774572'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1724835696571'
+  to: '1724838137187'
+  source_handle: source
+  target_handle: target
+- from: '1724836594623'
+  to: '17248381424170'
+  source_handle: source
+  target_handle: target
+- from: '1724836650906'
+  to: '17248381430980'
+  source_handle: source
+  target_handle: target
+- from: '1724838137187'
+  to: '1724836774572'
+  source_handle: source
+  target_handle: target
+- from: '17248381424170'
+  to: '1724836774572'
+  source_handle: source
+  target_handle: target
+- from: '17248381430980'
+  to: '1724836774572'
+  source_handle: source
+  target_handle: target
+- from: '17248381430980'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:43:04'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：小说故事与角色批量生成（简单并行）｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769016.8496664
+updated_at: 1795769773.922173

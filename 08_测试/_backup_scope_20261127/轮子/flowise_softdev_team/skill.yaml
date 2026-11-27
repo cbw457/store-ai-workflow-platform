@@ -1,0 +1,30 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.flowise_softdev_team
+name: flowise_SoftDev_Team
+version: 1.0.0
+desc: 社区导入：flowise_SoftDev_Team
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: listed
+source_workflow: 04_工作流/轮子/flowise_softdev_team
+required_slots: []
+missing_slots_prompt: 还需要您提供：（无必填项）。您补上这些信息我就能继续。
+slots: []
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: jdev-king/general-flowise-agents
+  url: https://github.com/jdev-king/general-flowise-agents/blob/main/Software%20Development%20Team/Software%20Development%20Team%20Agents.json
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: flowise_SoftDev_Team.json
+  url_kind: source
+output_provenance: 【来源：flowise_SoftDev_Team｜jdev-king/general-flowise-agents】
+cron: ''
+nodes: 7

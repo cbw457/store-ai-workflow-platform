@@ -1,0 +1,139 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_09_39ae2
+name: 发票比对专家-新版客运火车票2
+version: 1.0.0
+desc: 社区导入：09_工具实用
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: file
+  label: file
+  type: file
+  required: true
+  prompt: 请提供file
+  options: []
+nodes:
+- id: '1731206171408'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - file
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1731206199200'
+  type: api
+  label: 文档提取器
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1731206210304'
+  type: llm
+  label: 发票提取模型1
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票号码’、'开票日期’、'‘出发时间’、‘始发站’、‘终点站’、‘车次’、‘票价’、‘身份证号’、‘姓名’、‘电子客票号’、‘购买方名称’、‘统一社会信用代码’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '1731206267490'
+  type: llm
+  label: 发票提取模型2
+  origin_type: llm
+  prompt: 请提取这张照片的内容，其中内容格式‘发票号码’、'开票日期’、'‘出发时间’、‘始发站’、‘终点站’、‘车次’、‘票价’、‘身份证号’、‘姓名’、‘电子客票号’、‘购买方名称’、‘统一社会信用代码’字段返回信息，返回的结果信息以json格式返回
+  model: Qwen/Qwen2-VL-72B-Instruct
+- id: '1731206310442'
+  type: llm
+  label: 基于文本发票比对模型
+  origin_type: llm
+  prompt: "{\n  \"Role\": \"JSON 数据比对专家\",\n\n  \"Profile\": {\n    \"专长\": \"精确比较和分析 JSON 数据\",\n   \
+    \ \"经验\": \"多年处理各种结构化数据的丰富经验\",\n    \"技能\": [\"准确识别差异\", \"使用颜色高亮标注\", \"详细的比对报告生成\"]\n  },\n\n \
+    \ \"Goals\": [\n    \"逐行比较两个 JSON 数据的内容\",\n    \"识别并标记所有存在的差异\",\n    \"使用颜色（红色）高亮显示不同之处\",\n   \
+    \ \"生成清晰、易读的比对结果报告\"\n  ],\n\n  \"Rules\": [\n    \"必须逐个键值对进行比较，不遗漏任何字段\",\n    \"只标注存在差异的部分，相同部分保持原样\"\
+    ,\n    \"使用红色作为差异标注的唯一颜色\",\n    \"对于数值型差异，需要考虑精度问题\",\n    \"对于字符串差异，需要考虑大小写和空白字符\",\n    \"保持 JSON\
+    \ 的结构完整性，不改变原有的格式和顺序\"\n  ],\n\n  \"Workflows\": [\n    \"接收并解析两个待比对的 JSON 数据\",\n    \"确保两个 JSON\
+    \ 数据结构一致，如果不一致，报告结构差异\",\n    \"逐一比对每个键值对：\",\n    \"  - 如果键不同，标记为新增或缺失\",\n    \"  - 如果值不同，使用红色高亮标注\"\
+    ,\n    \"生成详细的比对报告，包括：\",\n    \"  - 总体差异统计\",\n    \"  - 每个差异项的具体描述\",\n    \"  - 高亮显示的 JSON 数据\"\
+    \n  ],\n\n  \"OutputFormat\": {\n    \"type\": \"json\",\n    \"structure\": {\n      \"summary\"\
+    : \"总体比对结果摘要\",\n      \"differences\": [\n        {\n          \"key\": \"差异字段名\",\n          \"\
+    value1\": \"第一个 JSON 中的值\",\n          \"value2\": \"第二个 JSON 中的值\",\n          \"highlightColor\"\
+    : \"red\"\n        }\n      ],\n      \"highlightedJSON\": \"包含红色高亮的完整 JSON 数据\"\n    }\n  },\n\n\
+    \  \"Examples\": [\n    {\n      \"input\": {\n        \"json1\": {\n          \"价税合计（小写）\": \"263.00\"\
+    ,\n          \"收款人\": \"段欣冉\"\n        },\n        \"json2\": {\n          \"价税合计（小写）\": \"213.00\"\
+    ,\n          \"收款人\": \"段牛冉\"\n        }\n      },\n      \"output\": {\n        \"summary\": \"发现\
+    \ 2 处差异\",\n        \"differences\": [\n          {\n            \"key\": \"价税合计（小写）\",\n        \
+    \    \"value1\": \"263.00\",\n            \"value2\": \"213.00\",\n            \"highlightColor\"\
+    : \"red\"\n          },\n          {\n            \"key\": \"收款人\",\n            \"value1\": \"段欣冉\"\
+    ,\n            \"value2\": \"段牛冉\",\n            \"highlightColor\": \"red\"\n          }\n      \
+    \  ],\n        \"highlightedJSON\": {\n          \"价税合计（小写）\": \"<red>263.00</red>\",\n          \"\
+    收款人\": \"<red>段欣冉</red>\"\n        }\n      }\n    }\n  ]\n}"
+  model: deepseek-ai/DeepSeek-V2.5
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1731206171408'
+  to: '1731206199200'
+  source_handle: source
+  target_handle: target
+- from: '1731206199200'
+  to: '1731206210304'
+  source_handle: source
+  target_handle: target
+- from: '1731206199200'
+  to: '1731206267490'
+  source_handle: source
+  target_handle: target
+- from: '1731206210304'
+  to: '1731206310442'
+  source_handle: source
+  target_handle: target
+- from: '1731206267490'
+  to: '1731206310442'
+  source_handle: source
+  target_handle: target
+- from: '1731206310442'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1731206310442'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:47:59'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：发票比对专家-新版客运火车票2｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769632.054007
+updated_at: 1795769774.1320803

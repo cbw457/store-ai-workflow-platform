@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.cs_visit_sop
+name: 客户回访SOP（新客/项目后/流失召回）
+version: 1.0.0
+desc: 三阶段客户回访标准话术
+scene: aftersale
+scene_name: 客诉回访
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/cs_visit_sop
+required_slots:
+- customer_name
+- stage
+- last_service
+missing_slots_prompt: 还需要您提供：客户称呼、回访阶段、上次服务。您补上这些信息我就能继续。
+slots:
+- key: customer_name
+  label: 客户称呼
+  type: text
+  required: true
+  prompt: 怎么称呼？
+- key: stage
+  label: 回访阶段
+  type: text
+  required: true
+  prompt: 属于新客回访、项目后回访还是流失召回？
+- key: last_service
+  label: 上次服务
+  type: text
+  required: true
+  prompt: 上次做了什么项目/买了什么？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：客户回访SOP（新客/项目后/流失召回）｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 7

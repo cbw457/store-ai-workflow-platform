@@ -1,0 +1,85 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: doc_chat_extract
+name: 聊天记录提取客户结构化信息
+version: 1.0.0
+scene: document
+industries:
+- all
+status: listed
+desc: 聊天记录转客户结构化档案
+tags:
+- 文档
+- 提取
+- 客户信息
+slots:
+- key: chat_log
+  label: 聊天记录
+  type: text
+  required: true
+  prompt: 把聊天记录粘贴过来
+- key: fields
+  label: 要提取的字段
+  type: text
+  required: true
+  prompt: 需要提取哪些信息？（如 需求/预算/时间）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - chat_log
+  - fields
+- id: l1
+  type: llm
+  label: 结构化提取
+  prompt: '从聊天记录中提取客户结构化信息。
+
+    聊天记录：{{chat_log}}
+
+    字段：{{fields}}
+
+    输出：结构化表格（字段/值/原文依据）。**只输出记录里明确出现的信息**，缺失就写「未提及」，不要推测。'
+- id: l2
+  type: llm
+  label: 缺项追问
+  prompt: 根据提取结果，生成向客户补问缺失信息的问句列表，一次问全，语气自然。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 结构化信息
+  - 追问清单
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_invoice_analyzer
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：聊天记录提取客户结构化信息｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769683.6570258
+updated_at: 1795769683.679704

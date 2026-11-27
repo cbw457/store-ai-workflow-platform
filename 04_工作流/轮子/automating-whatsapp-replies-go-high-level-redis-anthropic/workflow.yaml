@@ -1,0 +1,373 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: automating-whatsapp-replies-go-high-level-redis-anthropic
+name: automating-whatsapp-replies-go-high-level-redis-anthropic
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：automating-whatsapp-replies-using-go-high-level-with-redis-and-anthropic
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: path
+  label: path
+  type: text
+  required: true
+  prompt: 请提供path
+- key: httpmethod
+  label: httpMethod
+  type: text
+  required: true
+  prompt: 请提供httpMethod
+- key: inputsource
+  label: inputSource
+  type: text
+  required: true
+  prompt: 请提供inputSource
+nodes:
+- id: webhook
+  type: collect
+  label: Webhook
+  origin_type: n8n-nodes-base.webhook
+  origin_name: Webhook
+  type_version: 2
+  slots:
+  - path
+  - httpmethod
+- id: switch1
+  type: branch
+  label: Switch1
+  origin_type: n8n-nodes-base.switch
+  origin_name: Switch1
+  type_version: 3
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 1.7
+  prompt: '# 角色
+
+    你是门店经营助手，负责完成商家交代的这件事。
+
+    # 商家提供的信息
+
+    - path
+
+    - httpMethod
+
+    - inputSource
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 上下文
+
+    - {{ $(''messages'').first().json.menssage }}
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: anthropic_chat_model
+  type: llm
+  label: Anthropic Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatAnthropic'
+  origin_name: Anthropic Chat Model
+  type_version: 1.3
+  prompt: '# 待补全提示词
+
+    # 来源节点：Anthropic Chat Model（@n8n/n8n-nodes-langchain.lmChatAnthropic）
+
+    # 请管理员在编排画布中补写真实的提示词'
+  model: '{''__rl'': True, ''mode'': ''list'', ''value'': ''claude-sonnet-4-20250514'', ''cachedResultName'':
+    ''Claude Sonnet 4''}'
+- id: update_contact
+  type: api
+  label: Update Contact
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Update Contact
+  type_version: 4.2
+  url: =https://rest.gohighlevel.com/v1/contacts/{{ $('Webhook').item.json.body.contact_id }}
+  method: PUT
+- id: ghl_custom_fields
+  type: api
+  label: GHL Custom fields
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: GHL Custom fields
+  type_version: 4.2
+  url: https://rest.gohighlevel.com/v1/custom-fields/
+  method: POST
+- id: wait
+  type: branch
+  label: Wait
+  origin_type: n8n-nodes-base.wait
+  origin_name: Wait
+  type_version: 1.1
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: if
+  type: branch
+  label: If
+  origin_type: n8n-nodes-base.if
+  origin_name: If
+  type_version: 2.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: save_message
+  type: api
+  label: Save message
+  origin_type: n8n-nodes-base.redis
+  origin_name: Save message
+  type_version: 1
+  url: n8n://redis
+  method: POST
+- id: get_messages
+  type: api
+  label: Get messages
+  origin_type: n8n-nodes-base.redis
+  origin_name: Get messages
+  type_version: 1
+  url: n8n://redis
+  method: POST
+- id: sanitize_and_format_message_body
+  type: api
+  label: Sanitize and Format Message Body
+  origin_type: n8n-nodes-base.code
+  origin_name: Sanitize and Format Message Body
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: delete_messages
+  type: api
+  label: Delete messages
+  origin_type: n8n-nodes-base.redis
+  origin_name: Delete messages
+  type_version: 1
+  url: n8n://redis
+  method: POST
+- id: messages
+  type: assemble
+  label: messages
+  origin_type: n8n-nodes-base.set
+  origin_name: messages
+  type_version: 3.4
+  outputs:
+  - result
+- id: when_executed_by_another_workflow
+  type: collect
+  label: When Executed by Another Workflow
+  origin_type: n8n-nodes-base.executeWorkflowTrigger
+  origin_name: When Executed by Another Workflow
+  type_version: 1.1
+  slots:
+  - inputsource
+- id: download_file
+  type: api
+  label: Download file
+  origin_type: n8n-nodes-base.googleDrive
+  origin_name: Download file
+  type_version: 3
+  url: n8n://googledrive
+  method: POST
+- id: success
+  type: assemble
+  label: Success
+  origin_type: n8n-nodes-base.set
+  origin_name: Success
+  type_version: 3.4
+  outputs:
+  - result
+- id: merge
+  type: branch
+  label: Merge
+  origin_type: n8n-nodes-base.merge
+  origin_name: Merge
+  type_version: 3.2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: call_n8n_workflow_tool
+  type: api
+  label: Call n8n Workflow Tool
+  origin_type: '@n8n/n8n-nodes-langchain.toolWorkflow'
+  origin_name: Call n8n Workflow Tool
+  type_version: 2.2
+  url: n8n://toolworkflow
+  method: POST
+- id: extract_tests
+  type: api
+  label: Extract Tests
+  origin_type: n8n-nodes-base.extractFromFile
+  origin_name: Extract Tests
+  type_version: 1
+  url: n8n://extractfromfile
+  method: POST
+- id: extract_sites
+  type: api
+  label: Extract Sites
+  origin_type: n8n-nodes-base.extractFromFile
+  origin_name: Extract Sites
+  type_version: 1
+  url: n8n://extractfromfile
+  method: POST
+- id: update_contact_no_audio
+  type: api
+  label: Update Contact No audio
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Update Contact No audio
+  type_version: 4.2
+  url: =https://rest.gohighlevel.com/v1/contacts/{{ $('Webhook').item.json.body.contact_id }}
+  method: PUT
+- id: get_ghl_custom_fields
+  type: api
+  label: Get GHL Custom fields
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Get GHL Custom fields
+  type_version: 4.2
+  url: https://rest.gohighlevel.com/v1/custom-fields/
+  method: POST
+- id: sanitize_and_format_message_output
+  type: api
+  label: Sanitize and Format Message Output
+  origin_type: n8n-nodes-base.code
+  origin_name: Sanitize and Format Message Output
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: if
+  to: messages
+  source_handle: main
+- from: wait
+  to: get_messages
+  source_handle: main
+- from: merge
+  to: success
+  source_handle: main
+- from: switch1
+  to: sanitize_and_format_message_body
+  source_handle: main
+- from: switch1
+  to: get_ghl_custom_fields
+  source_handle: main
+- from: webhook
+  to: switch1
+  source_handle: main
+- from: ai_agent
+  to: sanitize_and_format_message_output
+  source_handle: main
+- from: messages
+  to: delete_messages
+  source_handle: main
+- from: get_messages
+  to: if
+  source_handle: main
+- from: save_message
+  to: wait
+  source_handle: main
+- from: download_file
+  to: extract_tests
+  source_handle: main
+- from: download_file
+  to: extract_sites
+  source_handle: main
+- from: extract_sites
+  to: merge
+  source_handle: main
+- from: extract_tests
+  to: merge
+  source_handle: main
+- from: simple_memory
+  to: ai_agent
+  source_handle: ai_memory
+- from: delete_messages
+  to: ai_agent
+  source_handle: main
+- from: ghl_custom_fields
+  to: update_contact
+  source_handle: main
+- from: anthropic_chat_model
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: get_ghl_custom_fields
+  to: update_contact_no_audio
+  source_handle: main
+- from: call_n8n_workflow_tool
+  to: ai_agent
+  source_handle: ai_tool
+- from: sanitize_and_format_message_body
+  to: save_message
+  source_handle: main
+- from: when_executed_by_another_workflow
+  to: download_file
+  source_handle: main
+- from: sanitize_and_format_message_output
+  to: ghl_custom_fields
+  source_handle: main
+- from: sanitize_and_format_message_output
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:46'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：automating-whatsapp-replies-go-high-level-redis-anthropic｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.3675492
+updated_at: 1795772198.7886477

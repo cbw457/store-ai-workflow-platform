@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_a06_15c21
+name: 实时热点新闻聚合引擎（每日简报版）
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: automation
+scene_name: 定时自动化
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_a06_15c21
+required_slots:
+- type
+missing_slots_prompt: 还需要您提供：热点新闻类型。您补上这些信息我就能继续。
+slots:
+- key: type
+  label: 热点新闻类型
+  type: select
+  required: true
+  prompt: 请提供热点新闻类型
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:16'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：实时热点新闻聚合引擎（每日简报版）｜BannyLon/DifyAIA】
+cron: ''
+nodes: 26

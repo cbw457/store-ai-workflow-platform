@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.pet_boarding_checkin
+name: 宠物寄养入店交接单
+version: 1.0.0
+desc: 宠物寄养入店交接与健康观察
+scene: store_ops
+scene_name: 门店运营
+industries:
+- pet
+status: draft
+source_workflow: 04_工作流/轮子/pet_boarding_checkin
+required_slots:
+- pet_info
+- feeding
+- health
+missing_slots_prompt: 还需要您提供：宠物信息、喂养要求、健康情况。您补上这些信息我就能继续。
+slots:
+- key: pet_info
+  label: 宠物信息
+  type: text
+  required: true
+  prompt: 什么宠物？名字体重年龄？
+- key: feeding
+  label: 喂养要求
+  type: text
+  required: true
+  prompt: 平时怎么喂？喂多少？
+- key: health
+  label: 健康情况
+  type: text
+  required: true
+  prompt: 有什么病史/过敏/注意事项？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 宠物
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：宠物寄养入店交接单｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

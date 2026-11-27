@@ -1,0 +1,176 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_a06_a0357
+name: 智筛简历
+version: 1.0.0
+desc: 社区导入：Dify workflow
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: jianli
+  label: 简历
+  type: file
+  required: true
+  prompt: 请提供简历
+  options: []
+- key: zhaopinyaoqiu
+  label: 招聘要求
+  type: text
+  required: true
+  prompt: 请提供招聘要求
+  options: []
+nodes:
+- id: '1742643330552'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - jianli
+  - zhaopinyaoqiu
+- id: '1742643470741'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '你是一个招聘专家，你根据简历{{#1742648746427.text#}}的内容，结合部门岗位要求：“{{#1742643330552.zhaopinyaoqiu#}}”进行打分，打分分为HR打分，部门打分
+
+    ###HR打分
+
+    *总分：100分
+
+    *工作断层：工作有1-3个月断层扣5分
+
+    *工作地点与部门要求不一致扣25分
+
+    *学历分，学历低于部门要求的扣25分，高于部门要求，每高一个级别增加5分
+
+    *薪资匹配度，薪资和部门要求有上浮，下浮10%的扣5分，每增加幅度5%扣5分，如果是员工简历低于部门要求幅度情况不扣分。
+
+    *培训经历，有培训经历加5分
+
+    *证书，有证书加5分
+
+    *往期单个公司任职时间，某一段履历低于6个月的扣10分。
+
+    ###部门打分
+
+    *总分:100分
+
+    *任职要求，简历中和任职要求匹配度，不匹配扣25分。
+
+    *其他方面不做扣分
+
+    输出要求：只输出 顺序后的：员工姓名，手机，学历，邮箱，HR打分，部门打分，输出到一个表格格式进行输出，表格输出在前，分析过程输出在后。
+
+    输出部门岗位要求：
+
+    '
+  model: deepseek-ai/DeepSeek-V3
+- id: '1742648570727'
+  type: api
+  label: 创建飞书文档
+  origin_type: tool
+  method: POST
+  tool: create_document
+  url: plugin://create_document
+- id: '1742648746427'
+  type: api
+  label: 文档提取简历
+  origin_type: document-extractor
+  method: POST
+  url: file://document
+- id: '1742648769469'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - http
+- id: '1742648802853'
+  type: assemble
+  label: 模板转换
+  origin_type: template-transform
+  outputs:
+  - result
+- id: '1742648815743'
+  type: llm
+  label: 飞书转换LLM
+  origin_type: llm
+  prompt: 提取{{#1742648802853.output#}} 的url部分的内容 只输出http地址，只输出http结果，不输出json格式，纯字符串
+  model: qwen2.5:latest
+- id: '1742648849032'
+  type: api
+  label: 在飞书文档中新增内容
+  origin_type: tool
+  method: POST
+  tool: write_document
+  url: plugin://write_document
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1742643470741'
+  to: '1742648570727'
+  source_handle: source
+  target_handle: target
+- from: '1742643330552'
+  to: '1742648746427'
+  source_handle: source
+  target_handle: target
+- from: '1742648746427'
+  to: '1742643470741'
+  source_handle: source
+  target_handle: target
+- from: '1742648570727'
+  to: '1742648802853'
+  source_handle: source
+  target_handle: target
+- from: '1742648802853'
+  to: '1742648815743'
+  source_handle: source
+  target_handle: target
+- from: '1742648815743'
+  to: '1742648849032'
+  source_handle: source
+  target_handle: target
+- from: '1742648849032'
+  to: '1742648769469'
+  source_handle: source
+  target_handle: target
+- from: '1742648849032'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: BannyLon/DifyAIA
+  url: https://github.com/BannyLon/DifyAIA
+  imported_at: '2026-11-27 16:53:27'
+  url_kind: source
+  note: 由 BannyLon/DifyAIA 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：智筛简历｜BannyLon/DifyAIA】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769637.8468022
+updated_at: 1795769637.8867338

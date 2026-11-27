@@ -1,0 +1,46 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.doc_long_summary
+name: 长文本摘要（录音转写/聊天记录）
+version: 1.0.0
+desc: 录音转写与聊天记录长摘要
+scene: document
+scene_name: 文档处理
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/doc_long_summary
+required_slots:
+- content
+- length
+missing_slots_prompt: 还需要您提供：长文本、摘要长度。您补上这些信息我就能继续。
+slots:
+- key: content
+  label: 长文本
+  type: text
+  required: true
+  prompt: 粘贴录音转写或聊天记录
+- key: length
+  label: 摘要长度
+  type: text
+  required: true
+  prompt: 想要多长？（短/中/长）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_asr
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：长文本摘要（录音转写/聊天记录）｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+cron: ''
+nodes: 5

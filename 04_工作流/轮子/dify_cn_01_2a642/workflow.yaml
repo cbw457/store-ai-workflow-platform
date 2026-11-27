@@ -1,0 +1,147 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_01_2a642
+name: 三步翻译工作流
+version: 1.0.0
+desc: 社区导入：01_翻译语言处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input_text
+  label: Input Text
+  type: text
+  required: true
+  prompt: 请提供Input Text
+  options: []
+nodes:
+- id: '1711067409646'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input_text
+- id: '1711067429397'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '<任务> 识别用户输入的技术术语。请用{XXX} -> {XXX}的格式展示翻译前后的技术术语对应关系。
+
+    <输入文本>
+
+    {{#1711067409646.input_text#}}
+
+    <示例>
+
+    Transformer -> Transformer
+
+    Token -> Token
+
+    Zero Shot -> 零样本
+
+    Few Shot -> 少样本
+
+    <专有名词>'
+  model: gpt-4o
+- id: '1711067578643'
+  type: llm
+  label: LLM 2
+  origin_type: llm
+  prompt: "<任务> 您是一名精通简体中文的专业译者，特别是在将专业的学术论文转换为通俗易懂的科普文章方面有着非凡的能力。请协助我把下面的英文段落翻译成中文，使其风格与中文的科普文章相似。\n\
+    <限制> \n请根据英文内容直接翻译，维持原有的格式，不省略任何信息。\n<翻译前> \n{{#1711067409646.input_text#}}\n<直接翻译> "
+  model: gpt-4o
+- id: '1711067817657'
+  type: llm
+  label: LLM 3
+  origin_type: llm
+  prompt: '<任务>
+
+    根据直接翻译的结果，指出其具体存在的问题。需要提供精确描述，避免含糊其辞，并且无需增添原文中未包含的内容或格式。具体包括但不限于：
+
+    不符合中文的表达习惯，请明确指出哪里不合适句子结构笨拙，请指出具体位置，无需提供修改建议，我们将在后续的自由翻译中进行调整表达含糊不清，难以理解，如果可能，可以试图进行解释
+
+    <直接翻译>
+
+    {{#1711067578643.text#}}
+
+    <原文>
+
+    {{#1711067409646.input_text#}}
+
+    <直接翻译的问题>'
+  model: gpt-4o
+- id: '1711068087661'
+  type: llm
+  label: LLM 4
+  origin_type: llm
+  prompt: "<任务>基于初次直接翻译的成果及随后识别的各项问题，我们将进行一次重新翻译，旨在更准确地传达原文的意义。在这一过程中，我们将致力于确保内容既忠于原意，又更加贴近中文的表达方式，更容易被理解。在此过程中，我们将保持原有格式不变。\n\
+    <直接翻译> \n{{#1711067578643.text#}}\n<第一次翻译的问题>\n{{#1711067817657.text#}}\n<意译> "
+  model: gpt-4o
+- id: '1711068257370'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - second_translation
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1711067409646'
+  to: '1711067429397'
+  source_handle: source
+  target_handle: target
+- from: '1711067429397'
+  to: '1711067578643'
+  source_handle: source
+  target_handle: target
+- from: '1711067578643'
+  to: '1711067817657'
+  source_handle: source
+  target_handle: target
+- from: '1711067817657'
+  to: '1711068087661'
+  source_handle: source
+  target_handle: target
+- from: '1711068087661'
+  to: '1711068257370'
+  source_handle: source
+  target_handle: target
+- from: '1711068257370'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:40:39'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：三步翻译工作流｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769015.0798159
+updated_at: 1795769773.391648

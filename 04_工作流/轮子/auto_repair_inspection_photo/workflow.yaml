@@ -1,0 +1,80 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: auto_repair_inspection_photo
+name: 车辆检测拍照与故障描述对照
+version: 1.0.0
+scene: document
+industries:
+- auto_repair
+status: listed
+desc: 汽修车辆检测拍照与故障描述对照
+tags:
+- 汽修
+- 检测
+- 记录
+slots:
+- key: part
+  label: 检测部位
+  type: text
+  required: true
+  prompt: 拍的是哪个部位？
+- key: photo_desc
+  label: 照片情况
+  type: text
+  required: true
+  prompt: 照片里看到了什么？
+- key: symptom
+  label: 车主反映
+  type: text
+  required: true
+  prompt: 车主说有什么问题？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - part
+  - photo_desc
+  - symptom
+- id: l1
+  type: llm
+  label: 检测记录
+  prompt: '写车辆检测记录。部位：{{part}}，照片情况：{{photo_desc}}，车主反映：{{symptom}}。
+
+    输出：客观描述所见（区分「看到的」和「推测的」）、与车主反映是否一致、建议进一步检查项。'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 检测记录
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_invoice_analyzer
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 汽修
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：车辆检测拍照与故障描述对照｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 汽修
+created_at: 1795769683.107194
+updated_at: 1795769683.130561

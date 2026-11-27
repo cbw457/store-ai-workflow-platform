@@ -1,0 +1,159 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: manage-notion-documents-gemini-ai-fetch-summarize-update
+name: manage-notion-documents-gemini-ai-fetch-summarize-update
+version: 1.0.0
+scene: marketing
+industries: []
+status: listed
+desc: 社区导入：manage-notion-documents-with-gemini-ai-fetch-summarize-update-via-chat
+tags:
+- 社区导入
+- n8n导入
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供输入内容
+nodes:
+- id: when_executed_by_another_workflow
+  type: collect
+  label: When Executed by Another Workflow
+  origin_type: n8n-nodes-base.executeWorkflowTrigger
+  origin_name: When Executed by Another Workflow
+  type_version: 1.1
+  slots:
+  - input
+- id: ai_agent
+  type: llm
+  label: AI Agent
+  origin_type: '@n8n/n8n-nodes-langchain.agent'
+  origin_name: AI Agent
+  type_version: 1.9
+  prompt: '# 待补全提示词
+
+    # 来源节点：AI Agent（@n8n/n8n-nodes-langchain.agent）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: when_chat_message_received
+  type: collect
+  label: When chat message received
+  origin_type: '@n8n/n8n-nodes-langchain.chatTrigger'
+  origin_name: When chat message received
+  type_version: 1.1
+  slots:
+  - input
+- id: simple_memory
+  type: assemble
+  label: Simple Memory
+  origin_type: '@n8n/n8n-nodes-langchain.memoryBufferWindow'
+  origin_name: Simple Memory
+  type_version: 1.3
+  outputs:
+  - result
+- id: get_resources
+  type: api
+  label: Get_Resources
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get_Resources
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: update_resource_document
+  type: api
+  label: Update_Resource_Document
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Update_Resource_Document
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: google_gemini_chat_model
+  type: llm
+  label: Google Gemini Chat Model
+  origin_type: '@n8n/n8n-nodes-langchain.lmChatGoogleGemini'
+  origin_name: Google Gemini Chat Model
+  type_version: 1
+  prompt: '# 待补全提示词
+
+    # 来源节点：Google Gemini Chat Model（@n8n/n8n-nodes-langchain.lmChatGoogleGemini）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: get_many_child_blocks_in_notion
+  type: api
+  label: Get many child blocks in Notion
+  origin_type: n8n-nodes-base.notionTool
+  origin_name: Get many child blocks in Notion
+  type_version: 2.2
+  url: n8n://notiontool
+  method: POST
+- id: update_notion_page
+  type: api
+  label: Update Notion Page
+  origin_type: '@n8n/n8n-nodes-langchain.toolWorkflow'
+  origin_name: Update Notion Page
+  type_version: 2.2
+  url: n8n://toolworkflow
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: get_resources
+  to: ai_agent
+  source_handle: ai_tool
+- from: simple_memory
+  to: ai_agent
+  source_handle: ai_memory
+- from: update_notion_page
+  to: ai_agent
+  source_handle: ai_tool
+- from: google_gemini_chat_model
+  to: ai_agent
+  source_handle: ai_languageModel
+- from: update_resource_document
+  to: ai_agent
+  source_handle: ai_tool
+- from: when_chat_message_received
+  to: ai_agent
+  source_handle: main
+- from: get_many_child_blocks_in_notion
+  to: ai_agent
+  source_handle: ai_tool
+- from: when_executed_by_another_workflow
+  to: ai_agent
+  source_handle: main
+- from: update_notion_page
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:36:09'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：manage-notion-documents-gemini-ai-fetch-summarize-update｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772187.9598854
+updated_at: 1795772187.99399

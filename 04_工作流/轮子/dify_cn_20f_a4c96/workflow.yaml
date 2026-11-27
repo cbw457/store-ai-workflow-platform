@@ -1,0 +1,347 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_20f_a4c96
+name: 62-dify案例分享-Dify+RSS 聚合 8 大平台实时热点，新闻获取效率飙升 300%
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: offline
+slots:
+- key: type
+  label: 热点新闻类型
+  type: select
+  required: true
+  prompt: 请提供热点新闻类型
+  options:
+  - 掘金
+  - bilibili
+  - ac_fun
+  - 微博
+  - 今日头条
+  - 36kr
+  - 虎嗅
+  - hellogithub
+nodes:
+- id: '1749448556847'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - type
+- id: answer
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1749453881785'
+  type: llm
+  label: 数组转markdown(LLM)
+  origin_type: llm
+  prompt: ' 请将输出的表格{{#1749458027152.output#}}转换成markdown表格输出'
+  model: deepseek-v3
+- id: '1749456497750'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+  - name: 分支4
+    condition: and
+    value: ''
+  - name: 分支5
+    condition: and
+    value: ''
+  - name: 分支6
+    condition: and
+    value: ''
+  - name: 分支7
+    condition: and
+    value: ''
+  - name: 分支8
+    condition: and
+    value: ''
+- id: '17494569389000'
+  type: api
+  label: 掘金
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494569627420'
+  type: api
+  label: bilibili
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494569748970'
+  type: api
+  label: ac_fun
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494569871550'
+  type: api
+  label: 微博
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494569986520'
+  type: api
+  label: 虎嗅
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494570150800'
+  type: api
+  label: 今日头条
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494570406760'
+  type: api
+  label: 36kr
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494570570600'
+  type: api
+  label: hellogithub
+  origin_type: tool
+  method: POST
+  tool: rookie_rss
+  url: plugin://rookie_rss
+- id: '17494577308300'
+  type: api
+  label: 代码执行-掘金
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494577662390'
+  type: api
+  label: 代码执行-bilibili
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494577806740'
+  type: api
+  label: 代码执行-ac_fun
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494577932030'
+  type: api
+  label: 代码执行-微博
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494578075360'
+  type: api
+  label: 代码执行-虎嗅
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494578218320'
+  type: api
+  label: 代码执行-今日头条
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494578335950'
+  type: api
+  label: 代码执行-36kr
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '17494579749080'
+  type: api
+  label: 代码执行-hellogithub
+  origin_type: code
+  method: POST
+  url: code://inline
+- id: '1749458027152'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1749458610637'
+  type: api
+  label: 获取当前时间
+  origin_type: tool
+  method: POST
+  tool: current_time
+  url: plugin://current_time
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1749453881785'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1749448556847'
+  to: '1749456497750'
+  source_handle: source
+  target_handle: target
+- from: '17494569389000'
+  to: '17494577308300'
+  source_handle: source
+  target_handle: target
+- from: '17494569627420'
+  to: '17494577662390'
+  source_handle: source
+  target_handle: target
+- from: '17494569748970'
+  to: '17494577806740'
+  source_handle: source
+  target_handle: target
+- from: '17494569871550'
+  to: '17494577932030'
+  source_handle: source
+  target_handle: target
+- from: '17494569986520'
+  to: '17494578075360'
+  source_handle: source
+  target_handle: target
+- from: '17494570150800'
+  to: '17494578218320'
+  source_handle: source
+  target_handle: target
+- from: '17494570406760'
+  to: '17494578335950'
+  source_handle: source
+  target_handle: target
+- from: '17494570570600'
+  to: '17494579749080'
+  source_handle: source
+  target_handle: target
+- from: '17494577308300'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494577662390'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494577806740'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494577932030'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494578075360'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494578218320'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494578335950'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '17494579749080'
+  to: '1749458027152'
+  source_handle: source
+  target_handle: target
+- from: '1749458027152'
+  to: '1749453881785'
+  source_handle: source
+  target_handle: target
+- from: '1749458027152'
+  to: '1749458610637'
+  source_handle: source
+  target_handle: target
+- from: '1749458610637'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1749456497750'
+  to: '17494569389000'
+  source_handle: 'true'
+  target_handle: target
+- from: '1749456497750'
+  to: '17494569627420'
+  source_handle: c3da012a-61fe-47e0-ac59-d9000214fce4
+  target_handle: target
+- from: '1749456497750'
+  to: '17494569748970'
+  source_handle: c6502d14-7f11-4fcc-828e-2464e781c46b
+  target_handle: target
+- from: '1749456497750'
+  to: '17494569871550'
+  source_handle: fa2cfbd7-22c4-4a9e-86e3-9098a5ceb4d5
+  target_handle: target
+- from: '1749456497750'
+  to: '17494570150800'
+  source_handle: b4b16364-46f1-4f64-afe5-934f8351dfd9
+  target_handle: target
+- from: '1749456497750'
+  to: '17494570406760'
+  source_handle: ac8bfbbe-b163-45ae-97fe-dfbd616c16f6
+  target_handle: target
+- from: '1749456497750'
+  to: '17494569986520'
+  source_handle: 8f174eff-98a3-4d0d-858a-232c07d80874
+  target_handle: target
+- from: '1749456497750'
+  to: '17494570570600'
+  source_handle: 9dd0dadf-3897-451a-97cf-8254045a981d
+  target_handle: target
+- from: '1749458610637'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:50:57'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：62-dify案例分享-Dify+RSS 聚合 8 大平台实时热点，新闻获取效率飙升 300%｜wwwzhouhui/dify-for-dsl】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769634.5509386
+updated_at: 1795771054.5403993

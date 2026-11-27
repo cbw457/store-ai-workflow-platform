@@ -1,0 +1,265 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_generate_image_video
+name: dify_generate_image_video
+version: 1.0.0
+desc: 社区导入：dify_generate_image_video
+scene: media
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1734004223936'
+  type: collect
+  label: Start
+  origin_type: start
+  slots:
+  - input
+- id: llm
+  type: llm
+  label: Intent Detection LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店短视频脚本助手，负责把商家给的主题变成一条能拍的短视频脚本。
+
+    # 要求
+
+    1. 判断用户意图是「要视频脚本」还是「要配图」还是「要文案」
+
+    2. 视频脚本：前 3 秒钩子 → 中间讲清价值 → 结尾到店引导，控制在 30 秒内说得完
+
+    3. 配图：给画面主体、场景、光线、风格关键词
+
+    4. 文案：口语化，不用营销黑话
+
+    5. 不编造价格与效果
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}
+
+
+    # 输入上下文（来自上游节点）
+
+    {{#context#}}'
+  model: amazon.nova-pro-v1:0
+- id: answer
+  type: assemble
+  label: Conversation Answer
+  origin_type: answer
+  outputs:
+  - result
+- id: '1734004754769'
+  type: branch
+  label: IF/ELSE
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+  - name: 分支2
+    condition: and
+    value: ''
+  - name: 分支3
+    condition: and
+    value: ''
+- id: '1734004808445'
+  type: llm
+  label: Conversation LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店短视频脚本写手。
+
+    根据商家给的内容写一条短视频脚本：
+
+    · 前 3 秒必须有钩子
+
+    · 中间讲清「对顾客有什么用」
+
+    · 结尾给到店或咨询指引
+
+    · 语言口语化，念出来不别扭
+
+    · 不写绝对化承诺
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+  model: amazon.nova-micro-v1:0
+- id: '1734005314939'
+  type: llm
+  label: Image Generation LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店配图策划。
+
+    根据内容 {{#context#}} 给出配图方案：
+
+    1. 画面主体与构图
+
+    2. 场景氛围（光线、背景、道具）
+
+    3. 画面上的简短文字（不超过 12 字）
+
+    4. 生图提示词关键词
+
+    要求：像真实门店实拍，不要 AI 感；人物手部要写清要求。
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+  model: us.anthropic.claude-3-5-sonnet-20241022-v2:0
+- id: '1734005421814'
+  type: collect
+  label: Image Parameter Extractor
+  origin_type: parameter-extractor
+  slots:
+  - input
+- id: '1734005428015'
+  type: api
+  label: AWS Bedrock Nova Canvas
+  origin_type: tool
+  method: POST
+  tool: nova_canvas
+  url: plugin://nova_canvas
+- id: '1734006298543'
+  type: assemble
+  label: Image Output
+  origin_type: answer
+  outputs:
+  - result
+- id: '1734006324976'
+  type: llm
+  label: Video Generation LLM
+  origin_type: llm
+  prompt: '# 角色
+
+    你是门店短视频分镜策划。
+
+    根据内容 {{#context#}} 输出分镜表：
+
+    镜号 / 时长 / 画面 / 运镜 / 字幕 / 音效
+
+    要求：总时长按商家要求；镜头衔接自然；字幕不超过 12 字。
+
+
+    # 商家提供的信息
+
+    - 输入内容（必填）：{{input}}'
+  model: us.anthropic.claude-3-5-sonnet-20241022-v2:0
+- id: '1734006507162'
+  type: collect
+  label: Video Parameter Extractor 2
+  origin_type: parameter-extractor
+  slots:
+  - input
+- id: '1734006694220'
+  type: api
+  label: AWS Bedrock Nova Reel
+  origin_type: tool
+  method: POST
+  tool: nova_reel
+  url: plugin://nova_reel
+- id: '1734006754493'
+  type: assemble
+  label: Video Output
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1734004223936'
+  to: llm
+  source_handle: source
+  target_handle: target
+- from: llm
+  to: '1734004754769'
+  source_handle: source
+  target_handle: target
+- from: '1734004754769'
+  to: '1734004808445'
+  source_handle: 'true'
+  target_handle: target
+- from: '1734004754769'
+  to: '1734005314939'
+  source_handle: 7a8074ca-0f75-4a44-8bec-c08752c4afc9
+  target_handle: target
+- from: '1734005314939'
+  to: '1734005421814'
+  source_handle: source
+  target_handle: target
+- from: '1734005421814'
+  to: '1734005428015'
+  source_handle: source
+  target_handle: target
+- from: '1734005428015'
+  to: '1734006298543'
+  source_handle: source
+  target_handle: target
+- from: '1734004754769'
+  to: '1734006324976'
+  source_handle: b59aff48-a629-4080-bed6-7401d37f067c
+  target_handle: target
+- from: '1734006324976'
+  to: '1734006507162'
+  source_handle: source
+  target_handle: target
+- from: '1734006507162'
+  to: '1734006694220'
+  source_handle: source
+  target_handle: target
+- from: '1734004808445'
+  to: answer
+  source_handle: source
+  target_handle: target
+- from: '1734006694220'
+  to: '1734006754493'
+  source_handle: source
+  target_handle: target
+- from: '1734006754493'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: aircrushin/awesome-dify-workflow
+  url: https://github.com/aircrushin/awesome-dify-workflow/blob/main/DSLs/generate_image_video.yml
+  imported_at: '2026-11-27 12:08:04'
+  community_ref: dify_generate_image_video.yml
+  url_kind: source
+output_provenance: 【来源：dify_generate_image_video｜aircrushin/awesome-dify-workflow】
+imported_from_format: dify
+dify_mode: advanced-chat
+created_at: 1795752485.1277878
+updated_at: 1795752501.6017494

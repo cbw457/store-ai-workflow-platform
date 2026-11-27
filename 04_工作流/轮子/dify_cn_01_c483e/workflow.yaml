@@ -1,0 +1,312 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_01_c483e
+name: 翻译小助手
+version: 1.0.0
+desc: 社区导入：01_翻译语言处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: source_str
+  label: 需要翻译文本字符串
+  type: text
+  required: true
+  prompt: 请提供需要翻译文本字符串
+  options: []
+- key: target_language
+  label: 目标语言
+  type: select
+  required: true
+  prompt: 请提供目标语言
+  options:
+  - 英语
+  - 中文（简体）
+  - 日语
+- key: style
+  label: 风格
+  type: select
+  required: false
+  prompt: （可选）风格
+  options:
+  - ''
+  - 口语
+  - 书面语
+nodes:
+- id: '1741863781270'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - source_str
+  - target_language
+  - style
+- id: '1741864528014'
+  type: llm
+  label: 初始翻译LLM
+  origin_type: llm
+  prompt: '你是一位专业的语言学家，专门从事{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译工作。
+
+
+
+    你的任务是从到{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译工作，请提供{{#1741863781270.source_str#}}的{{#1741863781270.target_language#}}翻译。
+
+
+    请只提供翻译内容，不要提供任何解释或其他文本。
+
+    '
+  model: DeepSeek-V3
+- id: '1741865222633'
+  type: assemble
+  label: 结束
+  origin_type: end
+  outputs:
+  - result
+- id: '1741876971157'
+  type: llm
+  label: 自动识别语种LLM
+  origin_type: llm
+  prompt: '你需要根据{{#1741863781270.source_str#}}确定当前语种，并返回结果
+
+    只需要返回语种名称，不需要额外内容'
+  model: DeepSeek-V3
+- id: '1741877839025'
+  type: branch
+  label: 条件分支
+  origin_type: if-else
+  branches:
+  - name: 分支1
+    condition: and
+    value: ''
+- id: '1741877931531'
+  type: llm
+  label: 反思优化——风格LLM
+  origin_type: llm
+  prompt: '你是一位专业的语言学家，专门从事到{{#1741876971157.text#}}}的{{#1741863781270.target_language#}}翻译工作。你将获得一段源文本及其翻译，你的目标是改进这个翻译。
+
+
+    你的任务是仔细阅读一段源文本及其从{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译，然后给出建设性的批评和有助于改进翻译的建议。
+
+
+    最终的翻译风格和语气应该符合{{#1741863781270.style#}}表达方式。
+
+
+    源文本和初始翻译用XML标签<SOURCE_STR></SOURCE_STR>和<TRANSLATION></TRANSLATION>标记如下：
+
+
+    <SOURCE_STR>
+
+    {{#1741863781270.source_str#}}
+
+    </SOURCE_STR>
+
+
+    <TRANSLATION>
+
+    {{#1741864528014.text#}}
+
+    </TRANSLATION>
+
+
+    在写建议时，请注意是否有以下方面可以改进：
+
+    (i) 准确性（通过纠正添加错误、误译、遗漏或未翻译的文本）
+
+    (ii) 流畅性（通过应用的语法、拼写和标点规则，确保没有不必要的重复）
+
+    (iii) 风格（通过确保翻译反映源文本的风格并考虑文化背景）
+
+    (iv) 术语（通过确保术语使用的一致性并反映源文本领域；确保只使用中对等的习语）
+
+
+    请列出具体的、有帮助的和建设性的建议来改进翻译。
+
+    每个建议应针对翻译的一个具体部分。
+
+    只输出建议，不要输出其他内容。'
+  model: DeepSeek-V3
+- id: '1741878015558'
+  type: llm
+  label: 反思优化LLM
+  origin_type: llm
+  prompt: '你是一位专业的语言学家，专门从事到{{#1741876971157.text#}}}的{{#1741863781270.target_language#}}翻译工作。你将获得一段源文本及其翻译，你的目标是改进这个翻译。
+
+
+    你的任务是仔细阅读一段源文本及其从{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译，然后给出建设性的批评和有助于改进翻译的建议。
+
+
+
+    源文本和初始翻译用XML标签<SOURCE_STR></SOURCE_STR>和<TRANSLATION></TRANSLATION>标记如下：
+
+
+    <SOURCE_TEXT>
+
+    {{#1741863781270.source_str#}}
+
+    </SOURCE_TEXT>
+
+
+    <TRANSLATION>
+
+    {{#1741864528014.text#}}
+
+    </TRANSLATION>
+
+
+    在写建议时，请注意是否有以下方面可以改进：
+
+    (i) 准确性（通过纠正添加错误、误译、遗漏或未翻译的文本）
+
+    (ii) 流畅性（通过应用的语法、拼写和标点规则，确保没有不必要的重复）
+
+    (iii) 风格（通过确保翻译反映源文本的风格并考虑文化背景）
+
+    (iv) 术语（通过确保术语使用的一致性并反映源文本领域；确保只使用中对等的习语）
+
+
+
+    请列出具体的、有帮助的和建设性的建议来改进翻译。
+
+    每个建议应针对翻译的一个具体部分。
+
+    只输出建议，不要输出其他内容。'
+  model: DeepSeek-V3
+- id: '1741878523112'
+  type: assemble
+  label: 变量聚合器
+  origin_type: variable-aggregator
+  outputs:
+  - result
+- id: '1741878566278'
+  type: llm
+  label: 优化翻译LLM
+  origin_type: llm
+  prompt: '你是一位专业的语言学家，专门从事{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译编辑工作。
+
+
+    你的任务是仔细阅读并编辑一个从{{#1741876971157.text#}}到{{#1741863781270.target_language#}}的翻译，同时考虑专家建议和建设性的批评。
+
+
+    源文本、初始翻译和专家语言学家的建议分别用XML标签<SOURCE_STR></SOURCE_STR>、<TRANSLATION></TRANSLATION>和<EXPERT_SUGGESTIONS></EXPERT_SUGGESTIONS>标记如下：
+
+
+    <SOURCE_STR>
+
+    {{#1741863781270.source_str#}}
+
+    </SOURCE_STR>
+
+
+    <TRANSLATION>
+
+    {{#1741864528014.text#}}
+
+    </TRANSLATION>
+
+
+    <EXPERT_SUGGESTIONS>
+
+    {{#1741878523112.output#}}
+
+    </EXPERT_SUGGESTIONS>
+
+
+    请在编辑翻译时考虑专家建议。编辑翻译时请确保：
+
+    (i) 准确性（通过纠正添加错误、误译、遗漏或未翻译的文本）
+
+    (ii) 流畅性（通过应用{{#1741863781270.target_language#}}的语法、拼写和标点规则，确保没有不必要的重复）
+
+    (iii) 风格（通过确保翻译反映源文本的风格）
+
+    (iv) 术语（不适合上下文的术语、使用不一致）
+
+    (v) 其他错误
+
+
+    输出：
+
+    ## 返回格式
+
+    {{#1741876971157.text#}}: {{#1741863781270.source_str#}}
+
+    {{#1741863781270.target_language#}}:'
+  model: DeepSeek-V3
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1741863781270'
+  to: '1741876971157'
+  source_handle: source
+  target_handle: target
+- from: '1741876971157'
+  to: '1741864528014'
+  source_handle: source
+  target_handle: target
+- from: '1741864528014'
+  to: '1741877839025'
+  source_handle: source
+  target_handle: target
+- from: '1741877839025'
+  to: '1741877931531'
+  source_handle: 'true'
+  target_handle: target
+- from: '1741877839025'
+  to: '1741878015558'
+  source_handle: 'false'
+  target_handle: target
+- from: '1741877931531'
+  to: '1741878523112'
+  source_handle: source
+  target_handle: target
+- from: '1741878015558'
+  to: '1741878523112'
+  source_handle: source
+  target_handle: target
+- from: '1741878523112'
+  to: '1741878566278'
+  source_handle: source
+  target_handle: target
+- from: '1741878566278'
+  to: '1741865222633'
+  source_handle: source
+  target_handle: target
+- from: '1741878566278'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:41:04'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：翻译小助手｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: workflow
+scope: public
+industry_tag: 通用
+created_at: 1795769015.4078197
+updated_at: 1795769773.508679

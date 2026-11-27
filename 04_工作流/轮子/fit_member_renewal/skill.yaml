@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.fit_member_renewal
+name: 会员续卡与流失挽回话术
+version: 1.0.0
+desc: 健身会员续卡与流失挽回沟通
+scene: marketing
+scene_name: 营销获客
+industries:
+- fitness
+status: draft
+source_workflow: 04_工作流/轮子/fit_member_renewal
+required_slots:
+- member
+- reason
+- record
+missing_slots_prompt: 还需要您提供：会员、不续原因、训练记录。您补上这些信息我就能继续。
+slots:
+- key: member
+  label: 会员
+  type: text
+  required: true
+  prompt: 会员情况
+- key: reason
+  label: 不续原因
+  type: text
+  required: true
+  prompt: 为什么没续？
+- key: record
+  label: 训练记录
+  type: text
+  required: true
+  prompt: 练得怎么样？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 健身
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：会员续卡与流失挽回话术｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

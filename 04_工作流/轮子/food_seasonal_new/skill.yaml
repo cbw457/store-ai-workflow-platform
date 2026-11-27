@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.food_seasonal_new
+name: 季节上新宣传文案
+version: 1.0.0
+desc: 季节新品宣传文案与海报
+scene: marketing
+scene_name: 营销获客
+industries:
+- catering
+status: draft
+source_workflow: 04_工作流/轮子/food_seasonal_new
+required_slots:
+- season
+- new_dishes
+- ingredients
+missing_slots_prompt: 还需要您提供：季节/节气、新品、食材特点。您补上这些信息我就能继续。
+slots:
+- key: season
+  label: 季节/节气
+  type: text
+  required: true
+  prompt: 什么季节或节气？
+- key: new_dishes
+  label: 新品
+  type: text
+  required: true
+  prompt: 上了哪些新品？
+- key: ingredients
+  label: 食材特点
+  type: text
+  required: true
+  prompt: 用了什么当季食材？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 餐饮
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：季节上新宣传文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

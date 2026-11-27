@@ -1,0 +1,92 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: media_batch_case_img
+name: 批量客照配图文案
+version: 1.0.0
+scene: media
+industries:
+- all
+status: listed
+desc: 批量客照配图文案与出图
+tags:
+- 多媒体
+- 客照
+- 批量
+slots:
+- key: case_desc
+  label: 客照说明
+  type: text
+  required: true
+  prompt: 这批客照分别是什么项目/效果？
+- key: copy_style
+  label: 文案风格
+  type: text
+  required: true
+  prompt: 想要什么调性？
+- key: count
+  label: 数量
+  type: text
+  required: true
+  prompt: 要生成几条？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - case_desc
+  - copy_style
+  - count
+- id: l1
+  type: llm
+  label: 批量文案
+  prompt: '为{{count}} 张客照分别生成配图文案。
+
+    客照说明：{{case_desc}}
+
+    风格：{{copy_style}}
+
+    输出：编号 + 对应文案，每条独立。'
+- id: i1
+  type: image
+  label: 客照配图
+  slot: image_case_batch
+  save_to_assets: true
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 配图文案
+  - 配图
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: i1
+- from: i1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：批量客照配图文案｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: public
+industry_tag: 通用
+created_at: 1795769683.8525388
+updated_at: 1795769683.8732932

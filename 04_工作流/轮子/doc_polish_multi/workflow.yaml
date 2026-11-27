@@ -1,0 +1,86 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: doc_polish_multi
+name: 文本润色多版本输出
+version: 1.0.0
+scene: document
+industries:
+- all
+status: listed
+desc: 文本润色与多版本对照输出
+tags:
+- 文档
+- 润色
+- 多版本
+slots:
+- key: content
+  label: 原文
+  type: text
+  required: true
+  prompt: 要润色的原文
+- key: style
+  label: 目标风格
+  type: text
+  required: true
+  prompt: 想要什么风格？（专业/亲和/简洁/活泼）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - content
+  - style
+- id: l1
+  type: llm
+  label: 润色
+  prompt: '把原文润色成{{style}}风格。原文：{{content}}
+
+    要求：保留原意与全部信息，只改表达。'
+- id: l2
+  type: llm
+  label: 多版本输出
+  prompt: '基于润色结果再输出 2 个差异化版本：
+
+    ① 更简洁版（砍掉 30% 字数）② 更有说服力版（加强结构与节奏）。
+
+    润色稿：{{润色稿}}'
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 版本A
+  - 版本B
+  - 版本C
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）
+  url: https://github.com/aircrushin/awesome-dify-workflow
+  community_ref: dify_seo_slug
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：文本润色多版本输出｜平台自建（结构与提示词范式参考 aircrushin/awesome-dify-workflow）】
+scope: public
+industry_tag: 通用
+created_at: 1795769683.720277
+updated_at: 1795769683.7408419

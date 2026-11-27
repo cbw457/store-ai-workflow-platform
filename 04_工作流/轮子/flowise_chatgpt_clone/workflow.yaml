@@ -1,0 +1,141 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: flowise_chatgpt_clone
+name: flowise_ChatGPT_Clone
+version: 1.0.0
+desc: 社区导入：flowise_ChatGPT_Clone
+scene: marketing
+industries: []
+tags:
+- 社区导入
+- 社区导入
+status: listed
+slots: []
+nodes:
+- id: conversationChain_0
+  type: llm
+  label: Conversation Chain
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+  origin_name: conversationChain
+- id: bufferWindowMemory_0
+  type: llm
+  label: Buffer Window Memory
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  origin_name: bufferWindowMemory
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: chatOpenAI_0
+  type: llm
+  label: ChatOpenAI
+  role: model
+  note: 模型/记忆节点（不含提示词）
+  model: gpt-4o-mini
+  origin_name: chatOpenAI
+  prompt: '# 角色
+
+    你是门店在线客服，负责完成商家交代的这件事。
+
+    # 要求
+
+    1. 先用商家给的信息，不编造事实
+
+    2. 输出可以直接用的成品，不要写过程说明
+
+    3. 结构清晰、长度适中
+
+    # 合规红线
+
+    · 不使用绝对化用语（「最」「第一」「国家级」等）
+
+    · 不虚构销量、评价、案例
+
+    · 需要留余地时用「通常」「大部分顾客反馈」
+
+    · 不承诺效果、不做医疗/金融/法律结论'
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: bufferWindowMemory_0
+  to: conversationChain_0
+  from_handle: bufferWindowMemory_0-output-bufferWindowMemory-BufferWindowMemory|BaseChatMemory|BaseMemory
+  to_handle: conversationChain_0-input-memory-BaseMemory
+- from: chatOpenAI_0
+  to: conversationChain_0
+  from_handle: chatOpenAI_0-output-chatOpenAI-ChatOpenAI|BaseChatModel|BaseLanguageModel|Runnable
+  to_handle: conversationChain_0-input-model-BaseChatModel
+- from: chatOpenAI_0
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: jdev-king/general-flowise-agents
+  url: https://github.com/jdev-king/general-flowise-agents/blob/main/ChatGPT%20Clone/ChatGPT%20Clone%20Chatflow.json
+  imported_at: '2026-11-27 16:54:44'
+  community_ref: flowise_ChatGPT_Clone.json
+  url_kind: source
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：flowise_ChatGPT_Clone｜jdev-king/general-flowise-agents】
+imported_from_format: flowise
+scope: public
+industry_tag: 通用
+created_at: 1795769685.5146012
+updated_at: 1795769784.0612218

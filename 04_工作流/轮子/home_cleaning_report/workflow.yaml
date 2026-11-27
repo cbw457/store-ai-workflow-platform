@@ -1,0 +1,87 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: home_cleaning_report
+name: 保洁完成验收与卫生反馈单
+version: 1.0.0
+scene: aftersale
+industries:
+- housekeeping
+status: listed
+desc: 家政保洁验收与卫生反馈
+tags:
+- 家政
+- 验收
+- 回访
+slots:
+- key: service_type
+  label: 服务类型
+  type: text
+  required: true
+  prompt: 做了什么服务？
+- key: area
+  label: 服务区域
+  type: text
+  required: true
+  prompt: 服务了哪些区域？
+- key: issue
+  label: 客户反馈
+  type: text
+  required: true
+  prompt: 客户有什么意见？
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - service_type
+  - area
+  - issue
+- id: l1
+  type: llm
+  label: 验收反馈单
+  prompt: '写保洁完成后的验收反馈单。服务：{{service_type}}，区域：{{area}}，客户反馈：{{issue}}。
+
+    输出：已清洁项目清单、验收自查要点、客户意见的处理方案（能改的/需说明的）、后续建议。'
+- id: l2
+  type: llm
+  label: 客户回访话术
+  prompt: 把反馈单写成一段售后回访话术。
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 验收反馈单
+  - 回访话术
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: l2
+- from: l2
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 家政
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：保洁完成验收与卫生反馈单｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+scope: industry
+industry_tag: 家政
+created_at: 1795769683.562223
+updated_at: 1795769683.5893888

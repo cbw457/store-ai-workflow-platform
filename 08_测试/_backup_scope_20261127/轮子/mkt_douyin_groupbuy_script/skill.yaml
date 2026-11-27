@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.mkt_douyin_groupbuy_script
+name: 抖音团购口播脚本+字幕生成
+version: 1.0.0
+desc: 团购短视频口播脚本与字幕
+scene: marketing
+scene_name: 营销获客
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/mkt_douyin_groupbuy_script
+required_slots:
+- store_name
+- product
+- price
+- duration
+missing_slots_prompt: 还需要您提供：门店名称、团购商品、团购价、视频时长。您补上这些信息我就能继续。
+slots:
+- key: store_name
+  label: 门店名称
+  type: text
+  required: true
+  prompt: 门店叫什么名字？
+- key: product
+  label: 团购商品
+  type: text
+  required: true
+  prompt: 这次推哪个团购套餐？
+- key: price
+  label: 团购价
+  type: text
+  required: true
+  prompt: 团购价多少钱？
+- key: duration
+  label: 视频时长
+  type: text
+  required: true
+  prompt: 想做多长的视频？（15秒/30秒/60秒）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：抖音团购口播脚本+字幕生成｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

@@ -1,0 +1,83 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: media_store_vi_poster
+name: 固定门店VI风格海报生成链
+version: 1.0.0
+scene: media
+industries:
+- all
+status: listed
+desc: 固定门店VI风格海报生成
+tags:
+- 多媒体
+- VI
+- 海报
+slots:
+- key: poster_topic
+  label: 海报主题
+  type: text
+  required: true
+  prompt: 海报讲什么？
+- key: vi_style
+  label: VI风格描述
+  type: text
+  required: true
+  prompt: 门店的视觉风格（主色/调性）
+- key: key_elements
+  label: 必备元素
+  type: text
+  required: true
+  prompt: 海报必须包含什么？（logo/地址/二维码位）
+nodes:
+- id: c1
+  type: collect
+  label: 参数采集
+  slots:
+  - poster_topic
+  - vi_style
+  - key_elements
+- id: l1
+  type: llm
+  label: 海报文案
+  prompt: 写门店 VI 风格海报文案。主题：{{poster_topic}}，风格：{{vi_style}}，必备元素：{{key_elements}}。要求：主标题/副标题/行动点三层，风格与
+    VI 一致。
+- id: i1
+  type: image
+  label: VI海报生成
+  slot: image_vi_poster
+  save_to_assets: true
+  prompt_prefix: 按门店 VI 风格生成海报：{{vi_style}}，主题：{{poster_topic}}，包含：{{key_elements}}
+- id: a1
+  type: audit
+  label: 审计留痕
+- id: r1
+  type: assemble
+  label: 结果组装
+  outputs:
+  - 文案
+  - 海报
+edges:
+- from: c1
+  to: l1
+- from: l1
+  to: i1
+- from: i1
+  to: a1
+- from: a1
+  to: r1
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_content_creation
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：固定门店VI风格海报生成链｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+created_at: 1795752484.2119086
+updated_at: 1795752484.2327828

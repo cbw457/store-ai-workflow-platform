@@ -1,0 +1,52 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.home_regular_booking
+name: 周期保洁排期与提醒
+version: 1.0.0
+desc: 家政周期保洁排期与提醒
+scene: store_ops
+scene_name: 门店运营
+industries:
+- housekeeping
+status: draft
+source_workflow: 04_工作流/轮子/home_regular_booking
+required_slots:
+- customer
+- service_type
+- cycle
+missing_slots_prompt: 还需要您提供：客户、服务类型、周期。您补上这些信息我就能继续。
+slots:
+- key: customer
+  label: 客户
+  type: text
+  required: true
+  prompt: 客户称呼
+- key: service_type
+  label: 服务类型
+  type: text
+  required: true
+  prompt: 做什么服务？
+- key: cycle
+  label: 周期
+  type: text
+  required: true
+  prompt: 多久做一次？
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_chatgpt_clone
+  url_kind: structure_reference
+  imported_at: '2026-11-27 16:54:41'
+  scope: industry
+  industry_tag: 家政
+  scope_note: 【行业包】行业专属，锦上添花
+output_provenance: 【来源：周期保洁排期与提醒｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 5

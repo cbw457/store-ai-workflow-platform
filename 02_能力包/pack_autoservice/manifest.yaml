@@ -1,0 +1,16 @@
+id: pack.autoservice
+name: 汽修 / 洗车包
+version: 0.1.0
+vendor: 社群 AI 平台
+source: official
+summary: 车辆档案与保养提醒、工单报价、新能源作业安全检查
+icon: "🔧"
+requires: feat.pack_autoservice
+agents: []
+provides:
+  - auto.vehicle_profile
+  - auto.repair_quote
+  - auto.ev_safety
+depends: []
+min_platform: "1.0"
+homepage: ""

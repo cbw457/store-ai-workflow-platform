@@ -1,0 +1,39 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.dify_cn_20f_21654
+name: 71-dify案例分享-用Kimi-K2+Mermaid 神器，一键生成系统架构图！小白也能秒会
+version: 1.0.0
+desc: 社区导入：dsl
+scene: marketing
+scene_name: 营销获客
+industries: []
+status: testing
+source_workflow: 04_工作流/轮子/dify_cn_20f_21654
+required_slots:
+- code
+missing_slots_prompt: 还需要您提供：代码。您补上这些信息我就能继续。
+slots:
+- key: code
+  label: 代码
+  type: file
+  required: true
+  prompt: 请提供代码
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: wwwzhouhui/dify-for-dsl
+  url: https://github.com/wwwzhouhui/dify-for-dsl
+  imported_at: '2026-11-27 16:51:11'
+  url_kind: source
+  note: 由 wwwzhouhui/dify-for-dsl 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：71-dify案例分享-用Kimi-K2+Mermaid 神器，一键生成系统架构图！小白也能秒会｜wwwzhouhui/dify-for-dsl】
+cron: ''
+nodes: 7

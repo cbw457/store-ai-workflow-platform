@@ -1,0 +1,43 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: wf.cs_store_faq
+name: 门店FAQ自动应答链路
+version: 1.0.0
+desc: 门店FAQ检索与自动应答
+scene: aftersale
+scene_name: 客诉回访
+industries:
+- all
+status: draft
+source_workflow: 04_工作流/轮子/cs_store_faq
+required_slots:
+- question
+- faq_items
+missing_slots_prompt: 还需要您提供：顾客问题、门店FAQ。您补上这些信息我就能继续。
+slots:
+- key: question
+  label: 顾客问题
+  type: text
+  required: true
+  prompt: 顾客问了什么？
+- key: faq_items
+  label: 门店FAQ
+  type: text
+  required: true
+  prompt: 门店常见问题与答案（可多条）
+provenance:
+  type: preset_template
+  type_name: 模板预制兜底
+  source: 平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）
+  url: https://github.com/jdev-king/general-flowise-agents
+  community_ref: flowise_customer_support
+  url_kind: structure_reference
+  imported_at: '2026-11-27 12:08:02'
+output_provenance: 【来源：门店FAQ自动应答链路｜平台自建（结构与提示词范式参考 jdev-king/general-flowise-agents）】
+cron: ''
+nodes: 7

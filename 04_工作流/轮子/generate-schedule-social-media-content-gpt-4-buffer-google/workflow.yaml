@@ -1,0 +1,165 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: generate-schedule-social-media-content-gpt-4-buffer-google
+name: generate-schedule-social-media-content-gpt-4-buffer-google
+version: 1.0.0
+scene: automation
+industries: []
+status: listed
+desc: 社区导入：generate-schedule-social-media-content-with-gpt-4-and-buffer-from-google-sheets
+tags:
+- 社区导入
+- n8n导入
+slots: []
+nodes:
+- id: daily_content_generation_trigger
+  type: cron
+  label: Daily Content Generation Trigger
+  origin_type: n8n-nodes-base.cron
+  origin_name: Daily Content Generation Trigger
+  type_version: 1
+  cron: 0 9 * * *
+  timezone: Asia/Shanghai
+  inline: false
+- id: configuration_variables
+  type: assemble
+  label: Configuration Variables
+  origin_type: n8n-nodes-base.set
+  origin_name: Configuration Variables
+  type_version: 3.2
+  outputs:
+  - result
+- id: read_content_calendar
+  type: api
+  label: Read Content Calendar
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Read Content Calendar
+  type_version: 4.4
+  url: n8n://googlesheets
+  method: POST
+- id: filter_today_s_content
+  type: api
+  label: Filter Today's Content
+  origin_type: n8n-nodes-base.code
+  origin_name: Filter Today's Content
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: check_if_content_exists
+  type: branch
+  label: Check if Content Exists
+  origin_type: n8n-nodes-base.if
+  origin_name: Check if Content Exists
+  type_version: 2
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: generate_social_content_with_ai
+  type: llm
+  label: Generate Social Content with AI
+  origin_type: '@n8n/n8n-nodes-langchain.openAi'
+  origin_name: Generate Social Content with AI
+  type_version: 1.3
+  prompt: '# 待补全提示词
+
+    # 来源节点：Generate Social Content with AI（@n8n/n8n-nodes-langchain.openAi）
+
+    # 请管理员在编排画布中补写真实的提示词'
+- id: process_generated_content
+  type: api
+  label: Process Generated Content
+  origin_type: n8n-nodes-base.code
+  origin_name: Process Generated Content
+  type_version: 2
+  url: n8n://code
+  method: POST
+- id: schedule_post_via_buffer
+  type: api
+  label: Schedule Post via Buffer
+  origin_type: n8n-nodes-base.httpRequest
+  origin_name: Schedule Post via Buffer
+  type_version: 4.2
+  url: https://api.bufferapp.com/1/updates/create.json
+  method: POST
+- id: update_sheet_status
+  type: api
+  label: Update Sheet Status
+  origin_type: n8n-nodes-base.googleSheets
+  origin_name: Update Sheet Status
+  type_version: 4.4
+  url: n8n://googlesheets
+  method: POST
+- id: no_content_response
+  type: api
+  label: No Content Response
+  origin_type: n8n-nodes-base.respondToWebhook
+  origin_name: No Content Response
+  type_version: 1
+  url: n8n://respondtowebhook
+  method: POST
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: read_content_calendar
+  to: filter_today_s_content
+  source_handle: main
+- from: filter_today_s_content
+  to: check_if_content_exists
+  source_handle: main
+- from: check_if_content_exists
+  to: generate_social_content_with_ai
+  source_handle: main
+- from: check_if_content_exists
+  to: no_content_response
+  source_handle: main
+- from: configuration_variables
+  to: read_content_calendar
+  source_handle: main
+- from: schedule_post_via_buffer
+  to: update_sheet_status
+  source_handle: main
+- from: process_generated_content
+  to: schedule_post_via_buffer
+  source_handle: main
+- from: generate_social_content_with_ai
+  to: process_generated_content
+  source_handle: main
+- from: daily_content_generation_trigger
+  to: configuration_variables
+  source_handle: main
+- from: no_content_response
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: ScraperNode/awesome-n8n-templates
+  url: https://github.com/ScraperNode/awesome-n8n-templates
+  imported_at: '2026-11-27 17:35:24'
+  url_kind: source
+  note: 由 ScraperNode/awesome-n8n-templates 导出 workflow JSON 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：generate-schedule-social-media-content-gpt-4-buffer-google｜ScraperNode/awesome-n8n-templates】
+scope: public
+industry_tag: 通用
+created_at: 1795772186.5843892
+updated_at: 1795772186.6191168

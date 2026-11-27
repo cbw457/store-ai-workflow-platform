@@ -1,0 +1,174 @@
+# ══════════════════════════════════════════════════════════════
+# 平台标准工作流（轮子）
+# ──────────────────────────────────────────────────────────────
+# ⛔ 由「轮子资产后台」生成与维护，商家侧**只读**
+# ⛔ 修改必须通过守卫校验（见 workflow_guard.validate_workflow）
+# ⛔ 溯源标记不可删除（provenance 区块）
+# ══════════════════════════════════════════════════════════════
+id: dify_cn_03_ec6b8
+name: 问题分类 + 知识库 + 聊天机器人
+version: 1.0.0
+desc: 社区导入：03_知识库文档处理
+scene: marketing
+industries: []
+tags:
+- 社区导入
+status: listed
+slots:
+- key: input
+  label: 输入内容
+  type: text
+  required: true
+  prompt: 请提供需要处理的内容
+nodes:
+- id: '1711528708197'
+  type: collect
+  label: 开始
+  origin_type: start
+  slots:
+  - input
+- id: '1711528709608'
+  type: branch
+  label: Question Classifier
+  origin_type: question-classifier
+  branches:
+  - name: 默认
+    condition: ''
+    value: ''
+- id: '1711528768556'
+  type: api
+  label: 知识检索
+  origin_type: knowledge-retrieval
+  method: POST
+  url: retrieval://knowledge_base
+- id: '1711528770201'
+  type: api
+  label: 知识检索
+  origin_type: knowledge-retrieval
+  method: POST
+  url: retrieval://knowledge_base
+- id: '1711528775142'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1711528802931'
+  type: llm
+  label: LLM
+  origin_type: llm
+  prompt: '使用以下上下文作为你所学习的知识，放在<context></context> XML标签内。
+
+    <context>
+
+    {{#context#}}
+
+    </context>
+
+    当回答用户时：
+
+    如果你不知道，就说你不知道。如果你不确定时不知道，寻求澄清。
+
+    避免提及你从上下文中获取的信息。
+
+    并根据用户问题的语言进行回答。'
+  model: gpt-3.5-turbo
+- id: '1711528815414'
+  type: llm
+  label: 'LLM '
+  origin_type: llm
+  prompt: '使用以下上下文作为你所学习的知识，放在<context></context> XML标签内。
+
+    <context>
+
+    {{#context#}}
+
+    </context>
+
+    当回答用户时：
+
+    如果你不知道，就说你不知道。如果你不确定时不知道，寻求澄清。
+
+    避免提及你从上下文中获取的信息。
+
+    并根据用户问题的语言进行回答。'
+  model: gpt-3.5-turbo
+- id: '1711528833796'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: '1711528835179'
+  type: assemble
+  label: 直接回复
+  origin_type: answer
+  outputs:
+  - result
+- id: audit_auto
+  type: audit
+  label: 审计留痕
+  note: 平台自动注入：所有执行留痕 + 强制溯源标记
+- id: assemble_auto
+  type: assemble
+  label: 结果组装
+  outputs:
+  - result
+  - provenance
+edges:
+- from: '1711528708197'
+  to: '1711528709608'
+  source_handle: source
+  target_handle: target
+- from: '1711528709608'
+  to: '1711528768556'
+  source_handle: '1711528736036'
+  target_handle: target
+- from: '1711528709608'
+  to: '1711528770201'
+  source_handle: '1711528736549'
+  target_handle: target
+- from: '1711528768556'
+  to: '1711528802931'
+  source_handle: source
+  target_handle: target
+- from: '1711528770201'
+  to: '1711528815414'
+  source_handle: source
+  target_handle: target
+- from: '1711528802931'
+  to: '1711528833796'
+  source_handle: source
+  target_handle: target
+- from: '1711528815414'
+  to: '1711528835179'
+  source_handle: source
+  target_handle: target
+- from: '1711528709608'
+  to: '1711528775142'
+  source_handle: '1711528737066'
+  target_handle: target
+- from: '1711528835179'
+  to: audit_auto
+  auto: true
+- from: audit_auto
+  to: assemble_auto
+  auto: true
+provenance:
+  type: community_import
+  type_name: 开源社区导入
+  source: dzh-gitcode/dify-workflows
+  url: https://github.com/dzh-gitcode/dify-workflows
+  imported_at: '2026-11-27 16:42:06'
+  url_kind: source
+  note: 由 dzh-gitcode/dify-workflows 导出 DSL 转换生成
+  scope: public
+  industry_tag: 通用
+  scope_note: 【公共池】全商家可用
+output_provenance: 【来源：问题分类 + 知识库 + 聊天机器人｜dzh-gitcode/dify-workflows】
+imported_from_format: dify
+dify_mode: advanced-chat
+scope: public
+industry_tag: 通用
+created_at: 1795769016.4648063
+updated_at: 1795769773.7989533
