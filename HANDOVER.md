@@ -207,6 +207,26 @@
 
 ---
 
+## 七·补 · 交接仓库（**workbody 从这里接手**）
+
+| 项 | 值 |
+|---|---|
+| 仓库 | `https://github.com/cbw457/store-ai-workflow-platform`（**public**） |
+| 克隆 | `git clone git@github.com:cbw457/store-ai-workflow-platform.git` |
+| 交接 commit | `497a2a3` 【交接快照：转交 workbody，临时暂停 Hermes 工作】 |
+| 默认分支 | `main`（本地原为 `master`，推送时映射为 `main`） |
+| 内容量 | 2757 文件 ｜ 285 轮子资产（`workflow.yaml` + `skill.yaml` 各 285） |
+| 未入库内容 | 构建产物 / 运行期 sqlite 与快照 / 素材库图片 / 密钥（见 `.gitignore`） |
+
+> ⚠️ **拉取后必做**：`07_知识库/*.sqlite` 未入库 → 轮子索引表需重建：
+> ```bash
+> python 08_测试/rebuild_asset_index.py     # 磁盘 ↔ 索引对齐
+> ```
+> ⚠️ **SSH 推送已配好**（公钥 `cbw-workbody-2026-11-27` 已加到账号）；
+> 走 HTTPS 会被本机全局 `insteadOf` 重写到镜像导致凭据不匹配。
+
+---
+
 ## 八、交接期间双方约束（**重中之重**）
 
 1. **Hermes 交接期间只读**，不主动修改仓库内容与资产库。
